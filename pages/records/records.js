@@ -2,7 +2,7 @@ const { cloud } = require('../../utils/cloud')
 const { toDateOnly } = require('../../utils/date')
 
 // 操作记录查看页（v2-brief Step4）：时间倒序，操作人 + 动作 + 物品名 + 数量 + 时间，limit 100
-const ACTION_LABEL = { create: '入库', open: '开封', use_up: '用完', discard: '报废' }
+const ACTION_LABEL = { create: '入库', open: '开封', use: '使用', use_up: '用完', discard: '报废', relocate: '调整位置' }
 const ACTION_CLASS = { create: 'tag-green', open: 'rec-open', use_up: 'rec-ghost', discard: 'tag-red' }
 
 function pad2(n) {
@@ -13,6 +13,13 @@ function formatTime(iso) {
   const d = new Date(iso)
   if (!Number.isFinite(d.getTime())) return { day: '日期未知', time: '' }
   return { day: toDateOnly(d), time: pad2(d.getHours()) + ':' + pad2(d.getMinutes()) }
+}
+
+function recordsInRange(query, range) {
+  if (range === 'all') return query
+  const now = new Date()
+  const start = new Date(now.getFullYear(), now.getMonth() - (range === 'quarter' ? 2 : 0), 1)
+  return query.gte('created_at', start.toISOString())
 }
 
 Page({
@@ -27,6 +34,8 @@ Page({
     loginError: '',
     recordGroups: [],
     filter: 'all',
+    range: 'month',
+    ranges: [{ key: 'month', label: '本月' }, { key: 'quarter', label: '近3月' }, { key: 'all', label: '全部' }],
     filters: [
       { key: 'all', label: '全部' },
       { key: 'create', label: '入库' },
@@ -96,10 +105,10 @@ Page({
   },
 
   async loadRecords(hid, request) {
-    const { data, error } = await cloud.database
+    const { data, error } = await recordsInRange(cloud.database
       .from('records')
       .select('id, action, quantity, note, owner_name, created_at')
-      .eq('household_id', hid)
+      .eq('household_id', hid), this.data.range)
       .order('created_at', { ascending: false })
       .limit(101)
     if (this.loadRequest !== request) return
@@ -150,16 +159,20 @@ Page({
     this.setData({ filter: key }, () => this.applyFilter())
   },
 
+  onrange(e) {
+    const { key } = e.currentTarget.dataset
+    if (key === this.data.range || !this.data.ranges.some((range) => range.key === key)) return
+    this.setData({ range: key })
+    this.restore()
+  },
+
   // 本月概览：四类动作计数 + 消耗率（用完 ÷（用完+报废））+ 报废涉及物品数
   // 口径说明：消耗率越高说明越"用光而不是扔掉"；报废=浪费信号
   async loadMonthlySummary(hid, request) {
-    const now = new Date()
-    const start = new Date(now.getFullYear(), now.getMonth(), 1)
-    const { data, error } = await cloud.database
+    const { data, error } = await recordsInRange(cloud.database
       .from('records')
       .select('id, action, note, created_at')
-      .eq('household_id', hid)
-      .gte('created_at', start.toISOString())
+      .eq('household_id', hid), this.data.range)
       .order('created_at', { ascending: false })
       .limit(1001)
     if (this.loadRequest !== request) return

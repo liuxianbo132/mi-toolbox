@@ -15,9 +15,10 @@
     "pages/records/records"
   ],
   "tabBar": {
-    "color": "#8E8E93",
-    "selectedColor": "#007AFF",
-    "backgroundColor": "#FFFFFF",
+    "custom": true,
+    "color": "#5E5652",
+    "selectedColor": "#307041",
+    "backgroundColor": "#FFFDFA",
     "borderStyle": "black",
     "list": [
       {
@@ -48,9 +49,9 @@
   },
   "window": {
     "navigationBarTitleText": "小咪工具箱",
-    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarBackgroundColor": "#faf5ec",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F2F2F7"
+    "backgroundColor": "#faf5ec"
   },
   "sitemapLocation": "sitemap.json",
   "style": "v2"

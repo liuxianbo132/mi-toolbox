@@ -1,8 +1,7 @@
-<view class="page-root {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在验证家庭信息…</view>
-  <view wx:elif="{{authState === 'signed-out'}}" class="card login-card">
-    <button class="btn-primary login-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">微信一键登录</button>
-    <text wx:if="{{loginError}}" class="err">{{loginError}}</text>
+  <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
+    <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onWechatLogin" />
   </view>
   <view wx:elif="{{authState === 'no-household'}}" class="card center-hint">请先在首页创建或加入家庭</view>
   <view wx:elif="{{authState === 'error'}}" class="card center-hint">
@@ -11,14 +10,19 @@
   </view>
 
   <view wx:else class="entry-form">
+    <view class="card entry-card photo-task">
+      <view class="photo-task-copy">
+        <view class="card-title">拍照识别</view>
+        <view class="recognize-hint">照片会上传云端。请避开人脸和个人信息，识别后核对内容。</view>
+      </view>
+      <button class="btn-ghost recognize-btn" loading="{{recognizing}}" disabled="{{recognizing || saving || saveUnknown}}" bindtap="onRecognize">
+        <image class="recognize-ico" src="/assets/icons/camera.svg" aria-hidden="true" /><text>{{recognizing ? '正在识别…' : '选择照片'}}</text>
+      </button>
+    </view>
     <view class="card entry-card">
       <view class="entry-head">
         <view class="card-title">物品资料</view>
-        <button class="btn-ghost recognize-btn" loading="{{recognizing}}" disabled="{{recognizing || saving || saveUnknown}}" bindtap="onRecognize">
-          <image class="recognize-ico" src="/assets/icons/camera.svg" /><text>拍照识别</text>
-        </button>
       </view>
-      <view class="recognize-hint">照片会上传云端。请避免拍到人脸或个人信息，识别后请核对内容。</view>
       <view class="form-row">
         <text class="f-label">名称</text>
         <input class="ipt" aria-label="物品名称" value="{{name}}" bindinput="onNameInput" placeholder="如 鲜牛奶" disabled="{{saving || saveUnknown}}" />

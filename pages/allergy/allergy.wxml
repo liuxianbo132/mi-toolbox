@@ -1,9 +1,8 @@
-<view class="page-root {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' || (authState === 'ready' && loadState === 'ready' && !allergens.length) ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在加载成员档案…</view>
 
-  <view wx:elif="{{authState === 'signed-out'}}" class="card login-card">
-    <button class="btn-primary login-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">微信一键登录</button>
-    <text wx:if="{{loginError}}" class="err">{{loginError}}</text>
+  <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
+    <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onWechatLogin" />
   </view>
 
   <view wx:elif="{{authState === 'no-household'}}" class="card center-hint">请先在首页创建或加入家庭</view>
@@ -14,10 +13,10 @@
     <button class="btn-ghost" bindtap="restore">重新加载</button>
   </view>
 
-  <view wx:else class="allergy-page">
+  <view wx:else class="allergy-page {{loadState === 'ready' && !allergens.length ? 'allergy-empty-page viewport-center' : ''}}">
     <view class="allergy-member">{{memberName}}</view>
 
-    <view class="card allergy-group">
+    <view class="card allergy-group" wx:if="{{loadState !== 'ready' || allergens.length}}">
       <view class="card-title">已登记过敏原</view>
       <view wx:if="{{loadState === 'loading'}}" class="allergy-status">正在加载过敏原…</view>
       <view wx:elif="{{loadState === 'error'}}" class="allergy-status">
@@ -25,16 +24,29 @@
         <button class="btn-ghost allergy-action" bindtap="loadAllergens">重试</button>
       </view>
       <block wx:else>
-        <view wx:if="{{allergens.length === 0}}" class="allergy-status">暂无登记</view>
-        <view wx:for="{{allergens}}" wx:for-item="a" wx:key="id" class="allergen-row">
+        <view class="allergy-filters" wx:if="{{categoryReady && allergens.length}}">
+          <button size="mini" class="{{categoryFilter === 'all' ? 'btn-primary' : 'btn-ghost'}}" data-category="all" bindtap="onCategoryFilter" aria-pressed="{{categoryFilter === 'all'}}">全部</button>
+          <button size="mini" wx:for="{{categories}}" wx:key="value" class="{{categoryFilter === item.value ? 'btn-primary' : 'btn-ghost'}}" data-category="{{item.value}}" bindtap="onCategoryFilter" aria-pressed="{{categoryFilter === item.value}}">{{item.label}}</button>
+        </view>
+        <view wx:if="{{visibleAllergens.length === 0}}" class="allergy-status">当前分类暂无记录</view>
+        <view wx:for="{{visibleAllergens}}" wx:for-item="a" wx:key="id" class="allergen-row">
           <text class="allergen-name">{{a.allergen}}</text>
+          <picker wx:if="{{categoryReady}}" range="{{categories}}" range-key="label" data-id="{{a.id}}" disabled="{{saving}}" bindchange="classifyAllergen" aria-label="修改 {{a.allergen}} 的分类">
+            <view class="allergy-category">{{a.categoryLabel}} ›</view>
+          </picker>
+          <text wx:else>{{a.categoryLabel}}</text>
           <button class="btn-danger allergy-action" disabled="{{saving}}" data-id="{{a.id}}" data-allergen="{{a.allergen}}" bindtap="removeAllergen" aria-label="移除过敏原 {{a.allergen}}">移除</button>
         </view>
       </block>
     </view>
+    <state-view wx:else icon="/assets/illustrations/v3/mascot/mascot-allergy-record.png" illustration="{{true}}" title="暂无过敏记录" desc="可在下方登记过敏原，用药风险核对时会使用档案。" />
 
     <view class="card allergy-group">
       <view class="card-title">添加过敏原</view>
+      <picker wx:if="{{categoryReady}}" range="{{categories}}" range-key="label" disabled="{{saving || loadState !== 'ready'}}" bindchange="onCategoryChange" aria-label="选择过敏原分类">
+        <view class="ipt">{{categoryIndex < 0 ? '选择分类' : categories[categoryIndex].label}}</view>
+      </picker>
+      <view wx:elif="{{loadState === 'ready'}}" class="form-hint">服务更新后可补选分类。现在登记的记录仍会参与用药风险核对。</view>
       <view class="form-row allergy-entry">
         <input class="ipt" value="{{newAllergen}}" bindinput="onNewInput" placeholder="如花生" maxlength="20" disabled="{{saving || loadState !== 'ready'}}" aria-label="请输入一个过敏原" />
         <button class="btn-primary allergy-action" disabled="{{saving || loadState !== 'ready'}}" bindtap="addAllergen">添加</button>

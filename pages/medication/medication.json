@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "用药",
   "usingComponents": {
+    "wechat-login-panel": "/components/wechat-login-panel/wechat-login-panel",
     "state-view": "/components/state-view/state-view"
   }
 }

@@ -1,6 +1,8 @@
 {
-  "navigationBarTitleText": "小咪工具箱",
+  "navigationStyle": "custom",
+  "backgroundColor": "#FAF5EC",
   "usingComponents": {
+    "wechat-login-panel": "/components/wechat-login-panel/wechat-login-panel",
     "state-view": "/components/state-view/state-view"
   }
 }

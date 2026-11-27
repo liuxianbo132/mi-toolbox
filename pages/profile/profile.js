@@ -32,6 +32,8 @@ Page({
   },
 
   onShow() {
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.sync('profile')
     this.setData({ largeText: getApp().globalData.largeText })
     this.restore()
   },
@@ -40,6 +42,8 @@ Page({
     const enabled = !!e.detail.value
     getApp().setLargeText(enabled)
     this.setData({ largeText: enabled })
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.sync('profile')
   },
 
   async restore() {

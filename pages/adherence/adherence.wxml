@@ -1,9 +1,8 @@
-<view class="page-root {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在加载家人成员…</view>
 
-  <view wx:elif="{{authState === 'signed-out'}}" class="card login-card">
-    <button class="btn-primary login-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onwechatlogin">微信一键登录</button>
-    <text wx:if="{{loginError}}" class="err">{{loginError}}</text>
+  <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
+    <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onwechatlogin" />
   </view>
 
   <view wx:elif="{{authState === 'no-household'}}" class="card center-hint">请先在首页创建或加入家庭</view>
@@ -22,14 +21,21 @@
     <view class="range-tabs">
       <button class="range-tab {{range === 'week' ? 'on' : ''}}" data-range="week" bindtap="switchrange" aria-pressed="{{range === 'week'}}">本周</button>
       <button class="range-tab {{range === 'month' ? 'on' : ''}}" data-range="month" bindtap="switchrange" aria-pressed="{{range === 'month'}}">本月</button>
+      <button class="range-tab {{range === 'quarter' ? 'on' : ''}}" data-range="quarter" bindtap="switchrange" aria-pressed="{{range === 'quarter'}}">近3月</button>
+      <button class="range-tab {{range === 'all' ? 'on' : ''}}" data-range="all" bindtap="switchrange" aria-pressed="{{range === 'all'}}">全部</button>
     </view>
 
     <view class="card report-group">
-      <view class="rate-card">
-        <view>
+      <view class="rate-card v3-rate-card">
+        <view class="rate-ring" style="background: conic-gradient(var(--warm-success) {{hasRate ? rateText : 0}}%, #e7f1e4 0)">
+          <view class="rate-ring-center">
           <view class="rate-label">记录确认率</view>
           <view class="rate-value"><text class="rate-num">{{rateText}}</text><text wx:if="{{hasRate}}" class="rate-unit">%</text></view>
+          </view>
         </view>
+        <image class="v3-hero-art" src="/assets/illustrations/v3/mascot/mascot-adherence-cheer.png" mode="aspectFit" aria-hidden="true" />
+      </view>
+      <view class="rate-card v3-rate-totals">
         <view class="rate-sub">
           <view>已确认 {{taken}}</view>
           <view>标记漏服 {{missed}}</view>
@@ -38,10 +44,10 @@
       </view>
 
       <view wx:if="{{hasRate}}" class="chart-box">
-        <view class="chart-heading">每日记录确认率</view>
-        <scroll-view class="chart-scroll" scroll-x="{{chartScroll}}" enable-flex>
+        <view class="chart-heading">{{range === 'all' ? '近90天每日记录确认率' : '每日记录确认率'}}</view>
+        <scroll-view class="chart-scroll" scroll-x="{{chartScroll}}" scroll-into-view="{{chartScroll ? 'trend-' + chart[chart.length - 1].key : ''}}" enable-flex>
           <view class="chart-bars">
-            <view class="bar-cell" wx:for="{{chart}}" wx:key="key" aria-label="{{item.label}}，{{item.summary}}">
+            <view id="trend-{{item.key}}" class="bar-cell" wx:for="{{chart}}" wx:key="key" aria-label="{{item.label}}，{{item.summary}}">
               <text class="bar-value">{{item.summary}}</text>
               <view wx:if="{{item.barH}}" class="bar" style="height: {{item.barH}}rpx"></view>
               <text class="bar-label">{{item.label}}</text>

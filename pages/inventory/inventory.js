@@ -1,15 +1,33 @@
 const { cloud } = require('../../utils/cloud')
-const { CATEGORIES, categoryLabel, categoryIllustration, itemIllustration } = require('../../utils/constants')
+const { CATEGORIES, categoryLabel, categoryIllustration, itemIllustration, petIllustration } = require('../../utils/constants')
 const { daysUntil, effectiveExpiry, urgencyLevel } = require('../../utils/date')
 const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity')
 
-// 低库存口径：active 批次 quantity 之和 ≤ 阈值即库存不足；
-// 阈值缺省（未设置）回落 0 —— 即「用光才提醒」，避免"只剩 1 件"把正常家庭物品全标成不足
-const DEFAULT_LOW_STOCK_THRESHOLD = 0
+const EXPIRY_LABELS = { expired: '过期', soon: '临期', safe: '未临期', urgent: '已过期及临期' }
+const CATEGORY_THUMBNAILS = { medicine: 'medicine-bottle', daily: 'shampoo' }
+const CATEGORY_OPTIONS = [
+  { value: 'all', label: '全部', illustration: '/assets/icons/inventory-grid.svg' },
+  ...CATEGORIES.map(({ value, label }) => {
+    const product = CATEGORY_THUMBNAILS[value]
+    return { value, label, illustration: product ? '/assets/illustrations/v3/products/' + product + '.png' : categoryIllustration(value) }
+  }),
+]
+CATEGORY_OPTIONS.splice(4, 0, { value: 'pet', label: '宠物', illustration: '/assets/icons/inventory-paw.svg' })
+const EXPIRY_TABS = [{ key: '', label: '全部' }, ...['expired', 'soon', 'safe'].map((key) => ({ key, label: EXPIRY_LABELS[key] }))]
+const STOCK_FILTERS = ['all', 'available', 'low', 'used']
+const FILTER_FIELDS = ['categoryIndex', 'locationIndex', 'stockIndex', 'expiryDateIndex', 'createdIndex', 'sortIndex']
+const DEFAULT_FILTERS = Object.fromEntries(FILTER_FIELDS.map((key) => [key, 0]))
+const RANGE_DAYS = [0, 7, 30, 90]
+const VISIBLE_STEP = 24
 
-function lowStockThreshold(value) {
-  const n = Number(value)
-  return value == null || !isFinite(n) ? DEFAULT_LOW_STOCK_THRESHOLD : n
+function expiryStatus(expiry, category) {
+  const days = daysUntil(expiry)
+  if (days === 9999) return { key: 'undated', label: '无有效期' }
+  const level = urgencyLevel(days, category === 'medicine' ? { danger: 7, warn: 90 } : { danger: 3, warn: 7 })
+  if (level === 'expired') return { key: 'expired', label: '已过期 ' + -days + ' 天' }
+  if (days === 0) return { key: 'soon', label: '今天到期' }
+  if (level !== 'ok') return { key: 'soon', label: days + ' 天后到期' }
+  return { key: 'safe', label: '剩余 ' + days + ' 天' }
 }
 
 async function loadPages(buildQuery, maxRows, pageSize) {
@@ -19,7 +37,7 @@ async function loadPages(buildQuery, maxRows, pageSize) {
     const { data, error } = await buildQuery().range(from, end)
     if (error) throw error
     if (!Array.isArray(data)) throw new Error('库存响应不完整，请重试')
-    rows.push.apply(rows, data)
+    rows.push(...data)
     if (data.length < end - from + 1) break
   }
   return { rows: rows.slice(0, maxRows), limited: rows.length > maxRows }
@@ -29,40 +47,66 @@ Page({
   data: {
     authState: 'checking',
     largeText: false,
+    brandTop: 0,
+    brandRight: 0,
     household: null,
     loadError: '',
+    errorTitle: '库存暂时无法加载',
     loading: false,
     loginError: '',
     loginLoading: false,
     totalCount: 0,
     resultCount: 0,
-    // V2 Step1：按品类分组（空组不显示）
-    groups: [],
+    visibleItems: [],
     searchText: '',
-    categoryIndex: 0,
-    categoryOptions: [{ value: 'all', label: '全部品类' }].concat(CATEGORIES.map(function (c) { return { value: c.value, label: c.label } })),
-    locationIndex: 0,
+    ...DEFAULT_FILTERS,
+    categoryOptions: CATEGORY_OPTIONS,
     locationOptions: [{ id: 'all', name: '全部位置' }],
-    sortIndex: 0,
-    sortOptions: ['最近添加', '最早到期', '名称'],
+    sortOptions: ['最近添加', '最早到期', '名称', '库存从少到多'],
+    stockOptions: ['全部数量', '有库存', '待补货', '已用完'],
+    expiryDateOptions: ['不限到期时间', '未来 7 天', '未来 30 天', '未来 90 天'],
+    createdOptions: ['不限添加时间', '最近 7 天', '最近 30 天', '最近 90 天'],
     stockFilter: 'all',
+    expiryFilter: '',
+    statusTabs: EXPIRY_TABS,
     filtersOpen: false,
+    filterDraft: DEFAULT_FILTERS,
     filterSummary: '',
     itemsLimited: false,
     batchDataLimited: false,
     quantitiesUnknown: false,
   },
 
+  onLoad() {
+    const window = wx.getWindowInfo()
+    const capsule = wx.getMenuButtonBoundingClientRect()
+    this.setData({
+      brandTop: capsule.top || window.statusBarHeight || 24,
+      brandRight: capsule.left > 0 ? window.windowWidth - capsule.left + 8 : 104,
+    })
+  },
+
   onShow() {
     this.setData({ largeText: getApp().globalData.largeText })
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.sync('inventory')
     this.restore()
+  },
+
+  onReachBottom() {
+    const start = this.data.visibleItems.length
+    if (this.filteredItems && start < this.filteredItems.length) {
+      this.setData({ visibleItems: this.filteredItems.slice(0, start + VISIBLE_STEP) })
+    }
   },
 
   onUnload() {
     this.loadRequest = (this.loadRequest || 0) + 1
+    clearTimeout(this.searchTimer)
   },
 
   async restore() {
+    clearTimeout(this.searchTimer)
     const request = (this.loadRequest || 0) + 1
     this.loadRequest = request
     this.setData({ authState: 'checking', loadError: '' })
@@ -74,7 +118,7 @@ Page({
       const sessionVersion = app.sessionVersion
       const uid = session && session.user && session.user.id
       if (!uid) {
-        app.globalData.pendingInventoryLowStockFilter = null
+        app.globalData.pendingInventoryFilter = null
         this.clearInventoryData()
         this.sessionUserId = null
         this.setData({ authState: 'signed-out', household: null })
@@ -83,7 +127,7 @@ Page({
       this.setData({ authState: 'household-loading' })
       const { data: mine, error: memberError } = await cloud.database
         .from('members')
-        .select('household_id')
+        .select('household_id, households(name)')
         .eq('owner_id', uid)
         .is('left_at', null)
         .limit(1)
@@ -91,49 +135,55 @@ Page({
       if (sessionVersion !== app.sessionVersion) return this.restore()
       if (memberError) throw memberError
       if (!Array.isArray(mine) || (mine[0] && !mine[0].household_id)) throw new Error('家庭信息不完整，请重试')
-      const hid = mine[0] && mine[0].household_id
-      if (!hid) {
-        app.globalData.pendingInventoryLowStockFilter = null
+      const member = mine[0]
+      if (!member) {
+        app.globalData.pendingInventoryFilter = null
         this.clearInventoryData()
         this.setData({ authState: 'no-household', household: null })
         return
       }
+      const hid = member.household_id
       const previous = this.data.household
       const sameContext = previous && String(previous.id) === String(hid) && this.sessionUserId === uid
-      const intent = app.globalData.pendingInventoryLowStockFilter
-      const pendingLow = intent && String(intent.householdId) === String(hid)
-      if (intent) app.globalData.pendingInventoryLowStockFilter = null
+      const intent = app.globalData.pendingInventoryFilter
+      const preferred = intent && String(intent.householdId) === String(hid) ? intent.filter : ''
+      if (intent) app.globalData.pendingInventoryFilter = null
       this.sessionUserId = uid
-      this.clearInventoryData(pendingLow || !sameContext, pendingLow ? 'low' : 'all')
-      this.setData({ authState: 'ready', household: { id: hid }, loading: true })
+      this.clearInventoryData(!!preferred || !sameContext, preferred)
+      this.setData({ authState: 'ready', household: { id: hid, name: member.households && member.households.name }, loading: true })
       await this.loadItems(hid, request, sessionVersion)
     } catch (error) {
       if (request !== this.loadRequest) return
       this.clearInventoryData(false)
       const schemaUnavailable = error && (error.code === '42703' || /\bleft_at\b/.test(error.message || ''))
+      const forbidden = error && ['42501', '403', 'PGRST301', 'NOT_FOUND_OR_FORBIDDEN'].includes(String(error.code || error.status))
       this.setData({
         authState: 'error',
-        loadError: schemaUnavailable ? '库存服务版本尚未同步，请稍后重试' : '暂时无法读取家庭库存，请检查网络后重试',
+        errorTitle: forbidden ? '当前无法访问家庭库存' : '库存暂时无法加载',
+        loadError: schemaUnavailable ? '库存服务版本尚未同步，请稍后重试'
+          : forbidden ? '请检查登录状态和家庭访问权限' : '暂时无法读取家庭库存，请检查网络后重试',
       })
     }
   },
 
-  clearInventoryData(resetFilters, preferredStockFilter) {
+  clearInventoryData(resetFilters, preferred) {
     this.allItems = []
+    this.filteredItems = []
     const next = {
-      totalCount: 0, resultCount: 0, groups: [],
+      totalCount: 0, resultCount: 0, visibleItems: [], statusTabs: EXPIRY_TABS,
       itemsLimited: false, batchDataLimited: false, quantitiesUnknown: false,
-      loading: false,
+      loading: false, filtersOpen: false,
     }
     if (resetFilters !== false) {
-      next.locationOptions = [{ id: 'all', name: '全部位置' }]
-      next.searchText = ''
-      next.categoryIndex = 0
-      next.locationIndex = 0
-      next.sortIndex = 0
-      next.stockFilter = preferredStockFilter === 'low' ? 'low' : 'all'
-      next.filtersOpen = false
-      next.filterSummary = ''
+      Object.assign(next, DEFAULT_FILTERS, {
+        locationOptions: [{ id: 'all', name: '全部位置' }],
+        searchText: '',
+        stockIndex: preferred === 'low' ? 2 : 0,
+        stockFilter: preferred === 'low' ? 'low' : 'all',
+        expiryFilter: Object.hasOwn(EXPIRY_LABELS, preferred) ? preferred : '',
+        sortIndex: Object.hasOwn(EXPIRY_LABELS, preferred) ? 1 : 0,
+        filterSummary: '',
+      })
     }
     this.setData(next)
   },
@@ -154,63 +204,36 @@ Page({
     if (sessionVersion !== getApp().sessionVersion) return this.restore()
     if (locRes.error) throw locRes.error
     if (!Array.isArray(locRes.data)) throw new Error('存放位置信息不完整，请重试')
-    const locMap = Object.create(null)
-    locRes.data.forEach(function (l) { locMap[l.id] = l.name })
-    const itemMap = Object.create(null)
-    items.rows.forEach(function (row) { itemMap[row.id] = row })
-    const itemLocSet = {}
-    const earliestExpiry = {}
+    const locationOptions = [{ id: 'all', name: '全部位置' }].concat(locRes.data.map((l) => ({ id: String(l.id), name: l.name })))
+    const batchesByItem = new Map()
     const totals = new Map()
-    batches.rows.forEach(function (b) {
-      const item = itemMap[b.item_id]
-      if (!item) return
-      if (!itemLocSet[b.item_id]) itemLocSet[b.item_id] = {}
-      if (locMap[b.location_id]) itemLocSet[b.item_id][b.location_id] = true
-      const expiry = effectiveExpiry(b.expiry_date, b.opened_at, item.pao_days)
-      if (expiry && (!earliestExpiry[b.item_id] || expiry < earliestExpiry[b.item_id])) earliestExpiry[b.item_id] = expiry
-      addStockQuantity(totals, b)
-    })
-    this.allItems = items.rows.map(function (row) {
-      const set = itemLocSet[row.id] || {}
-      const ids = Object.keys(set)
-      let locText = '未指定'
-      let locKnown = false
-      if (ids.length === 1) {
-        const name = locMap[ids[0]]
-        if (name) {
-          locText = name
-          locKnown = true
-        }
-      } else if (ids.length > 1) {
-        locText = '多位置'
-        locKnown = true
-      }
-      const { quantity: itemQty, unit } = stockQuantity(totals, row)
-      const expiry = earliestExpiry[row.id] || ''
-      const days = daysUntil(expiry)
-      const level = urgencyLevel(days, row.category === 'medicine' ? { danger: 7, warn: 90 } : { danger: 3, warn: 7 })
-      return Object.assign({}, row, {
-        categoryLabel: categoryLabel(row.category),
-        locText: locText,
-        locKnown: locKnown,
-        locationIds: ids.map(String),
-        earliestExpiry: expiry,
-        expiryLabel: days < 0 ? '已过期' : days === 0 ? '今天到期' : level === 'danger' || level === 'warn' ? '临期' : '',
-        expiryClass: level === 'expired' || level === 'danger' ? 'expiry-risk' : 'expiry-soon',
-        totalQty: itemQty,
-        lowStock: !batches.limited && itemQty !== null && itemQty <= lowStockThreshold(row.low_stock_threshold),
-        illu: itemIllustration(row.name, row.category),
-        stockText: batches.limited || itemQty === null ? '数量待核对' : itemQty === 0 ? '已用完' : String(itemQty) + (unit ? ' ' + unit : ''),
+    for (const batch of batches.rows) {
+      const id = String(batch.item_id)
+      if (!batchesByItem.has(id)) batchesByItem.set(id, [])
+      batchesByItem.get(id).push(batch)
+      addStockQuantity(totals, batch)
+    }
+    this.allItems = items.rows.map((row) => {
+      const { quantity, unit } = stockQuantity(totals, row)
+      const totalQty = batches.limited ? null : quantity
+      const threshold = Number(row.low_stock_threshold)
+      const datedBatches = (batchesByItem.get(String(row.id)) || []).map((batch) => {
+        const expiry = effectiveExpiry(batch.expiry_date, batch.opened_at, row.pao_days)
+        return { expiry, opened: !!batch.opened_at, locationId: String(batch.location_id), status: expiryStatus(expiry, row.category) }
       })
+      return {
+        ...row, datedBatches, totalQty,
+        lowStock: totalQty !== null && totalQty <= (Number.isFinite(threshold) ? threshold : 0),
+        pet: !!petIllustration(row.name),
+        illu: itemIllustration(row.name, row.category),
+        stockText: totalQty === null ? '数量待核对' : totalQty === 0 ? '已用完' : String(totalQty) + (unit ? ' ' + unit : ''),
+      }
     })
-    const locationOptions = [{ id: 'all', name: '全部位置' }].concat(locRes.data.map(function (l) { return { id: String(l.id), name: l.name } }))
     const oldLocation = this.data.locationOptions[this.data.locationIndex]
-    const oldLocationId = oldLocation && oldLocation.id
-    const matchedLocationIndex = oldLocationId ? locationOptions.findIndex(function (location) { return location.id === oldLocationId }) : -1
     this.applyFilters({
       totalCount: this.allItems.length,
-      locationOptions: locationOptions,
-      locationIndex: matchedLocationIndex >= 0 ? matchedLocationIndex : 0,
+      locationOptions,
+      locationIndex: Math.max(0, locationOptions.findIndex((l) => oldLocation && l.id === oldLocation.id)),
       itemsLimited: items.limited,
       batchDataLimited: batches.limited,
       quantitiesUnknown: this.allItems.some((item) => item.totalQty === null),
@@ -219,116 +242,165 @@ Page({
   },
 
   applyFilters(patch) {
-    const filters = Object.assign({}, this.data, patch)
-    const term = String(filters.searchText || '').trim().toLocaleLowerCase()
-    // 防御：选项/index 不同步时（如位置列表收缩后）回落到第一项，避免越界崩溃
-    const catOpt = filters.categoryOptions[filters.categoryIndex] || filters.categoryOptions[0]
-    const locOpt = filters.locationOptions[filters.locationIndex] || filters.locationOptions[0]
-    const category = catOpt ? catOpt.value : 'all'
-    const locationId = locOpt ? locOpt.id : 'all'
-    const sortIndex = filters.sortIndex
-    const stockFilter = filters.stockFilter
-    const items = (this.allItems || []).filter(function (item) {
-      const matchesTerm = !term || [item.name, item.brand, item.spec, item.barcode].some(function (value) {
-        return String(value || '').toLocaleLowerCase().indexOf(term) >= 0
+    const filters = { ...this.data, ...patch }
+    const term = filters.searchText.trim().toLocaleLowerCase()
+    const category = CATEGORY_OPTIONS[filters.categoryIndex] || CATEGORY_OPTIONS[0]
+    const location = filters.locationOptions[filters.locationIndex] || filters.locationOptions[0]
+    const expiryLimit = RANGE_DAYS[filters.expiryDateIndex]
+    const createdLimit = RANGE_DAYS[filters.createdIndex]
+    const stockFilter = STOCK_FILTERS[filters.stockIndex]
+    const expiryFilter = filters.expiryFilter
+    const now = Date.now()
+    const counts = { '': 0, expired: 0, soon: 0, safe: 0 }
+    const items = []
+    for (const item of this.allItems || []) {
+      if (term && ![item.name, item.brand, item.spec, item.barcode].some((value) => String(value || '').toLocaleLowerCase().includes(term))) continue
+      if (category.value === 'pet' ? !item.pet : category.value !== 'all' && category.label !== categoryLabel(item.category)) continue
+      if (stockFilter === 'low' && !item.lowStock || stockFilter === 'used' && item.totalQty !== 0 ||
+          stockFilter === 'available' && !(item.totalQty > 0)) continue
+      if (createdLimit) {
+        const age = now - new Date(item.created_at).getTime()
+        if (!Number.isFinite(age) || age < 0 || age > createdLimit * 86400000) continue
+      }
+      const matched = {}
+      let scopedBatch = false
+      for (const batch of item.datedBatches) {
+        if (location.id !== 'all' && location.id !== batch.locationId) continue
+        if (expiryLimit && (!batch.expiry || daysUntil(batch.expiry) < 0 || daysUntil(batch.expiry) > expiryLimit)) continue
+        scopedBatch = true
+        const key = batch.status.key
+        if (key !== 'undated' && (!matched[key] || batch.expiry < matched[key].expiry)) matched[key] = batch
+      }
+      if ((location.id !== 'all' || expiryLimit) && !scopedBatch) continue
+      counts['']++
+      for (const key of Object.keys(matched)) counts[key]++
+      const earliest = matched.expired || matched.soon || matched.safe
+      const batch = expiryFilter === 'urgent' ? matched.expired || matched.soon : expiryFilter ? matched[expiryFilter] : earliest
+      if (expiryFilter && !batch) continue
+      const status = batch ? batch.status : item.totalQty === 0 ? { key: 'undated', label: '已用完' } : expiryStatus('', item.category)
+      items.push({
+        id: item.id, name: item.name, spec: item.spec || '', illu: item.illu,
+        stockText: item.stockText, totalQty: item.totalQty, lowStock: item.lowStock,
+        created_at: item.created_at, earliestExpiry: batch ? batch.expiry : '',
+        expiryLabel: status.label, expiryClass: status.key,
+        hasBatches: item.datedBatches.length > 0,
+        hasUnopened: item.datedBatches.some((batch) => !batch.opened),
       })
-      const matchesCategory = category === 'all' || item.category === category || (category === 'other' && !CATEGORIES.some(function (c) { return c.value === item.category }))
-      const matchesLocation = locationId === 'all' || (item.locationIds || []).indexOf(locationId) >= 0
-      const matchesStock = stockFilter !== 'low' || item.lowStock
-      return matchesTerm && matchesCategory && matchesLocation && matchesStock
-    }).sort(function (a, b) {
-      if (sortIndex === 1) return (a.earliestExpiry || '9999-12-31').localeCompare(b.earliestExpiry || '9999-12-31')
-      if (sortIndex === 2) return String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN')
+    }
+    items.sort((a, b) => {
+      if (filters.sortIndex === 1) return (a.earliestExpiry || '9999-12-31').localeCompare(b.earliestExpiry || '9999-12-31')
+      if (filters.sortIndex === 2) return String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN')
+      if (filters.sortIndex === 3) return (a.totalQty ?? Infinity) - (b.totalQty ?? Infinity)
       return String(b.created_at || '').localeCompare(String(a.created_at || ''))
     })
-    // 按品类分组，组头带计数，空组不显示
-    const known = { food: true, medicine: true, daily: true, other: true }
-    const groups = []
-    CATEGORIES.forEach(function (c) {
-      const list = items.filter(function (i) {
-        return i.category === c.value || (c.value === 'other' && !known[i.category])
-      })
-      if (list.length > 0) {
-        groups.push({ key: c.value, label: c.label, illu: categoryIllustration(c.value), count: list.length, items: list })
-      }
+    const summary = []
+    if (expiryFilter === 'urgent') summary.push(EXPIRY_LABELS.urgent)
+    if (location.id !== 'all') summary.push(location.name)
+    if (filters.stockIndex) summary.push(filters.stockOptions[filters.stockIndex])
+    if (expiryLimit) summary.push(filters.expiryDateOptions[filters.expiryDateIndex])
+    if (createdLimit) summary.push(filters.createdOptions[filters.createdIndex])
+    if (filters.sortIndex) summary.push(filters.sortOptions[filters.sortIndex])
+    this.filteredItems = items
+    this.setData({
+      ...patch, stockFilter, resultCount: items.length, visibleItems: items.slice(0, VISIBLE_STEP),
+      statusTabs: EXPIRY_TABS.map((tab) => ({ ...tab, count: counts[tab.key] })),
+      filterSummary: summary.join(' · '),
     })
-    const selected = []
-    if (category !== 'all') selected.push(catOpt.label)
-    if (locationId !== 'all') selected.push(locOpt.name)
-    if (sortIndex !== 0) selected.push(filters.sortOptions[sortIndex])
-    this.setData(Object.assign({}, patch, { resultCount: items.length, groups: groups, filterSummary: selected.join(' · ') }))
   },
 
   onSearchInput(e) {
-    this.setData({ searchText: e.detail.value }, () => this.applyFilters())
+    clearTimeout(this.searchTimer)
+    this.setData({ searchText: e.detail.value })
+    this.searchTimer = setTimeout(() => this.applyFilters(), 180)
   },
 
-  onCategoryChange(e) {
-    this.setData({ categoryIndex: Number(e.detail.value) }, () => this.applyFilters())
+  submitSearch() {
+    clearTimeout(this.searchTimer)
+    this.applyFilters()
   },
 
-  onLocationChange(e) {
-    this.setData({ locationIndex: Number(e.detail.value) }, () => this.applyFilters())
+  clearSearch() {
+    clearTimeout(this.searchTimer)
+    this.applyFilters({ searchText: '' })
   },
 
-  onSortChange(e) {
-    this.setData({ sortIndex: Number(e.detail.value) }, () => this.applyFilters())
+  selectCategory(e) { this.applyFilters({ categoryIndex: Number(e.currentTarget.dataset.index) }) },
+  selectStatus(e) {
+    const key = e.currentTarget.dataset.key || ''
+    this.applyFilters({ expiryFilter: Object.hasOwn(EXPIRY_LABELS, key) ? key : '' })
   },
 
-  onstockfiltertap(e) {
-    const stockFilter = e.currentTarget.dataset.filter === 'low' ? 'low' : 'all'
-    this.setData({ stockFilter: stockFilter }, () => this.applyFilters())
+  toggleFilters() {
+    const filterDraft = Object.fromEntries(FILTER_FIELDS.map((key) => [key, this.data[key]]))
+    this.setData({ filtersOpen: true, filterDraft })
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.setOverlayHidden(true)
   },
-
+  closeFilters() {
+    this.setData({ filtersOpen: false })
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.setOverlayHidden(false)
+  },
+  keepFilterOpen() {},
+  onDraftChange(e) {
+    const key = e.currentTarget.dataset.field
+    if (FILTER_FIELDS.includes(key)) this.setData({ ['filterDraft.' + key]: Number(e.detail.value) })
+  },
+  resetDraft() { this.setData({ filterDraft: DEFAULT_FILTERS }) },
+  applyDraft() {
+    this.applyFilters(this.data.filterDraft)
+    this.closeFilters()
+  },
   clearInventoryFilters() {
-    this.setData({ searchText: '', categoryIndex: 0, locationIndex: 0, sortIndex: 0, stockFilter: 'all' }, () => this.applyFilters())
-  },
-
-  toggleFilters() { this.setData({ filtersOpen: !this.data.filtersOpen }) },
-
-  clearinventoryfilters() { this.clearInventoryFilters() },
-
-  retryInventoryLoad() {
-    this.restore()
+    clearTimeout(this.searchTimer)
+    this.applyFilters({ ...DEFAULT_FILTERS, searchText: '', expiryFilter: '' })
   },
 
   async onWechatLogin() {
+    if (this.data.loginLoading) return
     this.setData({ loginLoading: true, loginError: '' })
-    const res = await getApp().loginWithWechat()
-    this.setData({ loginLoading: false })
-    if (res.error || !res.data) {
-      this.setData({ loginError: (res.error && res.error.message) || '登录失败' })
-      return
+    try {
+      const res = await getApp().loginWithWechat()
+      if (res.error || !res.data) throw res.error || new Error('登录失败')
+      await this.restore()
+    } catch (error) {
+      this.setData({ loginError: error.message || '登录失败' })
+    } finally {
+      this.setData({ loginLoading: false })
     }
-    this.restore()
   },
 
-  goHome() {
-    wx.switchTab({ url: '/pages/home/home' })
-  },
-
-  gohome() { this.goHome() },
-  retryinventoryload() { this.retryInventoryLoad() },
-
-  goCreate() {
-    wx.navigateTo({ url: '/pages/item-form/item-form' })
-  },
-
-  gocreate() { this.goCreate() },
-
-  // V2 Step3：扫码录入入口
-  gobarcode() {
-    wx.navigateTo({ url: '/pages/scan/scan' })
-  },
-
-  // V2 Step2：存放位置管理入口
+  gohome() { wx.switchTab({ url: '/pages/home/home' }) },
+  gofamily() { wx.switchTab({ url: '/pages/profile/profile' }) },
+  retryinventoryload() { this.restore() },
+  gocreate() { wx.navigateTo({ url: '/pages/item-form/item-form' }) },
+  gobarcode() { wx.navigateTo({ url: '/pages/scan/scan' }) },
   golocations() {
+    this.closeFilters()
     wx.navigateTo({ url: '/pages/locations/locations' })
   },
 
-  goDetail(e) {
-    const id = e.currentTarget.dataset.id
+  goDetail(e) { this.openItem(e.currentTarget.dataset.id) },
+  openItem(id, action) {
     if (!id) return
-    wx.navigateTo({ url: '/pages/item/item?id=' + id })
+    wx.navigateTo({ url: '/pages/item/item?id=' + encodeURIComponent(id) + (action ? '&action=' + action : '') })
+  },
+
+  itemMenu(e) {
+    const item = (this.filteredItems || []).find((row) => String(row.id) === String(e.currentTarget.dataset.id))
+    if (!item) return
+    const actions = [{ key: 'edit', label: '编辑物品' }, { key: 'add', label: '增加库存' }]
+    if (item.hasBatches) actions.push(
+      { key: 'use', label: '使用物品 / 标记用完' },
+      { key: 'location', label: '调整存放位置' },
+    )
+    if (item.hasUnopened) actions.splice(3, 0, { key: 'open', label: '标记开封' })
+    actions.push({ key: 'trash', label: '移入回收站' })
+    wx.showActionSheet({
+      itemList: actions.map(({ label }) => label),
+      success: ({ tapIndex }) => {
+        if (actions[tapIndex]) this.openItem(item.id, actions[tapIndex].key)
+      },
+    })
   },
 })

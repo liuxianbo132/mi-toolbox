@@ -8,7 +8,7 @@
 <view wx:else class="page">
   <view class="card detail-card">
     <view wx:if="{{!editing}}">
-      <view class="detail-head">
+      <view class="detail-head v3-hero">
         <image class="detail-illu" src="{{item.itemIllu}}" mode="aspectFit" />
         <view class="detail-copy">
           <view class="detail-name">{{item.name}}</view>
@@ -23,7 +23,14 @@
         </view>
         <button size="mini" class="btn-ghost detail-edit" bindtap="startEdit">编辑</button>
       </view>
+      <view class="detail-condition">当前库存 {{item.stockText}}</view>
+      <view class="detail-condition">低库存提醒 {{item.lowStockThreshold || 0}}</view>
       <view wx:if="{{item.paoDays}}" class="detail-condition">开封后有效期 {{item.paoDays}} 天</view>
+      <view wx:if="{{batchState === 'ready' && activeBatches.length}}" class="detail-stock-actions">
+        <button size="mini" class="btn-ghost" data-action="use" bindtap="chooseInventoryAction">使用物品</button>
+        <button size="mini" class="btn-ghost" data-action="open" bindtap="chooseInventoryAction">标记开封</button>
+        <button size="mini" class="btn-ghost" data-action="location" bindtap="chooseInventoryAction">转移位置</button>
+      </view>
       <view wx:if="{{item.category === 'medicine' && allergyState === 'ready' && myHits.length > 0}}" class="conflict-banner {{hitsWorst === 'forbidden' ? 'conflict-danger' : 'conflict-warn'}}">
         <text>你的过敏档案匹配记录 {{hitsSummary}}</text>
       </view>
@@ -72,12 +79,19 @@
     </view>
   </view>
 
-  <view class="zone">
+  <view class="zone" id="item-batches">
     <view class="zone-head detail-zone-head">
       <text class="zone-title">在库批次{{batchState === 'ready' ? ' · ' + activeBatches.length : ''}}</text>
       <button size="mini" class="btn-primary" disabled="{{stockDeleting || batchState !== 'ready' || addSaving}}" bindtap="toggleAddBatch">{{addingBatch ? '收起' : '新增批次'}}</button>
     </view>
     <view wx:if="{{batchesLimited}}" class="batch-limit">当前显示部分批次。</view>
+    <view wx:if="{{batchAction && batchState === 'ready'}}" class="card">
+      <view class="sec-head">
+        <text class="card-title">{{batchActionLabel}}</text>
+        <button size="mini" class="btn-ghost" bindtap="clearBatchAction">取消</button>
+      </view>
+      <view class="hint-sm">选择下方要操作的批次</view>
+    </view>
 
     <view wx:if="{{addingBatch}}" class="card">
       <batch-form id="addBatchForm" default-unit="{{item.unit}}" locations="{{locations}}" large-text="{{largeText}}"></batch-form>
@@ -125,7 +139,14 @@
         </view>
       </view>
       <view class="bc-loc">{{b.locationName}}<text wx:if="{{b.displayExpiry !== b.expiry_date}}"> · 原到期日 {{b.expiry_date}}</text></view>
-      <view class="bc-actions">
+      <view wx:if="{{batchAction}}" class="bc-actions">
+        <picker wx:if="{{batchAction === 'location'}}" mode="selector" range="{{locationChoices}}" disabled="{{batchBusy}}" data-id="{{b.id}}" bindchange="relocateActionBatch">
+          <view class="btn-ghost detail-location-choice">选择新位置 ›</view>
+        </picker>
+        <button wx:elif="{{batchAction === 'use' || !b.isOpened}}" size="mini" class="btn-ghost" disabled="{{batchBusy}}" data-id="{{b.id}}" bindtap="chooseActionBatch">{{batchAction === 'use' ? '选择此批次' : '标记此批次开封'}}</button>
+        <text wx:else class="hint-sm">此批次已开封</text>
+      </view>
+      <view wx:else class="bc-actions">
         <button wx:if="{{!b.isOpened}}" size="mini" class="btn-ghost" loading="{{batchBusy}}" disabled="{{batchBusy || stockDeleting || editBatchSaving}}" data-id="{{b.id}}" catchtap="markOpened" aria-label="标记批次 {{b.displayExpiry}} 已开封">开封</button>
         <button size="mini" class="btn-ghost" loading="{{batchBusy}}" disabled="{{batchBusy || stockDeleting || editBatchSaving}}" data-id="{{b.id}}" data-status="used" catchtap="setBatchStatus" aria-label="标记批次 {{b.displayExpiry}} 已用完">用完</button>
         <button size="mini" class="btn-danger" loading="{{batchBusy}}" disabled="{{batchBusy || stockDeleting || editBatchSaving}}" data-id="{{b.id}}" data-status="discarded" catchtap="setBatchStatus" aria-label="报废批次 {{b.displayExpiry}}，需二次确认">报废</button>
@@ -149,6 +170,20 @@
         <text class="{{b.statusTagClass}}">{{b.statusLabel}}</text>
       </view>
     </block>
+  </view>
+
+  <view class="card" wx:if="{{batchState === 'ready'}}">
+    <view class="sec-head">
+      <view class="card-title">物品操作记录</view>
+      <button wx:if="{{recordState !== 'ready'}}" size="mini" class="btn-ghost" loading="{{recordState === 'loading'}}" disabled="{{recordState === 'loading'}}" bindtap="loadItemRecords">{{recordState === 'error' ? '重试' : '查看'}}</button>
+    </view>
+    <view wx:if="{{recordState === 'error'}}" class="hint-sm">操作记录暂时无法加载</view>
+    <view wx:if="{{recordState === 'ready' && !itemRecords.length}}" class="hint-sm">暂无操作记录</view>
+    <view wx:for="{{itemRecords}}" wx:key="id" class="detail-record">
+      <text>{{item.label}}{{item.quantity != null ? ' · ' + item.quantity : ''}}</text>
+      <text class="hint-sm">{{item.owner}} · {{item.date}}</text>
+    </view>
+    <view wx:if="{{recordState === 'ready' && recordsLimited}}" class="hint-sm">当前显示可读取批次的近期记录</view>
   </view>
 
   <view class="card" wx:if="{{item.category === 'medicine'}}">

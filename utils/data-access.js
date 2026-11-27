@@ -47,7 +47,7 @@ const LOCATION_FIELDS = ['id', 'household_id', 'name']
 const allergiesAccess = createTableAccess(cloud, {
   table: 'allergies',
   columns: ALLERGY_FIELDS,
-  toRow: pickFields(ALLERGY_FIELDS),
+  toRow: pickFields([...ALLERGY_FIELDS, 'category']),
 })
 
 const drugLinksAccess = createTableAccess(cloud, {

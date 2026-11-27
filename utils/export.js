@@ -75,12 +75,16 @@ async function fetchTable(def, hid) {
   const rows = []
   for (let from = 0; from <= def.max; from += pageSize) {
     const to = Math.min(from + pageSize - 1, def.max)
-    const res = await cloud.database
+    const read = (columns) => cloud.database
       .from(def.table)
-      .select(def.columns)
+      .select(columns)
       .eq('household_id', hid)
       .order('id', { ascending: true })
       .range(from, to)
+    let res = await read(def.key === 'allergies' ? def.columns + ',category' : def.columns)
+    if (def.key === 'allergies' && res && res.error && ['42703', 'PGRST204'].includes(res.error.code)) {
+      res = await read(def.columns)
+    }
     if (res && res.error) {
       throw new Error((res.error && res.error.message) || ('读取 ' + def.table + ' 失败'))
     }

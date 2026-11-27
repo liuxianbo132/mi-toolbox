@@ -39,8 +39,8 @@
   min-height: 88rpx;
   margin: 20rpx auto 0;
   padding: 0 24rpx;
-  border-radius: var(--radius-sm, 10rpx);
-  background: var(--color-primary-ink, #0062CC);
+  border-radius: 999rpx;
+  background: var(--color-primary-ink, #307041);
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 500;

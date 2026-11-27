@@ -99,7 +99,7 @@ App({
     this.sessionPromise = null
     this.nicknameUserId = ''
     this.globalData.myNickname = ''
-    this.globalData.pendingInventoryLowStockFilter = null
+    this.globalData.pendingInventoryFilter = null
   },
 
   loginWithWechat() {

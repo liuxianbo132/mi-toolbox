@@ -48,6 +48,7 @@
         "value": "assets-preview",
         "type": "folder"
       },
+      { "value": "assets-inbox", "type": "folder" },
       { "value": "assets/illustrations/v3/products/milk.png", "type": "file" },
       { "value": "assets/illustrations/v3/products/yogurt.png", "type": "file" },
       { "value": "assets/illustrations/v3/products/egg.png", "type": "file" },

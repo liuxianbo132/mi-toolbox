@@ -12,6 +12,7 @@ Page({
     loginError: '',
     householdId: null,
     locations: [],
+    countsState: 'loading',
     newName: '',
     saving: false,
     // 页面内改名编辑态（避免依赖 showModal editable 的版本差异）
@@ -61,6 +62,8 @@ Page({
   },
 
   async loadLocations(hid) {
+    const request = this.locationRequest = (this.locationRequest || 0) + 1
+    this.setData({ countsState: 'loading' })
     try {
       const { data, error } = await cloud.database
         .from('locations')
@@ -68,9 +71,42 @@ Page({
         .eq('household_id', hid)
         .order('name', { ascending: true })
       if (error || !Array.isArray(data)) throw error || new Error('存放位置响应不完整')
+      if (request !== this.locationRequest) return
       this.setData({ authState: 'ready', householdId: hid, locations: data })
+      if (data.length) this.loadLocationCounts(hid, request)
     } catch (error) {
+      if (request !== this.locationRequest) return
       this.setData({ authState: 'error', loadError: '位置信息暂时无法加载，请检查网络后重试' })
+    }
+  },
+
+  async loadLocationCounts(hid, request) {
+    try {
+      const itemsByLocation = new Map()
+      // 超过库存页的批次上限时隐藏数量，避免显示不完整的合计。
+      for (let offset = 0; offset <= 3000; offset += 500) {
+        const { data, error } = await cloud.database.from('batches')
+          .select('item_id, location_id')
+          .eq('household_id', hid).eq('status', 'active').eq('is_deleted', false)
+          .order('id', { ascending: true }).range(offset, Math.min(offset + 499, 3000))
+        if (request !== this.locationRequest || this.data.authState !== 'ready') return
+        if (error || !Array.isArray(data) || offset + data.length > 3000) throw error || new Error('库存数量不完整')
+        for (const row of data) {
+          if (row.location_id == null) continue
+          const key = String(row.location_id)
+          if (!itemsByLocation.has(key)) itemsByLocation.set(key, new Set())
+          itemsByLocation.get(key).add(String(row.item_id))
+        }
+        if (data.length < 500) break
+      }
+      this.setData({
+        countsState: 'ready',
+        locations: this.data.locations.map((row) => ({
+          ...row, itemCount: itemsByLocation.get(String(row.id))?.size || 0,
+        })),
+      })
+    } catch (error) {
+      if (request === this.locationRequest) this.setData({ countsState: 'unavailable' })
     }
   },
 

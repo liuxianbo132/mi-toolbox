@@ -18,3 +18,10 @@ project.private.config.json
 .DS_Store
 Thumbs.db
 *.log
+
+# Local artwork inbox, originals, and import receipts
+assets-inbox/
+
+# Python bytecode caches
+__pycache__/
+*.pyc

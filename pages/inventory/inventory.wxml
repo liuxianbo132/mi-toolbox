@@ -1,106 +1,108 @@
-<view class="page-root {{largeText ? 'large-text' : ''}}">
-  <state-view wx:if="{{authState === 'checking' || authState === 'household-loading'}}" title="{{authState === 'checking' ? '正在验证登录' : '正在加载家庭'}}" compact="{{true}}" />
-
-  <view wx:elif="{{authState === 'signed-out'}}" class="card login-card">
-    <view class="app-title">小咪工具箱</view>
-    <view class="app-sub">登录后查看家庭库存</view>
-    <button class="btn-primary login-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">微信一键登录</button>
-    <text wx:if="{{loginError}}" class="err">{{loginError}}</text>
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page inventory-v3 {{largeText ? 'large-text' : ''}}" style="padding-top: {{authState === 'signed-out' ? brandTop : 0}}px">
+  <view wx:if="{{authState !== 'signed-out'}}" class="inv-brand" style="padding-top: {{brandTop}}px; padding-right: {{brandRight}}px">
+    <image class="inv-avatar" src="/assets/illustrations/v3/mascot/home-brand-avatar.png" mode="aspectFit" aria-hidden="true" />
+    <view class="inv-brand-copy">
+      <view class="inv-brand-name">小咪工具箱</view>
+      <view class="inv-brand-sub">家庭管理 · 用药提醒 · 健康整理</view>
+    </view>
   </view>
 
-  <state-view wx:elif="{{authState === 'error'}}" icon="/assets/icons/alertCircle-red.svg" title="库存暂时无法加载" desc="{{loadError}}" action-text="重新加载" bindaction="retryinventoryload" />
+  <view wx:if="{{authState === 'signed-out'}}" class="viewport-center">
+    <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onWechatLogin" />
+  </view>
+  <state-view wx:elif="{{authState === 'error'}}" icon="/assets/icons/alertCircle-red.svg" title="{{errorTitle}}" desc="{{loadError}}" action-text="重新加载" bindaction="retryinventoryload" />
+  <state-view wx:elif="{{authState === 'no-household'}}" icon="/assets/illustrations/v3/scenes/family.png" illustration="{{true}}" title="还没有加入家庭" desc="创建或加入家庭后即可共享库存" action-text="前往首页" bindaction="gohome" />
 
-    <state-view wx:elif="{{authState === 'no-household'}}" icon="/assets/illustrations/v3/scenes/family.png" illustration="{{true}}" title="还没有加入家庭" desc="创建或加入家庭后即可共享库存" action-text="前往首页" bindaction="gohome" />
-
-  <view wx:else class="inventory-page">
-    <view class="inventory-head">
-      <text class="section-title">家庭库存</text>
-      <text wx:if="{{!loading}}" class="inventory-count">{{totalCount}}{{itemsLimited ? '+' : ''}} 种物品</text>
-    </view>
-
-    <view class="inventory-actions">
-      <button class="btn-primary" hover-class="button-hover" bindtap="goCreate">新增物品</button>
-      <button class="btn-ghost inventory-secondary" hover-class="button-hover" bindtap="gobarcode"><image class="scan-icon" src="/assets/icons/scan.svg" mode="aspectFit" />扫码</button>
-    </view>
-
-    <input class="ipt inventory-search" aria-label="搜索库存" placeholder="搜索名称、品牌、规格或条码" value="{{searchText}}" bindinput="onSearchInput" confirm-type="search" />
-
-    <view class="filter-toolbar">
-      <view class="stock-tabs">
-        <button class="stock-tab {{stockFilter === 'all' ? 'is-selected' : ''}}" data-filter="all" hover-class="button-hover" bindtap="onstockfiltertap">全部</button>
-        <button class="stock-tab {{stockFilter === 'low' ? 'is-selected' : ''}}" data-filter="low" hover-class="button-hover" bindtap="onstockfiltertap">待补货</button>
-      </view>
-      <button class="filter-button {{filtersOpen || filterSummary ? 'is-selected' : ''}}" hover-class="button-hover" bindtap="toggleFilters">{{filtersOpen ? '收起筛选' : '筛选与管理'}}</button>
-    </view>
-
-    <view wx:if="{{filtersOpen}}" class="filter-panel">
-      <view class="filter-row">
-        <picker class="filter-picker" mode="selector" range="{{categoryOptions}}" range-key="label" value="{{categoryIndex}}" bindchange="onCategoryChange">
-          <view class="filter-value">
-            <text>{{categoryOptions[categoryIndex].label}}</text><image class="filter-arrow" src="/assets/icons/chevron.svg" />
-          </view>
-        </picker>
-        <picker class="filter-picker" mode="selector" range="{{locationOptions}}" range-key="name" value="{{locationIndex}}" bindchange="onLocationChange">
-          <view class="filter-value">
-            <text>{{locationOptions[locationIndex].name}}</text><image class="filter-arrow" src="/assets/icons/chevron.svg" />
-          </view>
-        </picker>
-        <picker class="filter-picker" mode="selector" range="{{sortOptions}}" value="{{sortIndex}}" bindchange="onSortChange">
-          <view class="filter-value">
-            <text>{{sortOptions[sortIndex]}}</text><image class="filter-arrow" src="/assets/icons/chevron.svg" />
-          </view>
-        </picker>
-      </view>
-      <button class="loc-entry" hover-class="row-hover" bindtap="golocations">
-        <text>管理存放位置</text><image class="loc-arrow" src="/assets/icons/chevron.svg" />
+  <block wx:else>
+    <view class="inv-hero">
+      <button wx:if="{{authState === 'ready'}}" class="inv-control inv-family" bindtap="gofamily" aria-label="{{household.name || '当前家庭'}}，前往家庭管理">
+        <image class="inv-family-icon" src="/assets/icons/home-sage.svg" aria-hidden="true" />
+        <text class="inv-family-name">{{household.name || '家庭管理'}}</text><text aria-hidden="true">⌄</text>
       </button>
+      <view wx:else class="inv-family-placeholder" />
+      <view class="inv-heading">我的库存</view>
+      <view class="inv-intro">管理家庭物品保质期，避免过期浪费</view>
+      <image class="inv-hero-cat" src="/assets/illustrations/v3/mascot/inventory-peek.png" mode="aspectFit" aria-hidden="true" />
+      <text class="inv-heart" aria-hidden="true">♡</text>
     </view>
 
-    <view wx:if="{{searchText || filterSummary || stockFilter === 'low'}}" class="filter-selection">
-      <text>{{filterSummary || (searchText ? '搜索结果' : '待补货物品')}}{{loading ? '' : ' · ' + resultCount + ' 种'}}</text>
-      <button class="clear-button" hover-class="button-hover" bindtap="clearInventoryFilters">清空</button>
-    </view>
-    <view wx:if="{{itemsLimited || batchDataLimited}}" class="limit-hint">
-      {{itemsLimited ? '当前仅显示最近添加的 1000 种物品。' : ''}}{{batchDataLimited ? '在库批次数较多，位置与到期日可能不全，补货状态需到详情核对。' : ''}}
-    </view>
-    <view wx:if="{{quantitiesUnknown && !batchDataLimited}}" class="limit-hint">部分批次的单位或数量需核对，可前往物品详情查看。</view>
-
-    <view wx:if="{{loading}}" class="inventory-skeleton" aria-label="正在加载库存">
-      <view class="skeleton-row"><view class="skeleton-icon" /><view class="skeleton-lines"><view /><view /></view></view>
-      <view class="skeleton-row"><view class="skeleton-icon" /><view class="skeleton-lines"><view /><view /></view></view>
-    </view>
-
-    <state-view wx:elif="{{totalCount === 0}}" icon="/assets/illustrations/v3/scenes/inventory.png" illustration="{{true}}" title="还没有物品记录" desc="把家里的第一件物品记录下来吧" action-text="去录入" bindaction="gocreate" />
-
-    <state-view wx:elif="{{stockFilter === 'low' && batchDataLimited}}" icon="/assets/icons/box.svg" title="暂时无法汇总待补货物品" desc="可返回全部库存，到物品详情核对批次" action-text="查看全部" bindaction="clearinventoryfilters" />
-
-    <state-view wx:elif="{{resultCount === 0 && stockFilter === 'low' && !searchText && !filterSummary}}" icon="/assets/icons/checkCircle-green.svg" title="{{itemsLimited || quantitiesUnknown ? '可核对的物品暂无补货需求' : '没有待补货物品'}}" compact="{{true}}" />
-
-    <state-view wx:elif="{{resultCount === 0}}" icon="/assets/illustrations/v3/scenes/search.png" illustration="{{true}}" title="没有符合条件的物品" desc="试试更换关键词或清空筛选条件" action-text="清空筛选" bindaction="clearinventoryfilters" />
-
-    <block wx:else>
-      <view wx:for="{{groups}}" wx:for-item="g" wx:key="key" class="inventory-group">
-        <view class="group-head">
-          <text class="group-label">{{g.label}}</text><text class="group-count">{{g.count}}</text>
+    <view class="inv-body">
+      <view class="inv-search-row">
+        <view class="inv-search">
+          <image class="inv-search-icon" src="/assets/icons/inventory-find.svg" aria-hidden="true" />
+          <input class="inv-input" aria-label="搜索物品名称、品牌、规格或条码" placeholder="搜索物品名称、品牌" value="{{searchText}}" bindinput="onSearchInput" bindconfirm="submitSearch" confirm-type="search" />
+          <button wx:if="{{searchText}}" class="inv-control inv-clear-search" aria-label="清空搜索" bindtap="clearSearch">×</button>
         </view>
-        <view class="group-card">
-          <view wx:for="{{g.items}}" wx:for-item="item" wx:key="id" class="item-row" role="button" hover-class="row-hover" data-id="{{item.id}}" bindtap="goDetail">
-            <image class="item-illu" src="{{item.illu}}" mode="aspectFit" lazy-load="{{true}}" />
-            <view class="item-main">
-              <view class="item-name">{{item.name}}</view>
-              <view wx:if="{{item.brand || item.spec}}" class="item-meta">{{item.brand || ''}}{{item.brand && item.spec ? ' · ' : ''}}{{item.spec || ''}}</view>
-              <view class="item-meta">
-                <text wx:if="{{item.expiryLabel}}" class="{{item.expiryClass}}">{{item.expiryLabel}} </text><text wx:if="{{item.earliestExpiry}}">{{item.earliestExpiry}} · </text><text>{{item.locText}}</text>
+        <button class="inv-control inv-scan" bindtap="gobarcode" aria-label="扫码录入"><image class="inv-scan-icon" src="/assets/icons/scan.svg" aria-hidden="true" /></button>
+      </view>
+
+      <scroll-view scroll-x enhanced show-scrollbar="{{false}}" scroll-into-view="inv-category-{{categoryIndex}}" class="inv-category-scroll">
+        <view class="inv-categories">
+          <button wx:for="{{categoryOptions}}" wx:key="value" id="inv-category-{{index}}" class="inv-control inv-category {{categoryIndex === index ? 'inv-category-active' : ''}}" data-index="{{index}}" bindtap="selectCategory" aria-label="{{item.label}}{{categoryIndex === index ? '，已选中' : ''}}">
+            <image class="inv-category-icon" src="{{item.illustration}}" mode="aspectFit" aria-hidden="true" /><text>{{item.label}}</text>
+          </button>
+        </view>
+      </scroll-view>
+
+      <view class="inv-status-bar">
+        <view class="inv-status-list">
+          <button wx:for="{{statusTabs}}" wx:key="label" class="inv-control inv-status inv-status-{{item.key || 'all'}} {{expiryFilter === item.key || (item.key === '' && expiryFilter === 'urgent') ? 'inv-status-active' : ''}}" data-key="{{item.key}}" bindtap="selectStatus">
+            <text>{{item.label}}</text><text wx:if="{{authState === 'ready' && !loading}}">({{item.count}}{{itemsLimited || (batchDataLimited && item.key) ? '+' : ''}})</text>
+          </button>
+        </view>
+        <button class="inv-control inv-filter {{filterSummary ? 'inv-filter-active' : ''}}" bindtap="toggleFilters" aria-label="高级筛选"><text>筛选</text><image class="inv-filter-icon" src="/assets/icons/inventory-filter.svg" aria-hidden="true" /></button>
+      </view>
+
+      <view wx:if="{{authState === 'ready' && !loading && filterSummary}}" class="inv-summary">
+        <text class="inv-summary-copy">{{filterSummary}} · {{resultCount}} 种</text>
+        <button class="inv-control inv-inline" bindtap="clearInventoryFilters">清除条件</button>
+      </view>
+      <view wx:if="{{itemsLimited || batchDataLimited}}" class="inv-note">当前仅显示部分库存，批次数量和筛选统计可能不完整。</view>
+      <view wx:if="{{quantitiesUnknown && !batchDataLimited}}" class="inv-note">部分物品的批次数量或单位需在详情核对。</view>
+
+      <view wx:if="{{authState !== 'ready' || loading}}" class="inv-grid" aria-label="正在加载库存">
+        <view wx:for="{{[1, 2, 3, 4, 5, 6]}}" wx:key="*this" class="inv-card inv-skeleton"><view class="inv-skeleton-image" /><view class="inv-skeleton-copy" /></view>
+      </view>
+      <state-view wx:elif="{{totalCount === 0}}" icon="/assets/illustrations/v3/scenes/inventory-empty.png" illustration="{{true}}" title="家里还没有库存记录" desc="和小咪一起记下第一件物品吧" action-text="添加物品" bindaction="gocreate" />
+      <state-view wx:elif="{{resultCount === 0}}" icon="/assets/illustrations/v3/scenes/search.png" illustration="{{true}}" title="{{batchDataLimited && stockFilter !== 'all' ? '库存数量待核对' : searchText ? '没有找到匹配的物品' : '当前筛选没有匹配物品'}}" desc="{{searchText ? '试试更换搜索关键词或清除条件' : '清除条件后可查看全部库存'}}" action-text="清除搜索与筛选" bindaction="clearInventoryFilters" />
+
+      <view wx:else class="inv-grid">
+        <view wx:for="{{visibleItems}}" wx:key="id" class="inv-card">
+          <button class="inv-control inv-card-main" data-id="{{item.id}}" bindtap="goDetail" hover-class="inv-pressed" aria-label="{{item.name}}，{{item.stockText}}，{{item.expiryLabel}}">
+            <image class="inv-product" src="{{item.illu}}" mode="aspectFit" lazy-load aria-hidden="true" />
+            <view class="inv-card-copy">
+              <text class="inv-card-name">{{item.name}}</text>
+              <text wx:if="{{item.totalQty !== 0}}" class="inv-card-meta">{{item.totalQty > 0 ? '数量：' + item.stockText : item.stockText}}</text>
+              <text wx:if="{{item.spec}}" class="inv-card-meta">规格：{{item.spec}}</text>
+              <view class="inv-badges">
+                <text class="inv-badge inv-badge-{{item.expiryClass}}">{{item.expiryLabel}}</text>
+                <text wx:if="{{item.lowStock}}" class="inv-badge inv-badge-low">待补货</text>
               </view>
             </view>
-            <view class="item-side">
-              <text class="stock-num {{item.lowStock ? 'is-low' : ''}}">{{item.stockText}}</text>
-              <text wx:if="{{item.lowStock}}" class="tag-amber stock-tag">{{item.totalQty === 0 ? '待补货' : '库存不足'}}</text>
-            </view>
-            <image class="row-arrow" src="/assets/icons/chevron.svg" />
-          </view>
+          </button>
+          <button class="inv-control inv-more" data-id="{{item.id}}" catchtap="itemMenu" aria-label="{{item.name}}，更多操作">•••</button>
         </view>
       </view>
-    </block>
+    </view>
+  </block>
+
+  <view wx:if="{{filtersOpen}}" class="inv-modal">
+    <view class="inv-backdrop" catchtouchmove="keepFilterOpen" bindtap="closeFilters" />
+    <view class="inv-sheet" role="dialog" aria-label="库存筛选">
+      <view class="inv-sheet-head"><text>筛选库存</text><button class="inv-control inv-inline" bindtap="closeFilters" aria-label="关闭筛选">关闭</button></view>
+      <view class="inv-sheet-fields">
+        <picker mode="selector" range="{{locationOptions}}" range-key="name" value="{{filterDraft.locationIndex}}" data-field="locationIndex" bindchange="onDraftChange"><view class="inv-pick"><text>存放位置</text><text class="inv-pick-value">{{locationOptions[filterDraft.locationIndex].name}} ›</text></view></picker>
+        <picker mode="selector" range="{{stockOptions}}" value="{{filterDraft.stockIndex}}" data-field="stockIndex" bindchange="onDraftChange"><view class="inv-pick"><text>库存数量</text><text class="inv-pick-value">{{stockOptions[filterDraft.stockIndex]}} ›</text></view></picker>
+        <picker mode="selector" range="{{categoryOptions}}" range-key="label" value="{{filterDraft.categoryIndex}}" data-field="categoryIndex" bindchange="onDraftChange"><view class="inv-pick"><text>物品分类</text><text class="inv-pick-value">{{categoryOptions[filterDraft.categoryIndex].label}} ›</text></view></picker>
+        <picker mode="selector" range="{{expiryDateOptions}}" value="{{filterDraft.expiryDateIndex}}" data-field="expiryDateIndex" bindchange="onDraftChange"><view class="inv-pick"><text>到期时间</text><text class="inv-pick-value">{{expiryDateOptions[filterDraft.expiryDateIndex]}} ›</text></view></picker>
+        <picker mode="selector" range="{{createdOptions}}" value="{{filterDraft.createdIndex}}" data-field="createdIndex" bindchange="onDraftChange"><view class="inv-pick"><text>添加时间</text><text class="inv-pick-value">{{createdOptions[filterDraft.createdIndex]}} ›</text></view></picker>
+        <picker mode="selector" range="{{sortOptions}}" value="{{filterDraft.sortIndex}}" data-field="sortIndex" bindchange="onDraftChange"><view class="inv-pick"><text>排序方式</text><text class="inv-pick-value">{{sortOptions[filterDraft.sortIndex]}} ›</text></view></picker>
+      </view>
+      <button class="inv-control inv-locations" bindtap="golocations">管理存放位置 ›</button>
+      <view class="inv-sheet-actions">
+        <button class="inv-control inv-reset" bindtap="resetDraft">重置</button>
+        <button class="inv-control inv-apply" bindtap="applyDraft">确认筛选</button>
+      </view>
+    </view>
   </view>
 </view>

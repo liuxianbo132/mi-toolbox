@@ -90,22 +90,13 @@ async function main() {
     assert.deepEqual(db.calls.map((call) => call.table), ['items', 'batches'])
   })
 
-  await check('首页同批任务统计漏服、已记录与下次待记录', async () => {
-    const scheduled = new Date().toISOString()
-    const db = database((call) => ({ data: call.table === 'medication_doses'
-      ? [
-        { plan_id: 3, scheduled_at: scheduled, status: 'taken' },
-        { plan_id: 5, scheduled_at: scheduled, status: 'missed' },
-        { plan_id: 9, scheduled_at: scheduled, status: 'pending' },
-      ]
-      : [{ items: { name: '测试物品' } }] }))
+  await check('首页同批任务统计今日总量、已服与漏服', async () => {
+    const db = database(() => ({ data: [{ status: 'taken' }, { status: 'missed' }, { status: 'pending' }] }))
     const page = load('pages/home/home.js', { database: db })
     page.boardContext = { householdId: 10 }
     await page.loadTodayDoses(page.boardContext)
-    assert.deepEqual([page.data.todayDoseTotal, page.data.takenToday, page.data.missedToday, page.data.pendingToday], [3, 1, 1, 1])
-    assert.equal(page.data.nextDose.name, '测试物品')
-    assert.deepEqual(db.calls.map((call) => call.table), ['medication_doses', 'medication_plans'])
-    assert.ok(db.calls[1].filters.some(([column, value]) => column === 'id' && value === 9))
+    assert.deepEqual([page.data.todayDoseTotal, page.data.takenToday, page.data.missedToday], [3, 1, 1])
+    assert.deepEqual(db.calls.map((call) => call.table), ['medication_doses'])
   })
 
   await check('四个页面遇到会话错误时保留重试状态', async () => {

@@ -205,3 +205,9 @@
   font-size: 22rpx;
   color: var(--color-text-3);
 }
+.v3-record-summary .sum-cell {
+  background: var(--warm-bg);
+  border-radius: var(--radius-md);
+  padding: 12rpx 0;
+}
+.card.rec-ranges { padding: 16rpx; }

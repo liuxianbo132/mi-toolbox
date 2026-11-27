@@ -1,8 +1,7 @@
-<view class="page-root {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在加载存放位置…</view>
-  <view wx:elif="{{authState === 'signed-out'}}" class="card login-card">
-    <button class="btn-primary login-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">微信一键登录</button>
-    <text wx:if="{{loginError}}" class="err">{{loginError}}</text>
+  <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
+    <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onWechatLogin" />
   </view>
   <view wx:elif="{{authState === 'no-household'}}" class="card center-hint">请先在首页创建或加入家庭</view>
   <view wx:elif="{{authState === 'error'}}" class="card center-hint">
@@ -27,7 +26,9 @@
       </view>
       <view wx:for="{{locations}}" wx:for-item="l" wx:key="id" class="loc-row">
         <block wx:if="{{renamingId !== l.id}}">
+          <image class="location-row-icon" src="/assets/icons/location.svg" mode="aspectFit" aria-hidden="true" />
           <text class="loc-name">{{l.name}}</text>
+          <text class="hint-sm" wx:if="{{countsState === 'ready'}}">{{l.itemCount}} 种物品</text>
           <button size="mini" class="btn-ghost location-more" aria-label="管理位置 {{l.name}}" disabled="{{saving || renaming}}" data-id="{{l.id}}" bindtap="showLocationActions">管理</button>
         </block>
         <block wx:else>
@@ -39,5 +40,6 @@
         </block>
       </view>
     </view>
+    <view wx:if="{{countsState === 'unavailable'}}" class="data-note">暂时无法统计位置内的物品种数，仍可管理位置。</view>
   </view>
 </view>

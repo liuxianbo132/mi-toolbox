@@ -1,3 +1,4 @@
 {
-  "navigationBarTitleText": "存放位置"
+  "navigationBarTitleText": "存放位置",
+  "usingComponents": { "wechat-login-panel": "/components/wechat-login-panel/wechat-login-panel" }
 }

@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "操作记录",
   "usingComponents": {
+    "wechat-login-panel": "/components/wechat-login-panel/wechat-login-panel",
     "state-view": "/components/state-view/state-view"
   }
 }

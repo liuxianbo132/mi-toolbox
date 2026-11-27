@@ -1,5 +1,10 @@
 const { cloud } = require('../../utils/cloud')
 const { allergiesAccess } = require('../../utils/data-access')
+const CATEGORIES = [
+  { value: 'drug', label: '药物' },
+  { value: 'food', label: '食物' },
+  { value: 'other', label: '其他' },
+]
 
 // 过敏档案（m2-brief #6）：本人可增删自己的过敏原；owner 可代管家庭成员（member_id 关联）
 Page({
@@ -14,6 +19,11 @@ Page({
     memberId: null,
     memberName: '',
     allergens: [],
+    categories: CATEGORIES,
+    categoryIndex: -1,
+    categoryFilter: 'all',
+    visibleAllergens: [],
+    categoryReady: false,
     newAllergen: '',
     saving: false,
   },
@@ -102,13 +112,22 @@ Page({
   async loadAllergens() {
     this.setData({ loadState: 'loading', loadError: '' })
     try {
-      const { data, error } = await cloud.database
-        .from('allergies').select('id, allergen')
+      const read = (columns) => cloud.database
+        .from('allergies').select(columns)
         .eq('household_id', this.data.householdId)
         .eq('member_id', this.data.memberId)
         .order('created_at', { ascending: true })
-      if (error) throw error
-      this.setData({ allergens: data || [], loadState: 'ready' })
+      let result = await read('id, allergen, category')
+      const categoryReady = !result.error
+      if (result.error && ['42703', 'PGRST204'].includes(result.error.code)) {
+        result = await read('id, allergen')
+      }
+      if (result.error || !Array.isArray(result.data)) throw result.error || new Error('Missing allergens')
+      const allergens = result.data.map((row) => {
+        const category = CATEGORIES.find((option) => option.value === row.category)
+        return { ...row, categoryLabel: category ? category.label : '待分类' }
+      })
+      this.setData({ allergens, categoryReady, loadState: 'ready' }, () => this.applyCategoryFilter())
     } catch (e) {
       this.setData({ loadState: 'error', loadError: '过敏原记录暂时无法加载，请重试。' })
     }
@@ -118,8 +137,45 @@ Page({
     this.setData({ newAllergen: e.detail.value })
   },
 
+  onCategoryChange(e) {
+    this.setData({ categoryIndex: Number(e.detail.value) })
+  },
+
+  onCategoryFilter(e) {
+    this.setData({ categoryFilter: e.currentTarget.dataset.category }, () => this.applyCategoryFilter())
+  },
+
+  applyCategoryFilter() {
+    const { allergens, categoryFilter } = this.data
+    this.setData({
+      visibleAllergens: categoryFilter === 'all' ? allergens : allergens.filter((row) => row.category === categoryFilter),
+    })
+  },
+
+  async classifyAllergen(e) {
+    const { id } = e.currentTarget.dataset
+    const category = CATEGORIES[Number(e.detail.value)]
+    if (!category || !this.data.categoryReady || this.data.saving || this.data.loadState !== 'ready' ||
+        !this.data.allergens.some((row) => row.id === id)) return
+    this.setData({ saving: true })
+    try {
+      const result = await allergiesAccess.update(id, { category: category.value })
+      if (result.error || !result.data) throw result.error || new Error('Missing updated allergen')
+    } catch (error) {
+      wx.showToast({ title: '分类保存结果暂未确认', icon: 'none' })
+    } finally {
+      await this.loadAllergens()
+      this.setData({ saving: false })
+    }
+  },
+
   async addAllergen() {
     if (this.data.saving || this.data.loadState !== 'ready') return
+    const category = CATEGORIES[this.data.categoryIndex]
+    if (this.data.categoryReady && !category) {
+      wx.showToast({ title: '请选择过敏原分类', icon: 'none' })
+      return
+    }
     const v = (this.data.newAllergen || '').trim()
     if (!v) {
       wx.showToast({ title: '请输入过敏原', icon: 'none' })
@@ -138,9 +194,10 @@ Page({
         member_id: this.data.memberId,
         household_id: this.data.householdId,
         allergen: v,
+        category: this.data.categoryReady ? category.value : undefined,
       })
       if (res.error || !res.data) throw res.error || new Error('Missing saved allergen')
-      this.setData({ newAllergen: '' })
+      this.setData({ newAllergen: '', categoryIndex: -1, categoryFilter: 'all' })
     } catch (e) {
       wx.showToast({ title: '保存结果暂未确认，正在刷新记录', icon: 'none' })
     } finally {

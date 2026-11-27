@@ -4,34 +4,31 @@
       <view class="preference-title">大字模式</view>
       <view class="preference-hint">放大文字和按钮 · 仅此设备</view>
     </view>
-    <switch checked="{{largeText}}" color="#0062CC" aria-label="大字模式" bindchange="onlargetextchange" />
+    <switch checked="{{largeText}}" color="#307041" aria-label="大字模式" bindchange="onlargetextchange" />
   </view>
 </template>
 
-<view class="page-root {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page {{largeText ? 'large-text' : ''}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在读取家庭空间…</view>
 
-  <block wx:elif="{{authState === 'signed-out'}}">
-    <view class="card login-card">
-      <view class="app-title">我的</view>
-      <view class="app-sub">登录后管理家庭与个人设置</view>
-      <button class="btn-primary login-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onwechatlogin">微信一键登录</button>
-      <text wx:if="{{loginError}}" class="err">{{loginError}}</text>
-    </view>
-    <view class="settings-group">
+  <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
+    <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onwechatlogin" />
+    <view class="settings-group signed-out-preferences">
       <template is="large-text-setting" data="{{largeText: largeText}}" />
     </view>
-  </block>
+  </view>
 
   <state-view wx:elif="{{householdError}}" icon="/assets/icons/alertCircle-red.svg" title="{{householdErrorTitle}}" desc="{{householdError}}" action-text="重新加载" bindaction="retryprofile" />
 
   <view wx:else class="profile">
-    <view class="profile-head">
-      <image class="profile-mark" src="/assets/illustrations/v3/mascot/avatar.png" mode="aspectFit" aria-hidden="true" />
-      <view class="profile-copy">
-        <view class="profile-title">{{displayName}}</view>
-        <view class="profile-sub">{{household ? household.name : '尚未加入家庭'}}</view>
+    <view class="profile-head v3-hero">
+      <image class="profile-mark" src="/assets/illustrations/v3/mascot/home-brand-avatar.png" mode="aspectFit" aria-hidden="true" />
+      <view class="profile-copy v3-hero-copy">
+        <view class="profile-title">{{household ? household.name : displayName}}</view>
+        <view class="profile-sub">{{household ? displayName : '尚未加入家庭'}}</view>
+        <view wx:if="{{household && !membersLoading && !membersError && members.length}}" class="profile-sub">家庭成员 {{members.length}} 人</view>
       </view>
+      <image wx:if="{{household}}" class="v3-hero-art" src="/assets/illustrations/v3/mascot/mascot-profile-family.png" mode="aspectFit" aria-hidden="true" />
     </view>
 
     <view wx:if="{{household}}" class="settings-section">

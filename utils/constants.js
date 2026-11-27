@@ -9,7 +9,7 @@ const CATEGORIES = [
 
 // 品类插画（v3：透明、扁平、无文字 PNG）。旧 v2 PNG 与 SVG 均保留，路径回退即可。
 const ILLUSTRATIONS = {
-  food: '/assets/illustrations/v3/categories/food.png',
+  food: '/assets/illustrations/v3/products/bread-sliced.png',
   medicine: '/assets/illustrations/v3/categories/medicine.png',
   daily: '/assets/illustrations/v3/categories/daily.png',
   other: '/assets/illustrations/v3/categories/other.png',
@@ -33,9 +33,14 @@ function categoryIllustration(value) {
 // 顺序有讲究：更具体的词在前（「酸奶」先于「牛奶」；「洗发水」必须排在「饮料」前）。
 // 反例记录：曾用单字「水」作饮料关键词 → 「洗发水」被误判为饮料，故一律避免单字。
 const ITEM_ILLUSTRATIONS = [
-  { keys: ['猫罐头', '猫咪罐头', '猫用罐头', '猫主食罐', '猫零食罐', '猫湿粮', '猫咪湿粮', '主食猫罐'], path: '/assets/illustrations/v3/products/cat-wet-food.png' },
-  { keys: ['猫条', '猫咪肉泥', '猫用肉泥', '猫咪舔舔条', '猫用舔食条'], path: '/assets/illustrations/v3/products/cat-treat.png' },
-  { keys: ['猫砂', '猫咪用砂', '膨润土砂', '豆腐砂'], path: '/assets/illustrations/v3/products/cat-litter.png' },
+  { keys: ["冷冻饺子", "速冻饺子", "冻水饺", "水饺"], path: "/assets/illustrations/v3/products/frozen-dumplings.png" },
+  { keys: ["冷藏豆腐", "盒装豆腐", "嫩豆腐", "豆腐"], path: "/assets/illustrations/v3/products/tofu-pack.png" },
+  { keys: ["瓶装酱料", "辣椒酱", "豆瓣酱", "番茄酱", "果酱"], path: "/assets/illustrations/v3/products/sauce-jar.png" },
+  { keys: ["酱油", "生抽", "老抽"], path: "/assets/illustrations/v3/products/soy-sauce.png" },
+  { pet: true, keys: ['猫罐头', '猫咪罐头', '猫用罐头', '猫主食罐', '猫零食罐', '猫湿粮', '猫咪湿粮', '主食猫罐'], path: '/assets/illustrations/v3/products/cat-wet-food.png' },
+  { pet: true, keys: ['猫条', '猫咪肉泥', '猫用肉泥', '猫咪舔舔条', '猫用舔食条'], path: '/assets/illustrations/v3/products/cat-treat.png' },
+  { pet: true, keys: ['猫砂', '猫咪用砂', '膨润土砂', '豆腐砂'], path: '/assets/illustrations/v3/products/cat-litter.png' },
+  { pet: true, keys: ["猫干粮", "猫粮", "干猫粮", "猫咪干粮"], path: "/assets/illustrations/v3/products/cat-dry-food.png" },
   { keys: ['大米', '粳米', '籼米', '糙米', '稻米', '香米', '珍珠米', '五常米'], path: '/assets/illustrations/v3/products/rice.png' },
   { keys: ['面条', '挂面', '意面', '意大利面', '宽面', '龙须面', '乌冬面'], path: '/assets/illustrations/v3/products/noodles.png' },
   { keys: ['食用油', '花生油', '菜籽油', '大豆油', '橄榄油', '葵花籽油', '玉米油', '调和油', '芝麻油'], path: '/assets/illustrations/v3/products/cooking-oil.png' },
@@ -53,10 +58,19 @@ const ITEM_ILLUSTRATIONS = [
   { keys: ['胶囊', '口服液', '药瓶', '滴剂'], path: '/assets/illustrations/v3/products/medicine-bottle.png' },
 ]
 
+function petIllustration(name) {
+  const text = String(name || '').replace(/\s+/g, '')
+  const match = ITEM_ILLUSTRATIONS.find(({ pet, keys }) => pet && keys.some((key) => text.includes(key)))
+  if (match) return match.path
+  return /猫罐|猫粮|猫用|狗粮|犬粮|狗罐头|犬用|宠物(?:食品|零食|粮|玩具|尿垫|清洁|牵引)/.test(text) ? '/assets/icons/inventory-paw.svg' : ''
+}
+
 function itemIllustration(name, category) {
   const n = String(name || '').replace(/[\s·・]+/g, '')
   const exact = ITEM_ILLUSTRATIONS.find(({ keys }) => keys.includes(n))
   if (exact) return exact.path
+  const pet = petIllustration(n)
+  if (pet) return pet
   const named = ITEM_ILLUSTRATIONS.find(({ keys }) => keys.some((key) => n.includes(key)))
   if (named) return named.path
   if (category === 'medicine' && /片剂|颗粒剂|咀嚼片/.test(n)) return '/assets/illustrations/v3/products/tablet.png'
@@ -68,6 +82,7 @@ module.exports = {
   categoryLabel,
   categoryIllustration,
   itemIllustration,
+  petIllustration,
   ILLUSTRATIONS,
   ITEM_ILLUSTRATIONS,
   DEFAULT_ILLUSTRATION,

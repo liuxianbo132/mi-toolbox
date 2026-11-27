@@ -1,19 +1,26 @@
-<view class="page-root {{largeText ? 'large-text' : ''}}">
+<view class="page-root viewport-page {{largeText ? 'large-text' : ''}}">
+  <view class="viewport-task">
   <view class="card scan-card">
-    <image class="scan-status-icon" src="/assets/icons/scan.svg" mode="aspectFit" />
+    <image class="scan-status-icon" src="/assets/icons/{{status === 'found' ? 'checkCircle-green' : status === 'error' ? 'alertCircle-red' : 'scan'}}.svg" mode="aspectFit" aria-hidden="true" />
     <view class="card-title scan-title">扫码录入</view>
-    <view wx:if="{{status === 'checking'}}" class="scan-message">正在验证家庭信息…</view>
+    <view wx:if="{{status === 'idle'}}" class="scan-message">对准商品条码，在微信扫码界面完成识别。</view>
+    <view wx:elif="{{status === 'checking'}}" class="scan-message">正在验证家庭信息…</view>
     <view wx:elif="{{status === 'scanning'}}" class="scan-message">正在启动扫码…</view>
     <view wx:elif="{{status === 'searching'}}" class="scan-message">正在查询家庭库存…</view>
     <view wx:elif="{{status === 'waiting'}}" class="scan-message">相机尚未响应，可重试扫码或手动录入</view>
     <view wx:elif="{{status === 'signed-out'}}" class="scan-message">登录后即可扫码录入</view>
     <view wx:elif="{{status === 'no-household'}}" class="scan-message">请先在首页创建或加入家庭</view>
+    <view wx:elif="{{status === 'found'}}" class="scan-message">库存中已有「{{itemName}}」</view>
+    <view wx:elif="{{status === 'not-found'}}" class="scan-message">库存里没有匹配条码，可填写物品资料后入库。</view>
     <view wx:else class="scan-message">{{errorText || '扫码未完成'}}</view>
     <view wx:if="{{lastCode}}" class="scan-code">已识别 {{lastCode}}</view>
     <view class="scan-actions">
-      <button wx:if="{{status === 'waiting' || status === 'error'}}" class="btn-ghost" bindtap="startScan">重试扫码</button>
-      <button wx:if="{{status === 'scanning' || status === 'waiting' || status === 'error'}}" class="btn-primary" bindtap="goManual">手动录入</button>
+      <button wx:if="{{status === 'idle' || status === 'waiting' || status === 'error' || status === 'not-found'}}" class="btn-primary" bindtap="startScan">{{status === 'idle' ? '开始扫码' : '重新扫码'}}</button>
+      <button wx:if="{{status === 'idle' || status === 'scanning' || status === 'waiting' || status === 'error' || status === 'not-found'}}" class="btn-ghost" bindtap="goManual">手动录入</button>
+      <button wx:if="{{status === 'found'}}" class="btn-primary" data-action="add" bindtap="openFoundItem">新增批次</button>
+      <button wx:if="{{status === 'found'}}" class="btn-ghost" bindtap="openFoundItem">查看详情</button>
       <button wx:if="{{status === 'signed-out' || status === 'no-household'}}" class="btn-primary" bindtap="goBack">返回</button>
     </view>
+  </view>
   </view>
 </view>

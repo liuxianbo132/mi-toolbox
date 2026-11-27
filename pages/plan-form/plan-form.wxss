@@ -65,3 +65,4 @@
 .large-text .plan-form .f-label { width: 100%; }
 .large-text .plan-locked { padding-left: 0; }
 .large-text .plan-save-error { font-size: 28rpx; }
+.plan-form .plan-selection { background: linear-gradient(135deg, var(--warm-surface), var(--warm-bg)); }

@@ -1,0 +1,17 @@
+<view wx:if="{{!overlayHidden}}" class="tabs {{largeText ? 'tabs-large' : ''}}">
+  <view class="tab-material" aria-hidden="true" />
+  <block wx:for="{{tabs}}" wx:key="key">
+    <view wx:if="{{index === 2}}" class="scan-slot">
+      <button class="tab-control scan-button" bindtap="scanmenu" hover-class="tab-pressed" aria-label="扫码添加，手动录入或拍照识别">
+        <view class="scan-face">
+          <view class="scan-icon" aria-hidden="true"><view class="scan-corner corner-tl" /><view class="scan-corner corner-tr" /><view class="scan-corner corner-bl" /><view class="scan-corner corner-br" /></view>
+          <text>扫码</text>
+        </view>
+      </button>
+    </view>
+    <button class="tab-control tab-button {{selected === item.key ? 'tab-active' : ''}}" data-index="{{index}}" bindtap="switchpage" hover-class="tab-pressed" aria-label="{{item.label}}{{selected === item.key ? '，当前页面' : ''}}">
+      <image class="tab-icon" src="/assets/icons/{{item.icon}}-{{selected === item.key ? 'sage' : 'gray'}}.svg" mode="aspectFit" aria-hidden="true" />
+      <text>{{item.label}}</text>
+    </button>
+  </block>
+</view>

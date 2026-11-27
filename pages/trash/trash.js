@@ -45,6 +45,10 @@ Page({
     this.restore()
   },
 
+  goInventory() {
+    wx.switchTab({ url: '/pages/inventory/inventory' })
+  },
+
   async restore() {
     const request = (this.loadRequest || 0) + 1
     this.loadRequest = request

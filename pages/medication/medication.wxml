@@ -1,11 +1,8 @@
-<view class="page-root {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page {{largeText ? 'large-text' : ''}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在加载家庭用药…</view>
 
-  <view wx:elif="{{authState === 'signed-out'}}" class="card medication-login">
-    <view class="card-title">家庭用药</view>
-    <view class="app-sub">登录后查看家庭用药安排</view>
-    <button class="btn-primary" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">微信一键登录</button>
-    <text wx:if="{{loginError}}" class="err">{{loginError}}</text>
+  <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
+    <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onWechatLogin" />
   </view>
 
   <state-view wx:elif="{{authState === 'no-household'}}" icon="/assets/illustrations/v3/scenes/family.png" illustration="{{true}}" title="还没有加入家庭" desc="创建或加入家庭后，即可记录用药计划" action-text="前往首页" bindaction="gohome" />
@@ -26,13 +23,16 @@
     <state-view wx:elif="{{loadState === 'error'}}" icon="/assets/icons/alertCircle-red.svg" title="用药安排暂时无法加载" desc="{{loadError}}" action-text="重新加载" bindaction="retryload" />
 
     <block wx:else>
-      <view wx:if="{{timeline.length}}" class="task-progress">
+      <view class="task-progress v3-hero">
+        <view class="v3-hero-copy">
         <view class="progress-header">
-          <text class="progress-count">已确认 {{progress.taken}} / {{timeline.length}}</text>
+          <view><text>已确认</text><text class="progress-fraction">{{progress.taken}} / {{timeline.length}}</text></view>
           <text class="progress-pending">{{progress.pending}} 项待确认</text>
         </view>
-        <progress class="progress-track" percent="{{progress.percent}}" stroke-width="5" activeColor="#0062CC" backgroundColor="#E5E5EA" />
+        <progress wx:if="{{timeline.length}}" class="progress-track" percent="{{progress.percent}}" stroke-width="5" activeColor="#307041" backgroundColor="#e7f1e4" />
         <text wx:if="{{progress.missed}}" class="progress-missed">{{progress.missed}} 项标记漏服</text>
+        </view>
+        <image class="v3-hero-art" src="/assets/illustrations/v3/mascot/mascot-medication-nurse.png" mode="aspectFit" aria-hidden="true" />
       </view>
 
       <view wx:if="{{allergyState === 'error'}}" class="allergy-alert">
@@ -41,7 +41,7 @@
       </view>
 
       <view wx:if="{{timeline.length}}" class="medication-group">
-        <view wx:for="{{timeline}}" wx:for-item="d" wx:key="id" class="dose-row {{d.status === 'taken' ? 'dose-done' : ''}}">
+        <view wx:for="{{timeline}}" wx:for-item="d" wx:key="id" class="dose-row {{d.status === 'taken' ? 'dose-done' : ''}} {{d.status === 'missed' ? 'dose-missed' : ''}}">
           <text class="dose-time">{{d.time}}</text>
           <view class="dose-main">
             <view class="medication-name-line"><image class="medication-item-illu" src="{{d.itemIllu}}" mode="aspectFit" aria-hidden="true" /><text class="dose-name">{{d.itemName}}</text></view>

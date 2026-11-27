@@ -55,11 +55,14 @@ async function readFilteredRows(ids, makeQuery) {
   return rows
 }
 
-// 本周（周一 00:00 起）/ 本月（1 号 00:00 起）→ [start, end)
 function rangeOf(kind, now) {
   const today = startOfDay(now)
   let start
-  if (kind === 'month') {
+  if (kind === 'all') {
+    start = null
+  } else if (kind === 'quarter') {
+    start = new Date(today.getFullYear(), today.getMonth() - 2, 1)
+  } else if (kind === 'month') {
     start = new Date(today.getFullYear(), today.getMonth(), 1)
   } else {
     const dow = today.getDay() // 0=周日
@@ -78,7 +81,7 @@ Page({
     memberName: '',
     loading: true,
     loadError: '',
-    range: 'week', // week | month
+    range: 'month',
     hasRate: false,
     rateText: '—',
     taken: 0,
@@ -157,19 +160,19 @@ Page({
     this.setData({ loading: true, loadError: '' })
     try {
       const now = new Date()
-      const week = rangeOf('week', now)
-      const month = rangeOf('month', now)
-      const since = new Date(Math.min(week.start, month.start)).toISOString()
-      const until = month.end.toISOString()
+      const { start, end } = rangeOf(this.data.range, now)
       const plans = await readRows(() => cloud.database.from('medication_plans')
         .select('id, item_id').eq('household_id', hid).eq('member_id', memberId))
 
       const planIds = plans.map((p) => p.id)
       const itemIds = Array.from(new Set(plans.map((p) => p.item_id)))
       const [doses, items] = await Promise.all([
-        readFilteredRows(planIds, (ids) => cloud.database.from('medication_doses')
-          .select('id, plan_id, scheduled_at, status').eq('household_id', hid).in('plan_id', ids)
-          .gte('scheduled_at', since).lt('scheduled_at', until)),
+        readFilteredRows(planIds, (ids) => {
+          const query = cloud.database.from('medication_doses')
+            .select('id, plan_id, scheduled_at, status').eq('household_id', hid).in('plan_id', ids)
+            .lt('scheduled_at', end.toISOString())
+          return start ? query.gte('scheduled_at', start.toISOString()) : query
+        }),
         // 软删除药品仍用于历史记录的名称映射。
         readFilteredRows(itemIds, (ids) => cloud.database.from('items')
           .select('id, name').eq('household_id', hid).in('id', ids)),
@@ -189,9 +192,9 @@ Page({
 
   switchrange(e) {
     const r = e.currentTarget.dataset.range
-    if (!r || r === this.data.range) return
+    if (!['week', 'month', 'quarter', 'all'].includes(r) || r === this.data.range) return
     this.setData({ range: r })
-    this.compute()
+    this.retryload()
   },
 
   retryload() {
@@ -207,7 +210,7 @@ Page({
     const raw = this.raw
     if (!raw) return
     const range = rangeOf(this.data.range, new Date())
-    const startMs = range.start.getTime()
+    const startMs = range.start ? range.start.getTime() : -Infinity
     const endMs = range.end.getTime()
 
     let taken = 0
@@ -244,7 +247,8 @@ Page({
     const rate = denom > 0 ? Math.round((taken / denom) * 100) : null
 
     const chart = []
-    for (let cursor = range.start; cursor.getTime() < endMs; cursor = addDays(cursor, 1)) {
+    const chartStart = range.start || addDays(range.end, -90)
+    for (let cursor = chartStart; cursor.getTime() < endMs; cursor = addDays(cursor, 1)) {
       const key = toDateOnly(cursor)
       const cell = byDay[key] || { taken: 0, missed: 0 }
       const dayDenom = cell.taken + cell.missed

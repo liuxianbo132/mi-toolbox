@@ -282,3 +282,23 @@
 .large-text .detail-condition { font-size: 28rpx; }
 .large-text .detail-card .form-row { align-items: stretch; flex-direction: column; gap: 8rpx; }
 .large-text .detail-card .f-label { text-align: left; width: auto; }
+
+.detail-record {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  padding: 12rpx 0;
+}
+.detail-location-choice {
+  display: flex;
+  align-items: center;
+  padding: 0 18rpx;
+}
+.detail-card .v3-hero {
+  padding: 20rpx;
+  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+}
+.detail-stock-actions { display: flex; flex-wrap: wrap; gap: 12rpx; margin: 16rpx 0; }

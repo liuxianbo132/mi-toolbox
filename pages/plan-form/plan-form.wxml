@@ -1,9 +1,8 @@
-<view class="page-root {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在加载用药计划…</view>
 
-  <view wx:elif="{{authState === 'signed-out'}}" class="card login-card">
-    <button class="btn-primary login-btn" loading="{{loginLoading}}" disabled="{{loginLoading}}" bindtap="onWechatLogin">微信一键登录</button>
-    <text wx:if="{{loginError}}" class="err">{{loginError}}</text>
+  <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
+    <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onWechatLogin" />
   </view>
 
   <view wx:elif="{{authState === 'no-household'}}" class="card center-hint">请先在首页创建或加入家庭</view>
@@ -15,7 +14,7 @@
 
   <view wx:else class="plan-form">
     <view class="plan-form-title">{{planId ? '编辑用药计划' : '新建用药计划'}}</view>
-    <view class="card plan-form-group">
+    <view class="card plan-form-group plan-selection">
       <view class="card-title">药品与服药人</view>
       <view class="form-row">
         <text class="f-label">药品</text>

@@ -31,7 +31,22 @@
   line-height: 1.4;
 }
 .range-tab::after { border: 0; }
-.range-tab.on { background: var(--color-card); color: var(--color-primary-ink); font-weight: 600; }
+.range-tab.on { background: var(--warm-success); color: #fff; font-weight: 600; }
+.rate-card.v3-rate-card { justify-content: center; flex-wrap: wrap; }
+.rate-ring { padding: 10rpx; border-radius: 50%; }
+.rate-ring-center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 202rpx;
+  height: 202rpx;
+  border-radius: 50%;
+  background: var(--warm-surface);
+}
+.rate-ring .rate-num { font-size: 58rpx; }
+.large-text .rate-ring .rate-num { font-size: 64rpx; }
+.v3-rate-totals .rate-sub { display: flex; flex-wrap: wrap; gap: 8rpx 24rpx; }
 
 .rate-card {
   display: flex;

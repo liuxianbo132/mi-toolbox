@@ -3,14 +3,15 @@ const { cloud } = require('../../utils/cloud')
 Page({
   data: {
     largeText: false,
-    status: 'checking',
+    status: 'idle',
     errorText: '',
     lastCode: '',
+    itemId: null,
+    itemName: '',
   },
 
   onLoad() {
     this.setData({ largeText: getApp().globalData.largeText })
-    this.startScan()
   },
 
   onUnload() {
@@ -25,7 +26,7 @@ Page({
 
   async startScan() {
     const attempt = this.invalidateScan()
-    this.setData({ status: 'checking', errorText: '', lastCode: '' })
+    this.setData({ status: 'checking', errorText: '', lastCode: '', itemId: null, itemName: '' })
     try {
       const { data: session, error } = await getApp().ensureSession()
       if (attempt !== this.scanAttempt) return
@@ -82,7 +83,7 @@ Page({
     try {
       const { data, error } = await cloud.database
         .from('items')
-        .select('id')
+        .select('id, name')
         .eq('household_id', householdId)
         .eq('barcode', value)
         .eq('is_deleted', false)
@@ -92,7 +93,9 @@ Page({
       if (attempt !== this.scanAttempt) return
       if (error || !Array.isArray(data)) throw error || new Error('条码查询响应不完整')
       const hit = data[0]
-      this.redirect(hit ? '/pages/item/item?id=' + hit.id : this.formUrl(value))
+      this.setData(hit
+        ? { status: 'found', itemId: hit.id, itemName: hit.name || '库存物品' }
+        : { status: 'not-found' })
     } catch (error) {
       if (attempt !== this.scanAttempt) return
       this.setData({ status: 'error', errorText: '无法查询条码，新增前请先在库存搜索此条码' })
@@ -102,7 +105,8 @@ Page({
   handleScanFail(err) {
     const message = (err && err.errMsg) || ''
     if (/cancel/i.test(message)) {
-      this.goBack()
+      this.invalidateScan()
+      this.setData({ status: 'idle', lastCode: '' })
       return
     }
     this.setData({
@@ -119,6 +123,12 @@ Page({
 
   goManual() {
     this.redirect(this.formUrl(this.data.lastCode))
+  },
+
+  openFoundItem(e) {
+    if (this.data.status !== 'found' || !this.data.itemId) return
+    const action = e.currentTarget.dataset.action === 'add' ? '&action=add' : ''
+    this.redirect('/pages/item/item?id=' + encodeURIComponent(this.data.itemId) + action)
   },
 
   redirect(url) {

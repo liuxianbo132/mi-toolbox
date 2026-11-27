@@ -35,7 +35,11 @@
 }
 
 .task-progress { margin-bottom: var(--space-2); padding: var(--space-3); }
-.progress-count { font-size: var(--font-lg); font-weight: 600; }
+.task-progress.v3-hero { background: linear-gradient(135deg, var(--warm-apricot), var(--warm-surface)); }
+.task-progress .progress-header { flex-wrap: wrap; }
+.progress-fraction { display: block; font-size: 52rpx; font-weight: 700; line-height: 1.1; }
+.large-text .progress-fraction { font-size: 58rpx; }
+.medication-group .dose-missed { background: #fff3ee; }
 .progress-track { margin-top: var(--space-2); }
 .progress-missed {
   display: block;

@@ -1,13 +1,20 @@
 .scan-card {
-  margin: var(--space-4);
-  padding: 48rpx var(--space-4) var(--space-4);
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 40rpx var(--space-4);
   text-align: center;
 }
 
 .scan-status-icon {
   display: block;
-  width: 72rpx;
-  height: 72rpx;
+  width: 120rpx;
+  height: 120rpx;
+  padding: 26rpx;
+  box-sizing: border-box;
+  border-radius: 28rpx;
+  background: var(--color-primary-light);
   margin: 0 auto var(--space-3);
 }
 

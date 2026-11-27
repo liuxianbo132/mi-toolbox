@@ -1,4 +1,5 @@
 .allergy-page { padding: var(--space-2) var(--space-4) var(--space-4); }
+.allergy-empty-page { gap: var(--space-2); padding-block: 28rpx calc(76rpx + env(safe-area-inset-bottom)); }
 .allergy-member {
   margin: 0 0 var(--space-2) var(--space-1);
   font-size: var(--font-xl);
@@ -45,3 +46,7 @@
 .large-text .allergy-status { font-size: 28rpx; }
 .large-text .allergy-entry { flex-wrap: wrap; }
 .large-text .allergy-entry .ipt { flex-basis: 100%; }
+.allergy-filters { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.allergy-empty-art { display: block; margin: 0 auto 12rpx; width: 200rpx; height: 200rpx; }
+.allergy-category { display: flex; align-items: center; min-height: 88rpx; color: var(--warm-success); }
+.allergy-group .allergen-row { flex-wrap: wrap; }

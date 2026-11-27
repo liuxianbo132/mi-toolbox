@@ -1,21 +1,15 @@
 const { cloud } = require('../../utils/cloud')
-const { toDateOnly, daysUntil, urgencyLevel, effectiveExpiry } = require('../../utils/date')
+const { daysUntil, urgencyLevel, effectiveExpiry } = require('../../utils/date')
 const { askExpirySubscribe } = require('../../utils/subscribe')
 const { itemIllustration } = require('../../utils/constants')
 const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity')
 
 const BOARD_SUB_ASKED_KEY = 'mi_board_sub_asked_v1'
-const URGENT_PREVIEW_SIZE = 4
-const URGENT_PAGE_SIZE = 20
+const URGENT_PAGE_SIZE = 12
 const PAGE_SIZE = 500
 const MAX_BATCHES = 3000
 const MAX_ITEMS = 1000
 const MAX_DOSES = 500
-
-function hhmm(iso) {
-  const d = new Date(iso)
-  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
-}
 
 function stockThreshold(value) {
   const n = Number(value)
@@ -25,6 +19,14 @@ function stockThreshold(value) {
 Page({
   data: {
     largeText: false,
+    brandTop: 0,
+    brandRight: 0,
+    greeting: '',
+    statCards: [
+      { filter: 'expired', label: '已过期' },
+      { filter: 'soon', label: '需留意' },
+      { filter: 'safe', label: '未临期' },
+    ],
     authState: 'checking',
     household: null,
     householdLoading: true,
@@ -38,26 +40,32 @@ Page({
     urgentState: 'loading',
     urgentLimited: false,
     urgentRows: [],
-    allUrgent: false,
-    hasMoreUrgent: false,
-    urgentPage: 0,
-    urgentPageCount: 0,
     stats: { expired: 0, danger: 0, warn: 0, safe: 0 },
     undatedCount: 0,
     missedToday: 0,
     takenToday: 0,
-    pendingToday: 0,
     todayDoseTotal: 0,
-    nextDose: null,
     medicationSummaryState: 'loading',
     medicationLimited: false,
-    streakDays: 0,
     restockCount: 0,
     restockState: 'loading',
   },
 
+  onLoad() {
+    const window = wx.getWindowInfo()
+    const capsule = wx.getMenuButtonBoundingClientRect()
+    this.setData({
+      brandTop: capsule.top || window.statusBarHeight || 24,
+      brandRight: capsule.left > 0 ? window.windowWidth - capsule.left + 8 : 104,
+    })
+  },
+
   onShow() {
-    this.setData({ largeText: getApp().globalData.largeText })
+    const hour = new Date().getHours()
+    const greeting = hour < 6 || hour >= 19 ? "晚上好！" : hour < 11 ? "早上好！" : hour < 14 ? "中午好！" : "下午好！"
+    this.setData({ largeText: getApp().globalData.largeText, greeting })
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.sync("home")
     this.restore()
   },
 
@@ -95,6 +103,7 @@ Page({
         .from('members')
         .select('id, household_id, households(id, name)')
         .eq('owner_id', userId)
+        .is('left_at', null)
         .limit(1)
       if (error) throw error
       if (request !== this.restoreRequest) return
@@ -112,18 +121,12 @@ Page({
         urgentState: 'loading',
         urgentLimited: false,
         urgentRows: [],
-        allUrgent: false,
-        hasMoreUrgent: false,
-        urgentPage: 0,
-        urgentPageCount: 0,
         medicationSummaryState: 'loading',
-        streakDays: 0,
         restockCount: 0,
         restockState: 'loading',
       })
       this.loadStock(context)
       this.loadTodayDoses(context)
-      this.loadStreak(context)
       this.askBoardSubscribeOnce()
     } catch (error) {
       if (request === this.restoreRequest) {
@@ -140,10 +143,6 @@ Page({
   retryurgent() {
     if (this.boardContext && this.data.urgentState !== 'loading') this.loadStock(this.boardContext)
   },
-  retrymedication() {
-    if (this.boardContext && this.data.medicationSummaryState !== 'loading') this.loadTodayDoses(this.boardContext)
-  },
-
   async onwechatlogin() {
     if (this.data.loginLoading) return
     this.setData({ loginLoading: true, loginError: '' })
@@ -220,11 +219,7 @@ Page({
         undatedCount,
         urgentLimited,
         urgentState: 'ready',
-        allUrgent: false,
-        hasMoreUrgent: risks.length > URGENT_PREVIEW_SIZE,
-        urgentPage: 0,
-        urgentPageCount: Math.ceil(risks.length / URGENT_PAGE_SIZE),
-        urgentRows: this.mapUrgentRows(risks.slice(0, URGENT_PREVIEW_SIZE)),
+        urgentRows: this.mapUrgentRows(risks.slice(0, URGENT_PAGE_SIZE)),
       })
       const items = await itemQuery
       if (this.boardContext !== context) return
@@ -272,33 +267,16 @@ Page({
       itemId: batch.item_id,
       name: item.name,
       illustration: itemIllustration(item.name, item.category),
-      qtyText: batch.quantity == null ? '' : String(batch.quantity) + (batch.unit ? ' ' + batch.unit : ''),
       daysLabel: days < 0 ? '已过期 ' + Math.abs(days) + ' 天' : days === 0 ? '今天到期' : days + ' 天后到期',
-      tagText: level === 'expired' ? '需处理' : level === 'danger' ? '优先处理' : '临期',
-      tagClass: level === 'expired' ? 'tag-red' : 'tag-amber',
+      level,
     }))
   },
 
-  toggleurgent() {
-    const risks = this.urgentRisks
-    if (!risks || this.data.urgentState !== 'ready') return
-    const allUrgent = !this.data.allUrgent
-    this.setData({
-      allUrgent,
-      urgentPage: allUrgent ? 1 : 0,
-      urgentRows: this.mapUrgentRows(risks.slice(0, allUrgent ? URGENT_PAGE_SIZE : URGENT_PREVIEW_SIZE)),
-    })
-  },
-
-  urgentpagination(e) {
-    if (!this.data.allUrgent) return
-    const page = this.data.urgentPage + Number(e.currentTarget.dataset.step)
-    if (page < 1 || page > this.data.urgentPageCount) return
-    const from = (page - 1) * URGENT_PAGE_SIZE
-    this.setData({
-      urgentPage: page,
-      urgentRows: this.mapUrgentRows(this.urgentRisks.slice(from, from + URGENT_PAGE_SIZE)),
-    })
+  loadmoreurgent() {
+    const start = this.data.urgentRows.length
+    if (this.data.urgentState !== 'ready' || start >= this.urgentRisks.length) return
+    const next = this.mapUrgentRows(this.urgentRisks.slice(start, start + URGENT_PAGE_SIZE))
+    this.setData({ urgentRows: this.data.urgentRows.concat(next) })
   },
 
   async loadTodayDoses(context) {
@@ -309,7 +287,7 @@ Page({
       const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
       const { data, error } = await cloud.database
         .from('medication_doses')
-        .select('plan_id, scheduled_at, status')
+        .select('status')
         .eq('household_id', context.householdId)
         .gte('scheduled_at', start.toISOString())
         .lt('scheduled_at', end.toISOString())
@@ -319,94 +297,33 @@ Page({
       if (error) throw error
       const rows = data || []
       const doses = rows.slice(0, MAX_DOSES)
-      const pending = doses.filter((d) => d.status === 'pending')
-      const next = pending[0]
       this.setData({
         todayDoseTotal: doses.length,
         takenToday: doses.filter((d) => d.status === 'taken').length,
         missedToday: doses.filter((d) => d.status === 'missed').length,
-        pendingToday: pending.length,
-        nextDose: next ? { time: hhmm(next.scheduled_at) } : null,
         medicationLimited: rows.length > MAX_DOSES,
         medicationSummaryState: 'ready',
       })
-      if (!next) return
-      try {
-        const plan = await cloud.database
-          .from('medication_plans')
-          .select('items(name)')
-          .eq('household_id', context.householdId)
-          .eq('id', next.plan_id)
-          .limit(1)
-        if (this.boardContext !== context || plan.error) return
-        const item = plan.data && plan.data[0] && plan.data[0].items
-        if (item && item.name) this.setData({ 'nextDose.name': item.name })
-      } catch (error) {
-        // 药名查询失败时仍显示已读取的任务数量与时间。
-      }
     } catch (error) {
       if (this.boardContext === context) this.setData({ medicationSummaryState: 'error' })
     }
   },
 
-  async loadStreak(context) {
-    try {
-      const hid = context.householdId
-      const planRes = await cloud.database.from('medication_plans').select('id')
-        .eq('household_id', hid).eq('member_id', context.memberId).limit(MAX_DOSES + 1)
-      if (this.boardContext !== context || planRes.error) return
-      const plans = planRes.data || []
-      if (!plans.length || plans.length > MAX_DOSES) return
-      const planIds = new Set(plans.map((plan) => String(plan.id)))
-      const today = new Date()
-      const since = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30)
-      const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
-      const doseRes = await cloud.database
-        .from('medication_doses')
-        .select('plan_id, scheduled_at, status')
-        .eq('household_id', hid)
-        .gte('scheduled_at', since.toISOString())
-        .lt('scheduled_at', end.toISOString())
-        .order('scheduled_at', { ascending: false })
-        .limit(1001)
-      if (this.boardContext !== context || doseRes.error) return
-      const doses = doseRes.data || []
-      if (doses.length >= 1000) return
-      const byDay = {}
-      for (const dose of doses) {
-        if (!planIds.has(String(dose.plan_id))) continue
-        const key = toDateOnly(new Date(dose.scheduled_at))
-        if (!byDay[key]) byDay[key] = []
-        byDay[key].push(dose)
-      }
-      const nowMs = today.getTime()
-      let streakDays = 0
-      const cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-      while (cursor >= since) {
-        const rows = byDay[toDateOnly(cursor)]
-        if (rows && rows.length) {
-          if (rows.every((dose) => dose.status === 'taken')) streakDays++
-          else if (rows.some((dose) => dose.status !== 'taken' && !(dose.status === 'pending' && new Date(dose.scheduled_at).getTime() >= nowMs))) break
-        }
-        cursor.setDate(cursor.getDate() - 1)
-      }
-      this.setData({ streakDays })
-    } catch (error) {
-      // 连续打卡数据读取失败时不展示成就。
-    }
-  },
-
   gomedication() { wx.switchTab({ url: '/pages/medication/medication' }) },
-  goinventory() { wx.switchTab({ url: '/pages/inventory/inventory' }) },
   goprofile() { wx.switchTab({ url: '/pages/profile/profile' }) },
-  goscan() { wx.navigateTo({ url: '/pages/scan/scan' }) },
-  goadd() { wx.navigateTo({ url: '/pages/item-form/item-form' }) },
 
-  gorestockinventory() {
+  goinventory(e) {
     const household = this.data.household
     if (!household) return
-    getApp().globalData.pendingInventoryLowStockFilter = { householdId: String(household.id) }
-    this.goinventory()
+    const app = getApp()
+    const intent = { householdId: String(household.id), filter: e.currentTarget.dataset.filter }
+    app.globalData.pendingInventoryFilter = intent
+    wx.switchTab({
+      url: '/pages/inventory/inventory',
+      fail: () => {
+        if (app.globalData.pendingInventoryFilter === intent) app.globalData.pendingInventoryFilter = null
+      },
+    })
   },
 
   godetail(e) {

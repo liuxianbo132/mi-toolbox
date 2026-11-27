@@ -1,0 +1,16 @@
+:host { display: block; width: 100%; }
+.welcome { max-width: 350px; margin: 0 auto; text-align: center; color: var(--warm-ink, #332b25); }
+.welcome-mark { display: grid; place-items: center; width: 156rpx; height: 156rpx; margin: 0 auto 22rpx; border-radius: 50%; background: #fce4c7; }
+.welcome-avatar { width: 128rpx; height: 128rpx; }
+.welcome-title { font-size: 44rpx; line-height: 1.24; font-weight: 750; }
+.welcome-desc { margin-top: 14rpx; font-size: 28rpx; line-height: 1.5; color: #65584e; }
+.welcome-login, .welcome-link { display: block; width: 100%; max-width: none; margin: 0; padding: 12rpx 24rpx; min-height: 44px; line-height: 1.4; }
+.welcome-login { margin-top: 32rpx; border-radius: 999rpx; background: #307041; color: #fff; font-size: 32rpx; font-weight: 650; }
+.welcome-login.welcome-busy { background: #587663; color: #fff; }
+.welcome-link { font-size: 26rpx; color: #594d45; background: transparent; }
+.welcome-login::after, .welcome-link::after { border: 0; }
+.welcome-pressed { opacity: .8; }
+.welcome-error { margin-top: 16rpx; color: #b82f29; font-size: 27rpx; line-height: 1.45; overflow-wrap: anywhere; }
+.welcome-large .welcome-title { font-size: 52rpx; }
+.welcome-large .welcome-desc, .welcome-large .welcome-error, .welcome-large .welcome-link { font-size: 32rpx; }
+.welcome-large .welcome-login { font-size: 36rpx; min-height: 50px; }

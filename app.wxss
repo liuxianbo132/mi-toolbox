@@ -1,8 +1,7 @@
 /* ============================================================
    小咪工具箱 · 全局样式与设计令牌（Apple 风格 · Unslop 精修版）
    参考 Apple HIG / iOS 17 系统色：
-   - 品牌蓝 #007AFF 用于选中与图标；#0062CC 用于小字与实心按钮以满足对比度
-   - 背景 systemGroupedBackground #F2F2F7；文字使用两级中性灰
+   - 暖奶油底色、暖杏品牌区和鼠尾草绿主操作
    - 语义三色映射固定（不得翻转，测试断言依赖）：
      red=过期·危险 / amber=临期·注意 / green=安全·在库
    - 圆角 10/20/28rpx；触控目标 88rpx
@@ -10,18 +9,16 @@
    ============================================================ */
 
 page {
-  /* 品牌色板 · iOS system blue */
-  --color-primary: #007AFF;
-  --color-primary-ink: #0062CC;
-  --color-primary-light: #E9F2FF;
-  --color-primary-press: #004FA5;
-  /* 中性色 · iOS 灰阶体系 */
-  --color-bg: #F2F2F7;
-  --color-card: #FFFFFF;
-  --color-text-1: #1C1C1E;
-  --color-text-2: #5F5F64;
-  --color-text-3: #6E6E73;
-  --color-border: #E5E5EA;
+  --color-primary: var(--warm-brand);
+  --color-primary-ink: var(--warm-success);
+  --color-primary-light: #e7f1e4;
+  --color-primary-press: #245732;
+  --color-bg: var(--warm-bg);
+  --color-card: var(--warm-surface);
+  --color-text-1: var(--warm-ink);
+  --color-text-2: #5e534a;
+  --color-text-3: var(--warm-muted);
+  --color-border: #ede1d4;
   /* 语义三色（映射固定，不得翻转） */
   --color-red: #C4271E;
   --color-red-bg: #FFEAE9;
@@ -46,7 +43,7 @@ page {
   --font-lg: 32rpx;
   --font-xl: 44rpx;
   /* 阴影 · 极轻（iOS 以分层与留白表达高度，不用重阴影） */
-  --shadow-card: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 4rpx 14rpx rgba(111, 68, 35, 0.08);
 
   background-color: var(--color-bg);
   font-size: var(--font-md);
@@ -104,6 +101,7 @@ button[size="mini"] {
 .btn-primary {
   background: var(--color-primary-ink);
   color: #FFFFFF;
+  border-radius: 999rpx;
 }
 
 .btn-ghost {
@@ -346,7 +344,7 @@ button[size="mini"][disabled] {
 
 /* ===== 统一按压反馈与状态视图 ===== */
 .row-hover {
-  background: rgba(0, 122, 255, 0.06);
+  background: var(--color-primary-light);
 }
 
 .state-card {
@@ -544,3 +542,51 @@ button[size="mini"][disabled] {
 
 /* P0-2 新增状态提示（2026-11-24）：禁用药物不可打卡文字 */
 .large-text .dose-forbid-text { font-size: 28rpx; line-height: 1.5; }
+
+/* V3 home and navigation palette. */
+page {
+  --warm-bg: #faf5ec;
+  --warm-surface: #fffdfa;
+  --warm-apricot: #fce4c7;
+  --warm-brand: #63956b;
+  --warm-action: #4f855a;
+  --warm-ink: #332b25;
+  --warm-muted: #73675e;
+  --warm-danger: #b82f29;
+  --warm-warning: #9a5100;
+  --warm-success: #307041;
+  --warm-shadow: 0 6rpx 17rpx rgba(111, 68, 35, .12);
+}
+.tab-page {
+  padding-bottom: 90px;
+  padding-bottom: calc(90px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+
+.viewport-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+.viewport-center, .viewport-task {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 28rpx var(--space-4) calc(76rpx + env(safe-area-inset-bottom));
+}
+.tab-page .viewport-center { padding-bottom: 56rpx; }
+.viewport-task { padding-bottom: calc(38rpx + env(safe-area-inset-bottom)); }
+
+.v3-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: linear-gradient(135deg, var(--warm-apricot), var(--warm-surface));
+}
+.v3-hero-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.v3-hero-art { width: 172rpx; height: 152rpx; flex: none; }
+.large-text .v3-hero-art { width: 124rpx; height: 124rpx; }

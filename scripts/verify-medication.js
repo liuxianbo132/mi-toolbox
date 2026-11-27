@@ -23,7 +23,7 @@ function fixturePage(name, respond, onRpc) {
       from(table) {
         const call = { table, filters: {}, range: null }
         const query = {
-          select() { return this },
+          select(columns) { call.columns = columns; return this },
           eq(key, value) { call.filters[key] = value; return this },
           is(key, value) { call.filters[key] = value; return this },
           in(key, value) { call.filters[key] = value; return this },
@@ -66,7 +66,10 @@ function fixturePage(name, respond, onRpc) {
       showToast({ title }) { actions.push(title) },
     },
   }, { filename: file })
-  page.setData = (partial) => Object.assign(page.data, partial)
+  page.setData = (partial, done) => {
+    Object.assign(page.data, partial)
+    if (done) done()
+  }
   return { page, calls, actions }
 }
 
@@ -198,6 +201,22 @@ async function testAllergyAccess() {
   await page.restore()
   assert.equal(page.data.authState, 'forbidden')
   assert.equal(calls.length, 1)
+
+  const chart = fixturePage('allergy', ({ columns }) => result(columns.includes('category')
+    ? [{ id: 1, allergen: '甲', category: null }, { id: 2, allergen: '乙', category: 'food' }]
+    : [{ id: 1, allergen: '甲' }]))
+  await chart.page.loadAllergens()
+  assert.equal(chart.page.data.visibleAllergens[0].categoryLabel, '待分类')
+  chart.page.onCategoryFilter({ currentTarget: { dataset: { category: 'food' } } })
+  assert.equal(chart.page.data.visibleAllergens.length, 1)
+  assert.equal(chart.page.data.visibleAllergens[0].allergen, '乙')
+
+  const legacy = fixturePage('allergy', ({ columns }) => columns.includes('category')
+    ? { error: { code: '42703' } }
+    : result([{ id: 1, allergen: '甲' }]))
+  await legacy.page.loadAllergens()
+  assert.equal(legacy.page.data.categoryReady, false)
+  assert.equal(legacy.page.data.visibleAllergens[0].categoryLabel, '待分类')
 }
 
 function testLocalSchedule() {
@@ -236,6 +255,12 @@ async function testAdherence() {
   assert.equal(page.data.taken, 500)
   assert.equal(page.data.missed, 2)
   assert.equal(page.data.missedList[0].name, '测试药品')
+  page.setData({ range: 'all' })
+  await page.loadData(1, 7)
+  const doseCalls = calls.filter((c) => c.table === 'medication_doses')
+  assert.ok(doseCalls[0].filters['scheduled_at:gte'])
+  assert.equal(doseCalls[2].filters['scheduled_at:gte'], undefined)
+  assert.equal(page.data.chart.length, 90)
 }
 
 async function main() {

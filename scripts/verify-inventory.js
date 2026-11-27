@@ -67,7 +67,7 @@ async function main() {
   const members = new Promise((resolve) => { resolveMembers = resolve })
   const items = [{ id: 1, name: '测试牛奶', category: 'food', unit: '盒', low_stock_threshold: 2, pao_days: 3 }]
   const batches = [{ item_id: 1, quantity: '2', unit: '盒', expiry_date: '2030-03-01', opened_at: '2030-01-01T12:00:00', location_id: 9 }]
-  app.globalData.pendingInventoryLowStockFilter = { householdId: '5' }
+  app.globalData.pendingInventoryFilter = { householdId: '5', filter: 'low' }
   const inventory = loadPage('inventory', app, {
     members: () => members,
     items: () => success(items),
@@ -83,15 +83,56 @@ async function main() {
   assert.equal(inventory.requests.filter((request) => request.table === 'members').length, 1)
   assert.equal(inventory.page.data.stockFilter, 'low')
   assert.equal(inventory.page.data.resultCount, 1)
-  assert.equal(inventory.page.data.groups[0].items[0].earliestExpiry, '2030-01-03')
-  assert.equal(inventory.page.data.groups[0].items[0].locText, '冰箱')
-  assert.equal(app.globalData.pendingInventoryLowStockFilter, null)
+  assert.equal(inventory.page.data.visibleItems[0].earliestExpiry, '2030-01-03')
+  inventory.page.applyFilters({ locationIndex: 1 })
+  assert.equal(inventory.page.data.resultCount, 1)
+  inventory.page.applyFilters({ locationIndex: 0 })
+  assert.equal(app.globalData.pendingInventoryFilter, null)
   batches.push({ item_id: 1, quantity: 1, unit: '袋', expiry_date: '2030-03-01' })
   await inventory.page.restore()
   assert.equal(inventory.page.data.quantitiesUnknown, true)
   assert.equal(inventory.page.data.resultCount, 0)
   inventory.page.clearInventoryFilters()
-  assert.equal(inventory.page.data.groups[0].items[0].stockText, '数量待核对')
+  assert.equal(inventory.page.data.visibleItems[0].stockText, '数量待核对')
+
+  const expiryDate = (offset) => {
+    const day = new Date()
+    day.setDate(day.getDate() + offset)
+    return require('../utils/date').toDateOnly(day)
+  }
+  batches.push(
+    { item_id: 1, quantity: 1, unit: '盒', expiry_date: expiryDate(-2) },
+    { item_id: 1, quantity: 1, unit: '盒', expiry_date: expiryDate(3) },
+    { item_id: 1, quantity: 1, unit: '盒', expiry_date: expiryDate(30) },
+  )
+  for (const [filter, offset] of [['expired', -2], ['soon', 3], ['safe', 30], ['urgent', -2]]) {
+    app.globalData.pendingInventoryFilter = { householdId: '5', filter }
+    await inventory.page.restore()
+    assert.equal(inventory.page.data.expiryFilter, filter)
+    assert.equal(inventory.page.data.resultCount, 1)
+    assert.equal(inventory.page.data.visibleItems[0].earliestExpiry, expiryDate(offset))
+    assert.equal(app.globalData.pendingInventoryFilter, null)
+  }
+  inventory.page.clearInventoryFilters()
+  app.globalData.pendingInventoryFilter = { householdId: '6', filter: 'expired' }
+  await inventory.page.restore()
+  assert.equal(inventory.page.data.expiryFilter, '')
+  assert.equal(inventory.page.data.statusTabs.find((tab) => tab.key === 'expired').count, 1)
+  inventory.page.applyFilters({ locationIndex: 1, expiryFilter: 'expired' })
+  assert.equal(inventory.page.data.resultCount, 0)
+  assert.equal(inventory.page.data.statusTabs.find((tab) => tab.key === 'expired').count, 0)
+  inventory.page.applyFilters({ locationIndex: 0, expiryFilter: '' })
+  items.push({ id: 2, name: '猫咪湿粮罐头', barcode: '123400', category: 'food', unit: '盒' })
+  await inventory.page.restore()
+  const requestCount = inventory.requests.length
+  const petIndex = inventory.page.data.categoryOptions.findIndex((category) => category.value === 'pet')
+  inventory.page.selectCategory({ currentTarget: { dataset: { index: petIndex } } })
+  inventory.page.onSearchInput({ detail: { value: '3400' } })
+  inventory.page.submitSearch()
+  assert.equal(inventory.page.data.visibleItems[0].id, 2)
+  assert.equal(inventory.page.data.statusTabs[0].count, 1)
+  assert.equal(inventory.requests.length, requestCount)
+  inventory.page.clearInventoryFilters()
 
   const stock = new Map()
   addStockQuantity(stock, { item_id: 7, quantity: 1.5, unit: ' 盒 ' })
@@ -130,7 +171,11 @@ async function main() {
   let scanResult
   let scanTimer
   let redirectUrl
-  const scan = loadPage('scan', app, { members: () => success([{ household_id: 5 }]) }, {
+  let scanItems = [{ id: 7, name: '牛奶' }]
+  const scan = loadPage('scan', app, {
+    members: () => success([{ household_id: 5 }]),
+    items: () => success(scanItems),
+  }, {
     wx: {
       scanCode: (options) => { scanResult = options },
       redirectTo: ({ url }) => { redirectUrl = url },
@@ -147,12 +192,64 @@ async function main() {
   assert.equal(redirectUrl, '/pages/item-form/item-form')
   assert.equal(scan.requests.length, 1)
 
+  await scan.page.startScan()
+  await scan.page.handleCode('00123', 5, scan.page.scanAttempt)
+  assert.equal(scan.page.data.status, 'found')
+  scan.page.openFoundItem({ currentTarget: { dataset: { action: 'add' } } })
+  assert.equal(redirectUrl, '/pages/item/item?id=7&action=add')
+  scanItems = []
+  await scan.page.startScan()
+  await scan.page.handleCode('00123', 5, scan.page.scanAttempt)
+  assert.equal(scan.page.data.status, 'not-found')
+  scan.page.goManual()
+  assert.equal(redirectUrl, '/pages/item-form/item-form?barcode=00123')
+  scan.page.handleScanFail({ errMsg: 'scanCode:fail cancel' })
+  assert.equal(scan.page.data.status, 'idle')
+  scan.page.handleScanFail({ errMsg: 'scanCode:fail auth deny' })
+  assert.equal(scan.page.data.status, 'error')
+  assert.match(scan.page.data.errorText, /相机权限/)
+
+  const itemFields = ['id', 'household_id', 'name', 'category', 'unit', 'brand', 'spec', 'pao_days', 'low_stock_threshold', 'is_deleted']
+  let savedItem = { id: 7, household_id: 5, name: '燕麦', category: 'food', unit: '袋',
+    brand: '原品牌', spec: '200g', pao_days: 3, low_stock_threshold: 2, is_deleted: false }
+  const itemPage = () => loadPage('item', app, {
+    items: (request) => {
+      if (!request.filters.every(([key, value]) => savedItem[key] === value)) return success([])
+      if (request.update) savedItem = { ...savedItem, ...request.update }
+      return success([{ ...savedItem }])
+    },
+    batches: () => success([]),
+    locations: () => success([]),
+  }, {
+    wx: { showToast() {} },
+    '../../utils/data-access': (cloud) => ({
+      itemsAccess: createTableAccess(cloud, { table: 'items', columns: itemFields }),
+    }),
+  }).page
+  const editPage = itemPage()
+  editPage.onLoad({ id: 7 })
+  await editPage.loadAll()
+  editPage.startEdit()
+  assert.equal(editPage.data.editBrand, '原品牌')
+  assert.equal(editPage.data.editLowStockThreshold, '2')
+  editPage.onEditName({ detail: { value: '全麦燕麦' } })
+  editPage.onEditBrand({ detail: { value: '新版品牌' } })
+  editPage.onEditSpec({ detail: { value: '400g' } })
+  await editPage.saveEdit()
+  const reopenedPage = itemPage()
+  reopenedPage.onLoad({ id: 7 })
+  await reopenedPage.loadAll()
+  reopenedPage.startEdit()
+  assert.equal(reopenedPage.data.editName, '全麦燕麦')
+  assert.equal(reopenedPage.data.editBrand, '新版品牌')
+  assert.equal(reopenedPage.data.editSpec, '400g')
+
   const transitions = []
   const detail = loadPage('item', app, { batches: () => success([{ id: 2, quantity: 3 }]) }, {
     wx: { showToast() {} },
     '../../utils/data-access': (cloud) => ({
       batchesAccess: createTableAccess(cloud, {
-        table: 'batches', columns: ['id', 'item_id', 'household_id', 'quantity', 'status', 'opened_at', 'is_deleted'],
+        table: 'batches', columns: ['id', 'item_id', 'household_id', 'quantity', 'unit', 'location_id', 'status', 'opened_at', 'is_deleted'],
       }),
       logRecord: (record) => { transitions.push(record) },
     }),
@@ -163,6 +260,15 @@ async function main() {
   assert.ok(detail.requests[0].filters.some(([field, value]) => field === 'opened_at' && value === null))
   assert.ok(detail.requests[0].filters.some(([field, value]) => field === 'status' && value === 'active'))
   assert.equal(transitions[0].quantity, 3)
+  await detail.page.updateActiveBatch(2, 'use', { quantity: 2 }, { quantity: 3, unit: '盒' }, 1)
+  assert.equal(detail.requests[1].update.quantity, 2)
+  assert.ok(detail.requests[1].filters.some(([field, value]) => field === 'quantity' && value === 3))
+  assert.ok(detail.requests[1].filters.some(([field, value]) => field === 'unit' && value === '盒'))
+  assert.equal(transitions[1].quantity, 1)
+  await detail.page.updateActiveBatch(2, 'relocate', { location_id: 9 }, { location_id: null })
+  assert.equal(detail.requests[2].update.location_id, 9)
+  assert.ok(detail.requests[2].filters.some(([field, value]) => field === 'location_id' && value === null))
+  assert.equal(transitions[2].quantity, null)
 
   global.wx = { getRandomValues: ({ length, success }) => success({ randomValues: new ArrayBuffer(length) }) }
   const requestId = await makeRequestId()

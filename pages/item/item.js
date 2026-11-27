@@ -1,12 +1,15 @@
 const { cloud } = require('../../utils/cloud')
 const { itemsAccess, batchesAccess, drugLinksAccess, logRecord } = require('../../utils/data-access')
 const { CATEGORIES, categoryLabel, categoryIllustration, itemIllustration } = require('../../utils/constants')
-const { daysUntil, urgencyLevel, effectiveExpiry } = require('../../utils/date')
+const { daysUntil, urgencyLevel, effectiveExpiry, toDateOnly } = require('../../utils/date')
+const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity')
 const { matchAllergies, hitsText, KIND_LABEL } = require('../../utils/allergy')
 const { parseOptionalDaysOrCount } = require('../../utils/inventory-fields')
 
 // 契约：batches.status('active'|'used'|'discarded')
 const BATCH_STATUS_LABEL = { active: '在库', used: '已用完', discarded: '已报废' }
+const BATCH_ACTION_LABEL = { use: '使用物品 / 标记用完', open: '标记开封', location: '调整存放位置' }
+const RECORD_LABEL = { create: '入库', open: '开封', use: '使用', use_up: '用完', discard: '报废', relocate: '调整位置' }
 
 Page({
   data: {
@@ -63,9 +66,14 @@ Page({
     historyExpanded: false,
     // V2 Step2：位置字典（批次表单与位置名显示用）
     locations: [],
+    batchAction: '',
+    batchActionLabel: '',
+    recordState: '',
+    itemRecords: [],
   },
 
   onLoad(options) {
+    this.initialAction = options.action
     this.setData({ itemId: options.id || null })
   },
 
@@ -139,6 +147,9 @@ Page({
     const all = this.decorateBatches(batchRows.slice(0, 200), row.category, row.pao_days, locMap)
     const activeBatches = all.filter(function (b) { return b.status === 'active' })
     const historyBatches = all.filter(function (b) { return b.status !== 'active' })
+    const totals = new Map()
+    activeBatches.forEach((batch) => addStockQuantity(totals, batch))
+    const { quantity, unit } = stockQuantity(totals, row)
     this.setData({
       loading: false,
       loadState: 'ready',
@@ -155,18 +166,136 @@ Page({
         unit: row.unit || '',
         brand: row.brand || '',
         spec: row.spec || '',
+        stockText: batchesFailed || batchRows.length > 200 || quantity === null ? '数量待核对' : String(quantity) + (unit ? ' ' + unit : ''),
         lowStockThreshold: row.low_stock_threshold == null ? '0' : String(row.low_stock_threshold),
         paoDays: row.pao_days > 0 ? String(row.pao_days) : '',
       },
       activeBatches: activeBatches,
       historyBatches: historyBatches,
       locations: locations,
+      locationChoices: ['未指定', ...locations.map((location) => location.name)],
+      recordState: '',
+      itemRecords: [],
+    }, () => {
+      this.startInventoryAction()
     })
     if (row.category === 'medicine') {
       this.loadMedPlans(row.id, row.household_id)
       this.loadAllergyInfo(row.id, row.household_id)
     } else {
       this.setData({ medPlans: [], medPlansState: 'idle', medLinks: [], myHits: [], hitsSummary: '', hitsWorst: '', allergyState: 'idle', allergyError: '' })
+    }
+  },
+
+  startInventoryAction() {
+    const action = this.initialAction
+    this.initialAction = ''
+    if (action === 'edit') this.startEdit()
+    else if (action === 'trash') this.deleteItem()
+    else if (action === 'add' && this.data.batchState === 'ready') {
+      this.toggleAddBatch()
+      wx.pageScrollTo({ selector: '#item-batches' })
+    } else if (Object.hasOwn(BATCH_ACTION_LABEL, action)) {
+      if (this.data.batchState !== 'ready') {
+        wx.showToast({ title: '请先重试加载批次', icon: 'none' })
+        return
+      }
+      const candidates = this.data.activeBatches.filter((batch) => action !== 'open' || !batch.isOpened)
+      if (!candidates.length) {
+        wx.showToast({ title: action === 'open' ? '暂无未开封批次' : '暂无在库批次', icon: 'none' })
+        return
+      }
+      this.setData({ batchAction: action, batchActionLabel: BATCH_ACTION_LABEL[action] }, () => {
+        wx.pageScrollTo({ selector: '#item-batches' })
+      })
+    }
+  },
+
+  clearBatchAction() { this.setData({ batchAction: '', batchActionLabel: '' }) },
+
+  chooseInventoryAction(e) {
+    this.initialAction = e.currentTarget.dataset.action
+    this.startInventoryAction()
+  },
+
+  chooseActionBatch(e) {
+    const id = e.currentTarget.dataset.id
+    const batch = this.data.activeBatches.find((row) => String(row.id) === String(id))
+    if (!batch || this.data.batchBusy || this.data.stockDeleting || this.data.editBatchSaving) return
+    const action = this.data.batchAction
+    if (action === 'open' && !batch.isOpened) this.markOpened(e)
+    if (action === 'use') this.useFromBatch(batch)
+  },
+
+  useFromBatch(batch) {
+    const current = Number(batch.quantity)
+    if (!(current > 0) || !Number.isFinite(current) || !String(batch.unit || '').trim()) {
+      wx.showToast({ title: '请先核对批次数量与单位', icon: 'none' })
+      return
+    }
+    wx.showModal({
+      title: '使用物品 · 当前 ' + current + ' ' + batch.unit,
+      editable: true,
+      placeholderText: '输入数量，用完请输入全部数量',
+      confirmText: '确认使用',
+      success: ({ confirm, content }) => {
+        if (!confirm) return
+        const value = String(content || '').trim()
+        const used = Number(value)
+        if (!/^\d*\.?\d+$/.test(value) || !(used > 0 && used <= current)) {
+          wx.showToast({ title: '请输入有效且不超过库存的数量', icon: 'none' })
+          return
+        }
+        const remaining = Number((current - used).toPrecision(15))
+        if (remaining >= current) {
+          wx.showToast({ title: '使用数量过小，请核对单位', icon: 'none' })
+          return
+        }
+        const patch = remaining === 0 ? { status: 'used' } : { quantity: remaining }
+        this.updateActiveBatch(batch.id, remaining === 0 ? 'use_up' : 'use', patch,
+          { quantity: batch.quantity, unit: batch.unit }, used)
+      },
+    })
+  },
+
+  relocateActionBatch(e) {
+    const batch = this.data.activeBatches.find((row) => String(row.id) === String(e.currentTarget.dataset.id))
+    const index = Number(e.detail.value)
+    const location = this.data.locations[index - 1]
+    if (!batch || !Number.isInteger(index) || index < 0 || (index && !location)) return
+    const locationId = location ? location.id : null
+    if (String(batch.location_id ?? '') === String(locationId ?? '')) return
+    this.updateActiveBatch(batch.id, 'relocate', { location_id: locationId }, { location_id: batch.location_id ?? null })
+  },
+
+  async loadItemRecords() {
+    if (this.data.recordState === 'loading') return
+    const item = this.data.item
+    if (!item || this.data.batchState !== 'ready') return
+    const ids = this.data.activeBatches.concat(this.data.historyBatches).map((batch) => batch.id)
+    if (!ids.length) {
+      this.setData({ recordState: 'ready', itemRecords: [] })
+      return
+    }
+    this.setData({ recordState: 'loading' })
+    try {
+      const { data, error } = await cloud.database.from('records')
+        .select('id, action, quantity, owner_name, created_at')
+        .eq('household_id', item.household_id).in('batch_id', ids)
+        .order('created_at', { ascending: false }).limit(21)
+      if (error || !Array.isArray(data)) throw error
+      if (this.data.item !== item) return
+      this.setData({
+        recordState: 'ready',
+        recordsLimited: data.length > 20 || this.data.batchesLimited,
+        itemRecords: data.slice(0, 20).map((record) => ({
+          id: record.id, label: RECORD_LABEL[record.action] || record.action,
+          quantity: record.quantity, owner: record.owner_name || '成员',
+          date: Number.isFinite(Date.parse(record.created_at)) ? toDateOnly(new Date(record.created_at)) : '',
+        })),
+      })
+    } catch (error) {
+      if (this.data.item === item) this.setData({ recordState: 'error' })
     }
   },
 
@@ -607,12 +736,12 @@ Page({
     await this.updateActiveBatch(id, status === 'used' ? 'use_up' : 'discard', { status })
   },
 
-  async updateActiveBatch(id, action, patch) {
+  async updateActiveBatch(id, action, patch, snapshot, affectedQuantity) {
     const item = this.data.item
     if (!id || !item || this.data.batchBusy || this.data.stockDeleting || this.data.editBatchSaving) return
     this.setData({ batchBusy: true })
     try {
-      const expected = { item_id: item.id, household_id: item.household_id, is_deleted: false, status: 'active' }
+      const expected = { item_id: item.id, household_id: item.household_id, is_deleted: false, status: 'active', ...snapshot }
       if (action === 'open') expected.opened_at = null
       const { data, error } = await batchesAccess.update(id, patch, expected)
       const updated = !error && data
@@ -620,7 +749,11 @@ Page({
         wx.showToast({ title: '批次状态待确认，正在刷新', icon: 'none' })
       } else {
         wx.showToast({ title: action === 'open' ? '已标记开封' : '已更新', icon: 'success' })
-        logRecord({ householdId: item.household_id, batchId: updated.id, action, quantity: updated.quantity, note: item.name })
+        await logRecord({
+          householdId: item.household_id, batchId: updated.id, action,
+          quantity: action === 'relocate' ? null : affectedQuantity ?? updated.quantity, note: item.name,
+        })
+        if (snapshot) this.clearBatchAction()
       }
       await this.loadAll()
     } catch (error) {

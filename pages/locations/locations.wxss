@@ -43,3 +43,4 @@
 .location-retry { margin-top: 16rpx; }
 .large-text .location-empty, .large-text .location-heading { font-size: 30rpx; }
 .large-text .loc-row { flex-wrap: wrap; }
+.location-row-icon { width: 40rpx; height: 40rpx; flex: none; }
