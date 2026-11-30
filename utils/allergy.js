@@ -54,4 +54,9 @@ function hitsText(hits) {
     .join('、')
 }
 
-module.exports = { matchAllergies, indexAllergyMatches, hasForbidden, hitsText, KIND_LABEL }
+function isMissingAllergyCategory(error) {
+  // WorkBuddy can prefix PostgreSQL and PostgREST errors with DATABASE_.
+  return /^(?:DATABASE_)?(?:42703|PGRST204)$/.test(error?.code || '')
+}
+
+module.exports = { matchAllergies, indexAllergyMatches, hasForbidden, hitsText, isMissingAllergyCategory, KIND_LABEL }

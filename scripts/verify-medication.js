@@ -81,7 +81,7 @@ function deferred() {
 }
 
 async function testMedication() {
-  let unavailable = false
+  let badResponse
   const responses = {
     members: [{ id: 7, nickname: '服药人 A' }, { id: 8, nickname: '服药人 B' }],
     items: [{ id: 23, name: '测试药品' }],
@@ -99,7 +99,7 @@ async function testMedication() {
     drug_allergy_links: [{ item_id: 23, allergen: '测试原', kind: 'forbidden' }],
   }
   const { page, calls } = fixturePage('medication', ({ table }) => {
-    if (unavailable && table === 'allergies') return { error: 'offline' }
+    if (badResponse && table === 'allergies') return badResponse
     return result(responses[table])
   }, async () => { throw new Error('request timed out') })
   page.setData({ householdId: 1 })
@@ -122,18 +122,21 @@ async function testMedication() {
   assert.equal(calls.filter((c) => c.endpoint).length, 1)
   assert.equal(calls.find((c) => c.endpoint).endpoint, 'transition_dose')
   assert.equal(page.data.doseBusyId, null)
-  unavailable = true
-  await page.loadAll(1)
-  assert.equal(page.data.allergyState, 'error')
-  assert.equal(page.data.timeline[1].canConfirm, false)
+  for (badResponse of [{ error: 'offline' }, result(null), result({})]) {
+    await page.loadAll(1)
+    assert.equal(page.data.allergyState, 'error')
+    assert.equal(page.data.timeline[1].conflictKind, 'unknown')
+    assert.equal(page.data.timeline[1].canConfirm, false)
+  }
 }
 
 async function testPlan() {
   const older = deferred()
   let sendCount = 0
+  let selectedAllergies = []
   const { page, calls, actions } = fixturePage('plan-form', ({ table, filters }) => {
     if (table === 'allergies' && filters.member_id === 7) return older.promise
-    if (table === 'allergies') return result([])
+    if (table === 'allergies') return result(selectedAllergies)
     return result([{ allergen: '测试原', kind: 'forbidden' }])
   }, async (_endpoint, args) => {
     sendCount++
@@ -162,6 +165,12 @@ async function testPlan() {
   assert.equal(page.data.hitsWorst, '')
   assert.equal(page.validatePlan(), '')
   assert.equal(calls.filter((c) => c.table === 'allergies').length, 2)
+  selectedAllergies = null
+  await page.checkSelection()
+  assert.equal(page.data.conflictState, 'error')
+  assert.match(page.validatePlan(), /核对/)
+  selectedAllergies = []
+  await page.checkSelection()
   page.setData({ hitsWorst: 'forbidden' })
   await page.onSave()
   assert.equal(sendCount, 0)
@@ -192,6 +201,22 @@ async function testPlan() {
 }
 
 async function testAllergyAccess() {
+  let itemAllergies = null
+  const item = fixturePage('item', ({ table, filters }) => {
+    if (table === 'members') return result([{ id: 7 }])
+    if (table === 'allergies') {
+      assert.equal(filters.household_id, 1)
+      assert.equal(filters.member_id, 7)
+      return result(itemAllergies)
+    }
+    return result([])
+  })
+  await item.page.loadAllergyInfo(23, 1)
+  assert.equal(item.page.data.allergyState, 'error')
+  itemAllergies = []
+  await item.page.loadAllergyInfo(23, 1)
+  assert.equal(item.page.data.allergyState, 'ready')
+
   const { page, calls } = fixturePage('allergy', ({ table, filters }) => {
     assert.equal(table, 'members')
     if (filters.owner_id) return result([{ id: 7, household_id: 1, role: 'member', nickname: '服药人 A' }])
@@ -211,12 +236,35 @@ async function testAllergyAccess() {
   assert.equal(chart.page.data.visibleAllergens.length, 1)
   assert.equal(chart.page.data.visibleAllergens[0].allergen, '乙')
 
-  const legacy = fixturePage('allergy', ({ columns }) => columns.includes('category')
-    ? { error: { code: '42703' } }
-    : result([{ id: 1, allergen: '甲' }]))
-  await legacy.page.loadAllergens()
-  assert.equal(legacy.page.data.categoryReady, false)
-  assert.equal(legacy.page.data.visibleAllergens[0].categoryLabel, '待分类')
+  for (const code of ['42703', 'DATABASE_42703', 'PGRST204', 'DATABASE_PGRST204']) {
+    const legacy = fixturePage('allergy', ({ columns }) => columns.includes('category')
+      ? { error: { code } }
+      : result([{ id: 1, allergen: '甲' }]))
+    await legacy.page.loadAllergens()
+    assert.equal(legacy.calls.length, 2)
+    assert.equal(legacy.page.data.loadState, 'ready')
+    assert.equal(legacy.page.data.categoryReady, false)
+    assert.equal(legacy.page.data.visibleAllergens[0].categoryLabel, '待分类')
+  }
+
+  for (const code of ['DATABASE_42501', 'NETWORK_ERROR']) {
+    const failed = fixturePage('allergy', () => ({ error: { code } }))
+    await failed.page.loadAllergens()
+    assert.equal(failed.calls.length, 1)
+    assert.equal(failed.page.data.loadState, 'error')
+  }
+
+  let retryFails = true
+  const retry = fixturePage('allergy', ({ columns }) => {
+    if (columns.includes('category')) return { error: { code: 'DATABASE_42703' } }
+    return retryFails ? { error: { code: 'NETWORK_ERROR' } } : result([{ id: 1, allergen: '甲' }])
+  })
+  await retry.page.loadAllergens()
+  assert.equal(retry.page.data.loadState, 'error')
+  retryFails = false
+  await retry.page.loadAllergens()
+  assert.equal(retry.page.data.loadState, 'ready')
+  assert.equal(retry.page.data.visibleAllergens[0].allergen, '甲')
 }
 
 function testLocalSchedule() {

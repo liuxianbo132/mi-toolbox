@@ -195,8 +195,11 @@ Page({
           .eq('household_id', householdId).eq('member_id', member.id),
       ])
       if (requestId !== this.conflictRequestId) return
-      if (linkRes.error || allergyRes.error) throw new Error('Allergy records unavailable')
-      const hits = matchAllergies((allergyRes.data || []).map((a) => a.allergen), linkRes.data)
+      if (linkRes.error || allergyRes.error ||
+          !Array.isArray(linkRes.data) || !Array.isArray(allergyRes.data)) {
+        throw new Error('Allergy records unavailable')
+      }
+      const hits = matchAllergies(allergyRes.data.map((a) => a.allergen), linkRes.data)
       const hitsWorst = hasForbidden(hits) ? 'forbidden' : hits.length ? 'caution' : ''
       this.setData({ conflictState: 'ready', hitsSummary: hitsText(hits), hitsWorst })
     } catch (e) {

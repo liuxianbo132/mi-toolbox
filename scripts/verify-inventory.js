@@ -61,8 +61,91 @@ function loadPage(name, app, responses, mocks = {}) {
 function success(data) { return { data, error: null } }
 function flush() { return new Promise((resolve) => setImmediate(resolve)) }
 
+async function testVisionForm(app) {
+  const module = { exports: {} }
+  let cancelled = false
+  let modelCalls = 0
+  let response = '{"name":"测试牛奶","category":"food","shelfLifeDays":30,"productionDate":"2024-02-29"}'
+  const wx = {
+    chooseMedia({ success, fail }) {
+      if (cancelled) fail()
+      else success({ tempFiles: [{ tempFilePath: 'fixture.jpg' }] })
+    },
+    getFileSystemManager: () => ({
+      readFile({ filePath, encoding, success }) {
+        assert.equal(filePath, 'fixture.jpg')
+        assert.equal(encoding, 'base64')
+        success({ data: 'YWJj' })
+      },
+    }),
+  }
+  const cloud = { llm: { chat: { completions: {
+    async *create(request) {
+      modelCalls++
+      assert.equal(request.stream, true)
+      assert.equal(request.messages[0].content[1].image_url.url, 'data:image/jpeg;base64,YWJj')
+      for (const content of [response.slice(0, 20), response.slice(20)]) {
+        yield { choices: [{ delta: { content } }] }
+      }
+    },
+  } } } }
+  const visionFile = path.join(__dirname, '..', 'utils', 'vision.js')
+  vm.runInNewContext(fs.readFileSync(visionFile, 'utf8'), {
+    module, wx, require: () => ({ cloud }), setTimeout() {},
+  }, { filename: visionFile })
+
+  const toasts = []
+  const batches = []
+  const { page } = loadPage('item-form', app, {}, {
+    '../../utils/vision': module.exports,
+    wx: { showLoading() {}, hideLoading() {}, showToast: ({ title }) => toasts.push(title) },
+  })
+  page.selectComponent = () => ({ applyRecognized: (batch) => batches.push(batch) })
+  page.setData({ name: '手填名称', unit: '盒', spec: '250 mL' })
+  await page.onRecognize()
+  assert.equal(page.data.recognizing, false)
+  assert.equal(page.data.name, '测试牛奶')
+  assert.equal(batches[0].productionDate, '2024-02-29')
+  assert.equal(batches[0].shelfLifeDays, 30)
+  assert.equal(page.data.unit, '盒')
+  assert.equal(page.data.spec, '250 mL')
+
+  response = '{"category":"unknown","shelfLifeDays":-1,"productionDate":"2023-02-29"}'
+  await page.onRecognize()
+  assert.equal(batches[1].productionDate, null)
+  assert.equal(batches[1].shelfLifeDays, null)
+  assert.equal(toasts.at(-1), '未识别到信息，请手动填写')
+  response = 'not-json'
+  await page.onRecognize()
+  assert.match(toasts.at(-1), /无法解析/)
+  assert.equal(page.data.name, '测试牛奶')
+  assert.equal(batches.length, 2)
+  cancelled = true
+  await page.onRecognize()
+  assert.equal(modelCalls, 3)
+  assert.equal(toasts.length, 3)
+  assert.equal(page.data.recognizing, false)
+}
+
 async function main() {
   const app = { globalData: {}, ensureSession: async () => success({ user: { id: 'user-1' } }) }
+  await testVisionForm(app)
+  let allergyOffline = true
+  const allergyDetail = loadPage('item', app, {
+    drug_allergy_links: () => success([{ id: 1, allergen: 'fixture', kind: 'forbidden' }]),
+    members: () => success([{ id: 8 }]),
+    allergies: () => {
+      if (allergyOffline) throw new Error('Network offline')
+      return success([{ allergen: 'fixture' }])
+    },
+  }, { '../../utils/data-access': {} }).page
+  await allergyDetail.loadAllergyInfo(1, 5)
+  assert.equal(allergyDetail.data.allergyState, 'error')
+  assert.ok(allergyDetail.data.allergyError)
+  allergyOffline = false
+  await allergyDetail.loadAllergyInfo(1, 5)
+  assert.equal(allergyDetail.data.allergyState, 'ready')
+  assert.equal(allergyDetail.data.hitsWorst, 'forbidden')
   let resolveMembers
   const members = new Promise((resolve) => { resolveMembers = resolve })
   const items = [{ id: 1, name: '测试牛奶', category: 'food', unit: '盒', low_stock_threshold: 2, pao_days: 3 }]
@@ -336,7 +419,7 @@ async function main() {
   assert.equal(parseOptionalDaysOrCount('3651', 3650), null)
   assert.equal(parseOptionalDaysOrCount('2.5', 3650), null)
   assert.equal(parseOptionalDaysOrCount('-1', 3650), null)
-  console.log('库存回归通过：家庭加载、过期响应、待补货入口、开封日期、混合单位、扫码兜底、批次条件写入与原子录入重试')
+  console.log('库存回归通过：家庭加载、过期响应、待补货入口、开封日期、混合单位、扫码兜底、拍照识别回填与退路、批次条件写入与原子录入重试')
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1 })

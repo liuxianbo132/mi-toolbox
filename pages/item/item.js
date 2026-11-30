@@ -302,24 +302,23 @@ Page({
   // 过敏关联与冲突（m2-brief #7/#8）：links 列表 + 当前用户本人档案命中
   async loadAllergyInfo(itemId, hid) {
     this.setData({ allergyState: 'loading', allergyError: '' })
-    const linkRes = await cloud.database
-      .from('drug_allergy_links')
-      .select('id, allergen, kind, created_at')
-      .eq('item_id', itemId)
-      .order('created_at', { ascending: true })
-    if (linkRes.error) {
-      this.setData({ allergyState: 'error', allergyError: '药品过敏关联加载失败，冲突判断暂不可用' })
-      return
-    }
-    const links = linkRes.data || []
-    let hits = []
-    const { data: session, error } = await getApp().ensureSession()
-    const uid = session && session.user && session.user.id
-    if (error || !uid) {
-      this.setData({ allergyState: 'error', allergyError: '登录信息暂不可用，无法核对档案匹配' })
-      return
-    }
-    if (uid) {
+    try {
+      const linkRes = await cloud.database
+        .from('drug_allergy_links')
+        .select('id, allergen, kind, created_at')
+        .eq('item_id', itemId)
+        .order('created_at', { ascending: true })
+      if (linkRes.error || !Array.isArray(linkRes.data)) {
+        this.setData({ allergyState: 'error', allergyError: '药品过敏关联加载失败，冲突判断暂不可用' })
+        return
+      }
+      const links = linkRes.data
+      const { data: session, error } = await getApp().ensureSession()
+      const uid = session && session.user && session.user.id
+      if (error || !uid) {
+        this.setData({ allergyState: 'error', allergyError: '登录信息暂不可用，无法核对档案匹配' })
+        return
+      }
       const memberRes = await cloud.database
         .from('members')
         .select('id')
@@ -327,58 +326,54 @@ Page({
         .eq('owner_id', uid)
         .is('left_at', null)
         .limit(1)
-      if (memberRes.error) {
+      const myMemberId = Array.isArray(memberRes.data) && memberRes.data[0]?.id
+      if (memberRes.error || !myMemberId) {
         this.setData({ allergyState: 'error', allergyError: '成员信息加载失败，冲突判断暂不可用' })
         return
       }
-      const myMemberId = memberRes.data && memberRes.data[0] && memberRes.data[0].id
-      if (myMemberId) {
-        const alRes = await cloud.database
-          .from('allergies')
-          .select('id, allergen')
-          .eq('member_id', myMemberId)
-        if (alRes.error) {
-          this.setData({ allergyState: 'error', allergyError: '过敏档案加载失败，冲突判断暂不可用' })
-          return
+      const alRes = await cloud.database
+        .from('allergies')
+        .select('id, allergen')
+        .eq('household_id', hid)
+        .eq('member_id', myMemberId)
+      if (alRes.error || !Array.isArray(alRes.data)) {
+        this.setData({ allergyState: 'error', allergyError: '过敏档案加载失败，冲突判断暂不可用' })
+        return
+      }
+      const hits = matchAllergies(alRes.data.map((a) => a.allergen), links)
+      const hitMap = {}
+      hits.forEach(function (h) {
+        hitMap[h.allergen] = h.kind
+      })
+      const medLinks = links.map(function (l) {
+        return {
+          id: l.id,
+          allergen: l.allergen,
+          kind: l.kind,
+          kindLabel: KIND_LABEL[l.kind] || l.kind,
+          hit: !!hitMap[l.allergen],
         }
-        hits = matchAllergies(
-          (alRes.data || []).map(function (a) {
-            return a.allergen
-          }),
-          links
-        )
-      }
-    }
-    const hitMap = {}
-    hits.forEach(function (h) {
-      hitMap[h.allergen] = h.kind
-    })
-    const medLinks = links.map(function (l) {
-      return {
-        id: l.id,
-        allergen: l.allergen,
-        kind: l.kind,
-        kindLabel: KIND_LABEL[l.kind] || l.kind,
-        hit: !!hitMap[l.allergen],
-      }
-    })
-    let hitsWorst = ''
-    if (hits.length) {
-      hitsWorst = 'caution'
-      for (let i = 0; i < hits.length; i++) {
-        if (hits[i].kind === 'forbidden') {
-          hitsWorst = 'forbidden'
-          break
+      })
+      let hitsWorst = ''
+      if (hits.length) {
+        hitsWorst = 'caution'
+        for (let i = 0; i < hits.length; i++) {
+          if (hits[i].kind === 'forbidden') {
+            hitsWorst = 'forbidden'
+            break
+          }
         }
       }
+      this.setData({
+        allergyState: 'ready',
+        medLinks: medLinks,
+        myHits: hits,
+        hitsSummary: hitsText(hits),
+        hitsWorst: hitsWorst,
+      })
+    } catch (_) {
+      this.setData({ allergyState: 'error', allergyError: '过敏关联暂时无法加载，请重试' })
     }
-    this.setData({
-      allergyState: 'ready',
-      medLinks: medLinks,
-      myHits: hits,
-      hitsSummary: hitsText(hits),
-      hitsWorst: hitsWorst,
-    })
   },
 
   onLinkAllergenInput(e) {

@@ -122,6 +122,23 @@ async function main() {
     await assert.rejects(load('utils/export.js', { database: capped }).buildFamilyExport(10, 'csv'), /导出上限/)
   })
 
+  await check('JSON 导出兼容旧版过敏档案，权限错误仍阻止导出', async () => {
+    const db = database(({ table, fields }) => {
+      if (table !== 'allergies') return { data: [] }
+      if (fields.includes('category')) return { error: { code: 'DATABASE_42703' } }
+      return { data: [{ id: 1, allergen: '测试过敏原' }] }
+    })
+    const result = await load('utils/export.js', { database: db }).buildFamilyExport(10)
+    assert.equal(db.calls.filter((call) => call.table === 'allergies').length, 2)
+    assert.equal(result.json.tables.allergies[0].allergen, '测试过敏原')
+
+    const denied = database(({ table }) => table === 'allergies'
+      ? { error: { code: 'DATABASE_42501', message: '权限不足' } }
+      : { data: [] })
+    await assert.rejects(load('utils/export.js', { database: denied }).buildFamilyExport(10), /权限不足/)
+    assert.equal(denied.calls.filter((call) => call.table === 'allergies').length, 1)
+  })
+
   await check('数据导出检查身份和对应家庭成员资格', async () => {
     const session = { data: { user: { id: 'u1' } }, error: null }
     const db = database((call) => ({ data: call.filters.some(([column, value]) => column === 'id' && value === 2) ? [{ id: 2 }] : [] }))

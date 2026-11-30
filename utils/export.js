@@ -1,6 +1,7 @@
 // 家庭数据导出：只读查询 8 张表，产出完整 JSON 快照与 items CSV，并写入本机后转发给微信
 // 注意：小程序无 Node fs / fetch，文件走 wx.getFileSystemManager()；模块只导出纯函数，不持有页面状态
 const { cloud } = require('./cloud')
+const { isMissingAllergyCategory } = require('./allergy')
 
 // 各表列清单对齐 sql/02-base-schema.sql、03-m2-schema.sql（只读导出，不写库，无需过 data-access 白名单）
 const TABLES = [
@@ -82,7 +83,7 @@ async function fetchTable(def, hid) {
       .order('id', { ascending: true })
       .range(from, to)
     let res = await read(def.key === 'allergies' ? def.columns + ',category' : def.columns)
-    if (def.key === 'allergies' && res && res.error && ['42703', 'PGRST204'].includes(res.error.code)) {
+    if (def.key === 'allergies' && isMissingAllergyCategory(res?.error)) {
       res = await read(def.columns)
     }
     if (res && res.error) {

@@ -60,7 +60,7 @@ function issueToken(actor) {
   return `${claims}.${createHmac('sha256', secret).update(claims).digest('base64url')}`
 }
 
-function client(actor, dropResponses = new Set()) {
+function client(actor, dropResponses = new Set(), unavailablePaths = new Set()) {
   const storage = new Map()
   const wx = {
     getStorageSync: (key) => storage.get(key),
@@ -78,6 +78,10 @@ function client(actor, dropResponses = new Set()) {
         const prefix = '/.cloud/database/rest'
         assert.ok(url.pathname.startsWith(prefix + '/'))
         url.pathname = url.pathname.slice(prefix.length)
+        if (unavailablePaths.has(url.pathname)) {
+          queueMicrotask(() => options.fail({ errMsg: 'fixture: transport unavailable' }))
+          return { abort: () => abort.abort() }
+        }
         fetch(url, { method: options.method, headers: options.header, body: options.data, redirect: 'error',
           signal: AbortSignal.any([abort.signal, AbortSignal.timeout(5000)]) })
           .then(async (response) => {
@@ -115,7 +119,12 @@ function loadMiniProgram(relativePath, overrides) {
     },
   }, { filename })
   if (!definition) return module.exports
-  return Object.assign(definition, { setData(fields) { Object.assign(this.data, fields) } })
+  return Object.assign(definition, {
+    setData(fields, callback) {
+      Object.assign(this.data, fields)
+      callback?.()
+    },
+  })
 }
 
 try {
@@ -128,7 +137,8 @@ try {
   assert.ok(ready, 'PostgREST did not expose its schema')
 
   const dropResponses = new Set()
-  const member = client('member-a', dropResponses)
+  const unavailablePaths = new Set()
+  const member = client('member-a', dropResponses, unavailablePaths)
   const owner = client('owner-a')
   const other = client('owner-b')
   for (const [cloud, actor] of [[member, 'member-a'], [owner, 'owner-a'], [other, 'owner-b']]) {
@@ -158,6 +168,59 @@ try {
       '../../utils/vision': {},
     },
   }
+  async function openAllergyChart(cloud, memberId) {
+    const chart = loadMiniProgram('../pages/allergy/allergy.js', {
+      getApp: () => ({ ensureSession: () => cloud.auth.getSession() }),
+      dependencies: { '../../utils/cloud': { cloud }, '../../utils/data-access': {} },
+    })
+    chart.requestedMemberId = memberId
+    await chart.restore()
+    return chart
+  }
+
+  const [fixtureAllergen] = await data(member.database.from('allergies')
+    .insert({ household_id: 1, member_id: 2, allergen: 'HTTP fixture food', category: 'food' })
+    .select('id'))
+  const selfChart = await openAllergyChart(member)
+  const ownerChart = await openAllergyChart(owner, 2)
+  assert.equal(selfChart.data.loadState, 'ready')
+  assert.equal(selfChart.data.categoryReady, true)
+  assert.ok(selfChart.data.visibleAllergens.some((row) => row.id === fixtureAllergen.id && row.category === 'food'))
+  assert.deepEqual(Array.from(ownerChart.data.visibleAllergens, (row) => row.id),
+    Array.from(selfChart.data.visibleAllergens, (row) => row.id))
+  assert.equal((await openAllergyChart(member, 1)).data.authState, 'forbidden')
+  assert.equal((await openAllergyChart(other, 2)).data.authState, 'forbidden')
+  assert.deepEqual(await data(other.database.from('allergies').select('id').eq('household_id', 1)), [])
+
+  unavailablePaths.add('/allergies')
+  await selfChart.loadAllergens()
+  assert.equal(selfChart.data.loadState, 'error')
+  assert.match(selfChart.data.loadError, /重试/)
+  unavailablePaths.delete('/allergies')
+  await selfChart.loadAllergens()
+  assert.equal(selfChart.data.loadState, 'ready')
+  assert.ok(selfChart.data.visibleAllergens.some((row) => row.id === fixtureAllergen.id))
+
+  // Reproduce the pre-migration schema in the disposable loopback database.
+  const legacyAdmin = new Client({ host: '127.0.0.1', port, database, user: 'mi_v3_test' })
+  await legacyAdmin.connect()
+  try {
+    await legacyAdmin.query('ALTER TABLE public.allergies RENAME COLUMN category TO fixture_category')
+    try {
+      const missing = await member.database.from('allergies').select('category').limit(1)
+      assert.match(missing.error?.code || '', /^(?:DATABASE_)?42703$/)
+      const legacy = await openAllergyChart(member)
+      assert.equal(legacy.data.loadState, 'ready')
+      assert.equal(legacy.data.categoryReady, false)
+      assert.equal(legacy.data.visibleAllergens.length, selfChart.data.visibleAllergens.length)
+    } finally {
+      await legacyAdmin.query('ALTER TABLE public.allergies RENAME COLUMN fixture_category TO category')
+    }
+  } finally {
+    await legacyAdmin.end()
+  }
+  console.log('PASS: allergy chart HTTP reads, role boundaries, retry after transport failure, legacy schema fallback')
+
   const stockForm = loadMiniProgram('../pages/item-form/item-form.js', formEnv)
   const batch = loadMiniProgram('../components/batch-form/batch-form.js', {})
   batch.setData({ expiryDate: tomorrow, quantity: '2', unit: '盒' })
@@ -180,6 +243,31 @@ try {
   assert.match(stockRequestId, /^[0-9a-f-]{36}$/)
   assert.equal((await data(member.database.from('batches').select('id').eq('item_id', stock.id))).length, 1)
   assert.deepEqual(await data(other.database.from('items').select('id').eq('id', stock.id)), [])
+
+  const itemEnv = {
+    ...formEnv,
+    dependencies: {
+      ...formEnv.dependencies,
+      '../../utils/data-access': loadMiniProgram('../utils/data-access.js', { dependencies: { './cloud': { cloud: pageCloud } } }),
+    },
+  }
+  const detail = loadMiniProgram('../pages/item/item.js', itemEnv)
+  detail.onLoad({ id: String(stock.id) })
+  await detail.loadAll()
+  assert.equal(detail.data.item.name, stockName)
+  detail.startEdit()
+  detail.onEditName({ detail: { value: stockName + ' edited' } })
+  detail.onEditLowStockThreshold({ detail: { value: '3' } })
+  await detail.saveEdit()
+  assert.equal(detail.data.editing, false)
+  assert.ok(actions.includes('已保存'))
+  const reopenedDetail = loadMiniProgram('../pages/item/item.js', itemEnv)
+  reopenedDetail.onLoad({ id: String(stock.id) })
+  await reopenedDetail.loadAll()
+  assert.equal(reopenedDetail.data.item.name, stockName + ' edited')
+  assert.equal(reopenedDetail.data.item.lowStockThreshold, '3')
+  console.log('PASS: actual item detail edit persists across fresh HTTP reads')
+
   assert.equal(await rpc(member, 'set_stock_deleted', { p_item_id: stock.id, p_batch_id: null, p_deleted: true }), 'ok')
   assert.equal(await rpc(member, 'set_stock_deleted', { p_item_id: stock.id, p_batch_id: null, p_deleted: false }), 'ok')
 

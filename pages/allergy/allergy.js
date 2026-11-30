@@ -1,5 +1,6 @@
 const { cloud } = require('../../utils/cloud')
 const { allergiesAccess } = require('../../utils/data-access')
+const { isMissingAllergyCategory } = require('../../utils/allergy')
 const CATEGORIES = [
   { value: 'drug', label: '药物' },
   { value: 'food', label: '食物' },
@@ -119,7 +120,7 @@ Page({
         .order('created_at', { ascending: true })
       let result = await read('id, allergen, category')
       const categoryReady = !result.error
-      if (result.error && ['42703', 'PGRST204'].includes(result.error.code)) {
+      if (isMissingAllergyCategory(result.error)) {
         result = await read('id, allergen')
       }
       if (result.error || !Array.isArray(result.data)) throw result.error || new Error('Missing allergens')

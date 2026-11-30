@@ -141,8 +141,9 @@ Page({
       const items = new Map((itemRes.data || []).map((i) => [String(i.id), i]))
       const plans = planRes.data || []
       const planMap = new Map(plans.map((p) => [String(p.id), p]))
-      const allergyState = allergyRes.error || linkRes.error ? 'error' : 'ready'
-      const matches = indexAllergyMatches(allergyRes.data || [], linkRes.data || [])
+      const allergyState = allergyRes.error || linkRes.error ||
+        !Array.isArray(allergyRes.data) || !Array.isArray(linkRes.data) ? 'error' : 'ready'
+      const matches = allergyState === 'ready' ? indexAllergyMatches(allergyRes.data, linkRes.data) : new Map()
 
       function describePlan(plan) {
         const p = plan || {}
