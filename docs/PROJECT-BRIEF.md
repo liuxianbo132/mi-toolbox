@@ -36,7 +36,7 @@
 2. **热重载不可信**：改 `utils/` 后必须「清缓存 → 全部清除 → 重新编译」
 3. **事件名全小写**：WXML 驼峰绑定名会被编译层小写化（`goAllergy` → `goallergy` 找不到）
 4. **SQL 必留档**：任何结构/函数/RLS 变更落 `sql/*.sql`（幂等可重跑）；基础 schema 曾因无留档被迫逆向导出
-5. **契约唯一权威**：`docs/data-contract.md` 当前 **v1.8**；语义三色映射固定不可翻转（红=过期/危险、橙=临期注意、绿=安全/在库），测试断言依赖
+5. **契约唯一权威**：`docs/data-contract.md` 当前 **v3.0**。语义三色映射固定（红=过期/危险、橙=临期注意、绿=安全/在库），测试断言依赖此映射
 6. **位置删除**：严禁「先置空批次再删」（SDK 丢弃 null → 空 payload 中止），一律直接删位置 + 批次悬空 id + 显示层兜底「未指定」
 
 ## 6. 文件地图
@@ -50,7 +50,7 @@ utils/   cloud(凭证) data-access(表访问+白名单+logRecord) constants(品�
          date(换算+分级+effectiveExpiry) plan-doses(doses生成) allergy(冲突匹配)
          vision(拍照识别) subscribe(订阅占位) workbuddy-*(SDK 层)
 sql/     00/01/02/03/04 五个幂等脚本
-docs/    data-contract.md(v1.8)、test-plan.md(v3.0)、evidence/(7份验收证据)、briefs/(8份简报)
+docs/    data-contract.md(v3.0)、test-plan.md、evidence/、briefs/
 ```
 
 ## 7. 现状与下一步
