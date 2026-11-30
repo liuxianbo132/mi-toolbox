@@ -18,6 +18,9 @@ Component({
       type: Boolean,
       value: false,
     },
+    quantityOptions: Array,
+    unitOptions: Array,
+    disabled: Boolean,
   },
 
   data: {

@@ -2,6 +2,7 @@
   "navigationBarTitleText": "录入物品",
   "usingComponents": {
     "wechat-login-panel": "/components/wechat-login-panel/wechat-login-panel",
-    "batch-form": "/components/batch-form/batch-form"
+    "batch-form": "/components/batch-form/batch-form",
+    "entry-field": "/components/entry-field/entry-field"
   }
 }

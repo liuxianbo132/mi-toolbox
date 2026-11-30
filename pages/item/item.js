@@ -5,6 +5,7 @@ const { daysUntil, urgencyLevel, effectiveExpiry, toDateOnly } = require('../../
 const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity')
 const { matchAllergies, hitsText, KIND_LABEL } = require('../../utils/allergy')
 const { parseOptionalDaysOrCount } = require('../../utils/inventory-fields')
+const { getEntryOptions, rememberEntryOptions } = require('../../utils/item-entry-options')
 
 // 契约：batches.status('active'|'used'|'discarded')
 const BATCH_STATUS_LABEL = { active: '在库', used: '已用完', discarded: '已报废' }
@@ -579,6 +580,7 @@ Page({
       editing: true,
       editName: item.name,
       editCategoryIndex: idx,
+      editOptions: getEntryOptions(getApp().storedUserId, item.category),
       editUnit: item.unit,
       editBrand: item.brand,
       editSpec: item.spec,
@@ -597,7 +599,13 @@ Page({
   onEditSpec(e) { this.setData({ editSpec: e.detail.value }) },
   onEditLowStockThreshold(e) { this.setData({ editLowStockThreshold: e.detail.value }) },
   onEditPaoDays(e) { this.setData({ editPaoDays: e.detail.value }) },
-  onEditCategory(e) { this.setData({ editCategoryIndex: Number(e.detail.value) || 0 }) },
+  onEditCategory(e) {
+    const editCategoryIndex = Number(e.detail.value) || 0
+    this.setData({
+      editCategoryIndex,
+      editOptions: getEntryOptions(getApp().storedUserId, CATEGORIES[editCategoryIndex]?.value),
+    })
+  },
 
   async saveEdit() {
     if (this.data.stockDeleting) return
@@ -619,14 +627,17 @@ Page({
     if (this.data.editSaving) return
     const original = this.itemEditSnapshot
     if (!original) return
+    const entryUserId = getApp().storedUserId
     this.setData({ editSaving: true })
     const category = CATEGORIES[this.data.editCategoryIndex] || CATEGORIES[0]
+    const unit = (this.data.editUnit || '').trim()
+    const spec = (this.data.editSpec || '').trim()
     const res = await itemsAccess.update(this.data.itemId, {
       name: name,
       category: category.value,
-      unit: (this.data.editUnit || '').trim(),
+      unit,
       brand: (this.data.editBrand || '').trim(),
-      spec: (this.data.editSpec || '').trim(),
+      spec,
       low_stock_threshold: lowStockThreshold,
       pao_days: paoDays,
     }, {
@@ -655,6 +666,7 @@ Page({
       wx.showToast({ title: (res.error && res.error.message) || '保存失败', icon: 'none' })
       return
     }
+    rememberEntryOptions(entryUserId, category.value, { unit, spec })
     this.setData({ editing: false })
     wx.showToast({ title: '已保存', icon: 'success' })
     this.loadAll()
@@ -663,7 +675,10 @@ Page({
   // ===== 新增批次 =====
 
   toggleAddBatch() {
-    this.setData({ addingBatch: !this.data.addingBatch })
+    this.setData({
+      addingBatch: !this.data.addingBatch,
+      batchOptions: getEntryOptions(getApp().storedUserId, this.data.item?.category),
+    })
   },
 
   async saveNewBatch() {
@@ -679,7 +694,9 @@ Page({
     if (this.data.addSaving) return
     this.setData({ addSaving: true })
     // v1.9：批次写入时快照家庭内昵称（未设置则省略该字段）
-    const myNickname = getApp().globalData.myNickname || ''
+    const app = getApp()
+    const entryUserId = app.storedUserId
+    const myNickname = app.globalData.myNickname || ''
     const created = await batchesAccess.create({
       household_id: item.household_id,
       item_id: item.id,
@@ -696,6 +713,7 @@ Page({
       wx.showToast({ title: (created.error && created.error.message) || '保存失败', icon: 'none' })
       return
     }
+    rememberEntryOptions(entryUserId, item.category, res.data)
     this.setData({ addingBatch: false })
     wx.showToast({ title: '已添加', icon: 'success' })
     // V2 Step4：入库流水（静默，失败不阻塞）
@@ -782,6 +800,7 @@ Page({
       editingExpiry: batch.expiry_date,
       editingQuantity: String(batch.quantity),
       editingUnit: batch.unit,
+      batchOptions: getEntryOptions(getApp().storedUserId, this.data.item?.category),
     })
   },
 
@@ -814,6 +833,7 @@ Page({
       return
     }
     if (this.data.editBatchSaving) return
+    const entryUserId = getApp().storedUserId
     this.setData({ editBatchSaving: true })
     const res = await batchesAccess.update(id, {
       expiry_date: this.data.editingExpiry,
@@ -839,6 +859,7 @@ Page({
       wx.showToast({ title: (res.error && res.error.message) || '保存失败', icon: 'none' })
       return
     }
+    rememberEntryOptions(entryUserId, item.category, { quantity: qty, unit })
     this.setData({ editingBatchId: null })
     wx.showToast({ title: '已保存', icon: 'success' })
     this.loadAll()

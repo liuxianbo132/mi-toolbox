@@ -2,6 +2,7 @@
   "navigationBarTitleText": "物品详情",
   "usingComponents": {
     "batch-form": "/components/batch-form/batch-form",
+    "entry-field": "/components/entry-field/entry-field",
     "state-view": "/components/state-view/state-view"
   }
 }

@@ -38,7 +38,8 @@
       </view>
       <view class="form-row">
         <text class="f-label">单位</text>
-        <input class="ipt" aria-label="单位" value="{{unit}}" bindinput="onUnitInput" placeholder="如 盒、瓶、袋" disabled="{{saving || saveUnknown}}" />
+        <entry-field class="entry-choice" label="物品单位" value="{{unit}}" options="{{entryOptions.unit}}" bind:entryinput="onUnitInput"
+          placeholder="如 盒、瓶、袋" disabled="{{saving || saveUnknown}}" large-text="{{largeText}}" />
       </view>
       <view class="form-row">
         <text class="f-label">品牌</text>
@@ -46,7 +47,8 @@
       </view>
       <view class="form-row">
         <text class="f-label">规格</text>
-        <input class="ipt" aria-label="规格" value="{{spec}}" bindinput="onSpecInput" placeholder="选填，如 250 mL" disabled="{{saving || saveUnknown}}" />
+        <entry-field class="entry-choice" label="规格" value="{{spec}}" options="{{entryOptions.spec}}" bind:entryinput="onSpecInput"
+          placeholder="选填，如 250 mL" disabled="{{saving || saveUnknown}}" large-text="{{largeText}}" />
       </view>
       <view class="form-row">
         <text class="f-label">条码</text>
@@ -71,7 +73,8 @@
         <button class="btn-ghost form-retry" bindtap="retryLocations">重试</button>
       </view>
       <view hidden="{{saveUnknown}}">
-        <batch-form id="batchForm" default-unit="{{unit}}" locations="{{locations}}" large-text="{{largeText}}"></batch-form>
+        <batch-form id="batchForm" default-unit="{{unit}}" locations="{{locations}}" large-text="{{largeText}}"
+          quantity-options="{{entryOptions.quantity}}" unit-options="{{entryOptions.unit}}" disabled="{{saving || saveUnknown}}" />
       </view>
       <view wx:if="{{saveError}}" class="entry-save-error">{{saveError}}</view>
     </view>

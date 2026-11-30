@@ -4,6 +4,7 @@ const { askExpirySubscribe } = require('../../utils/subscribe')
 const { recognizeFromImage } = require('../../utils/vision')
 const { parseOptionalDaysOrCount } = require('../../utils/inventory-fields')
 const { makeRequestId } = require('../../utils/request-id')
+const { getEntryOptions, rememberEntryOptions } = require('../../utils/item-entry-options')
 
 const SAVE_ERRORS = {
   invalid_stock: '请核对物品资料和首个批次的数量、单位、日期。',
@@ -85,7 +86,12 @@ Page({
       }
       const householdId = mine[0].household_id
       this.loadedSessionVersion = sessionVersion
-      this.setData({ householdId, authState: 'ready' })
+      this.entryUserId = uid
+      this.setData({
+        householdId,
+        authState: 'ready',
+        entryOptions: getEntryOptions(uid, CATEGORIES[this.data.categoryIndex]?.value),
+      })
       await this.loadLocations(householdId)
     } catch (e) {
       this.setData({ authState: 'error', loadError: '家庭信息暂时无法加载，请检查网络后重试' })
@@ -141,7 +147,11 @@ Page({
   onBarcodeInput(e) { this.setData({ barcode: e.detail.value }) },
 
   onCategoryChange(e) {
-    this.setData({ categoryIndex: Number(e.detail.value) || 0 })
+    const categoryIndex = Number(e.detail.value) || 0
+    this.setData({
+      categoryIndex,
+      entryOptions: getEntryOptions(this.entryUserId, CATEGORIES[categoryIndex]?.value),
+    })
   },
 
   // 视觉录入：拍照/相册 → 云服务视觉模型 → 回填名称/品类/批次（失败保留手动输入）
@@ -165,7 +175,10 @@ Page({
       for (let i = 0; i < CATEGORIES.length; i++) {
         if (CATEGORIES[i].value === d.category) { idx = i; break }
       }
-      if (idx >= 0) patch.categoryIndex = idx
+      if (idx >= 0) {
+        patch.categoryIndex = idx
+        patch.entryOptions = getEntryOptions(this.entryUserId, CATEGORIES[idx].value)
+      }
     }
     this.setData(patch)
     const bf = this.selectComponent('#batchForm')
@@ -207,6 +220,7 @@ Page({
   async onSaveTap() {
     if (this.data.authState !== 'ready' || this.data.saving || this.data.recognizing || this.data.saveComplete || this.data.saveConflict) return
     const app = getApp()
+    const entryUserId = this.entryUserId
     if (this.loadedSessionVersion !== app.sessionVersion) {
       if (this.pendingSave) {
         this.setData({ saveConflict: true, saveError: '登录状态已变化，请先前往库存核对这次录入。' })
@@ -247,6 +261,11 @@ Page({
         return
       }
 
+      const { p_item: item, p_first_batch: batch } = payload
+      if (item.unit && item.unit !== batch.unit) {
+        rememberEntryOptions(entryUserId, item.category, { unit: item.unit })
+      }
+      rememberEntryOptions(entryUserId, item.category, { quantity: batch.quantity, unit: batch.unit, spec: item.spec })
       this.setData({ saveUnknown: false, saveComplete: true })
       askExpirySubscribe()
       wx.showToast({ title: '已保存', icon: 'success' })

@@ -31,11 +31,13 @@
 
   <view class="bf-row">
     <text class="bf-label">数量</text>
-    <input class="bf-ipt bf-flex" type="digit" value="{{quantity}}" bindinput="onQuantityInput" placeholder="如 2" />
+    <entry-field class="entry-choice" label="批次数量" type="digit" value="{{quantity}}" options="{{quantityOptions}}"
+      bind:entryinput="onQuantityInput" placeholder="如 2" large-text="{{largeText}}" disabled="{{disabled}}" />
   </view>
   <view class="bf-row">
     <text class="bf-label">单位</text>
-    <input class="bf-ipt bf-flex" value="{{unit}}" bindinput="onUnitInput" placeholder="{{defaultUnit || '如 盒'}}" />
+    <entry-field class="entry-choice" label="批次单位" value="{{unit}}" options="{{unitOptions}}" bind:entryinput="onUnitInput"
+      placeholder="{{defaultUnit || '如 盒'}}" large-text="{{largeText}}" disabled="{{disabled}}" />
   </view>
   <view class="bf-row">
     <text class="bf-label">存放位置</text>

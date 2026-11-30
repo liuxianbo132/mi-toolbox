@@ -1,0 +1,10 @@
+<view class="entry-field {{largeText ? 'entry-field-large' : ''}}">
+  <input class="entry-input" type="{{type}}" value="{{value}}" aria-label="{{label}}"
+    placeholder="{{placeholder}}" disabled="{{disabled}}" bindinput="oninput" />
+  <picker wx:if="{{options.length}}" mode="selector" range="{{choices}}" value="{{0}}"
+    disabled="{{disabled}}" bindchange="onselect">
+    <view class="entry-options {{disabled ? 'entry-options-disabled' : ''}}" aria-label="选择{{label}}候选">
+      候选 <text aria-hidden="true">⌄</text>
+    </view>
+  </picker>
+</view>

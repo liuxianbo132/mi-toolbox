@@ -52,7 +52,8 @@
       </view>
       <view class="form-row">
         <text class="f-label">单位</text>
-        <input class="ipt" value="{{editUnit}}" bindinput="onEditUnit" />
+        <entry-field class="entry-choice" label="物品单位" value="{{editUnit}}" options="{{editOptions.unit}}" bind:entryinput="onEditUnit"
+          disabled="{{editSaving}}" large-text="{{largeText}}" />
       </view>
       <view class="form-row">
         <text class="f-label">品牌</text>
@@ -60,7 +61,8 @@
       </view>
       <view class="form-row">
         <text class="f-label">规格</text>
-        <input class="ipt" value="{{editSpec}}" bindinput="onEditSpec" />
+        <entry-field class="entry-choice" label="规格" value="{{editSpec}}" options="{{editOptions.spec}}" bind:entryinput="onEditSpec"
+          disabled="{{editSaving}}" large-text="{{largeText}}" />
       </view>
       <view class="form-row">
         <text class="f-label">低库存提醒</text>
@@ -94,7 +96,8 @@
     </view>
 
     <view wx:if="{{addingBatch}}" class="card">
-      <batch-form id="addBatchForm" default-unit="{{item.unit}}" locations="{{locations}}" large-text="{{largeText}}"></batch-form>
+      <batch-form id="addBatchForm" default-unit="{{item.unit}}" locations="{{locations}}" large-text="{{largeText}}"
+        quantity-options="{{batchOptions.quantity}}" unit-options="{{batchOptions.unit}}" disabled="{{addSaving}}" />
       <button class="btn-primary add-save" loading="{{addSaving}}" disabled="{{addSaving}}" bindtap="saveNewBatch">保存批次</button>
     </view>
 
@@ -108,11 +111,13 @@
       </view>
       <view class="form-row">
         <text class="f-label">数量</text>
-        <input class="ipt" type="digit" value="{{editingQuantity}}" bindinput="onEditBatchQuantity" />
+        <entry-field class="entry-choice" label="批次数量" type="digit" value="{{editingQuantity}}" options="{{batchOptions.quantity}}"
+          bind:entryinput="onEditBatchQuantity" disabled="{{editBatchSaving}}" large-text="{{largeText}}" />
       </view>
       <view class="form-row">
         <text class="f-label">单位</text>
-        <input class="ipt" value="{{editingUnit}}" bindinput="onEditBatchUnit" />
+        <entry-field class="entry-choice" label="批次单位" value="{{editingUnit}}" options="{{batchOptions.unit}}"
+          bind:entryinput="onEditBatchUnit" disabled="{{editBatchSaving}}" large-text="{{largeText}}" />
       </view>
       <view class="edit-actions">
         <button size="mini" class="btn-ghost" bindtap="cancelBatchEdit">取消</button>

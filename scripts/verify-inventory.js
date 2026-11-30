@@ -7,6 +7,7 @@ const { parseOptionalDaysOrCount } = require('../utils/inventory-fields')
 const { createTableAccess } = require('../utils/workbuddy-data-access')
 const { addStockQuantity, stockQuantity } = require('../utils/stock-quantity')
 const { makeRequestId } = require('../utils/request-id')
+const { getEntryOptions, rememberEntryOptions } = require('../utils/item-entry-options')
 
 function loadPage(name, app, responses, mocks = {}) {
   let definition
@@ -60,6 +61,29 @@ function loadPage(name, app, responses, mocks = {}) {
 
 function success(data) { return { data, error: null } }
 function flush() { return new Promise((resolve) => setImmediate(resolve)) }
+
+function testEntryOptions() {
+  const storage = new Map()
+  global.wx = {
+    getStorageSync: (key) => storage.get(key),
+    setStorageSync: (key, value) => storage.set(key, value),
+  }
+  try {
+    rememberEntryOptions('first-user', 'food', { quantity: '2.5', unit: '小罐', spec: '175 mL' })
+    rememberEntryOptions('first-user', 'food', { quantity: '0', spec: '175 mL' })
+    const food = getEntryOptions('first-user', 'food')
+    assert.equal(food.quantity[0], '2.5')
+    assert.ok(!food.quantity.includes('0'))
+    assert.equal(food.unit[0], '小罐')
+    assert.equal(food.spec[0], '175 mL')
+    assert.equal(food.spec.filter((value) => value === '175 mL').length, 1)
+    assert.ok(!getEntryOptions('first-user', 'medicine').spec.includes('175 mL'))
+    assert.ok(!getEntryOptions('second-user', 'food').unit.includes('小罐'))
+    assert.ok(!getEntryOptions('', 'food').unit.includes('小罐'))
+  } finally {
+    delete global.wx
+  }
+}
 
 async function testVisionForm(app) {
   const module = { exports: {} }
@@ -129,6 +153,7 @@ async function testVisionForm(app) {
 
 async function main() {
   const app = { globalData: {}, ensureSession: async () => success({ user: { id: 'user-1' } }) }
+  testEntryOptions()
   await testVisionForm(app)
   let allergyOffline = true
   const allergyDetail = loadPage('item', app, {
