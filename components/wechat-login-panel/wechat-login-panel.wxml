@@ -4,6 +4,7 @@
   </view>
   <view class="welcome-title">欢迎来到小咪工具箱</view>
   <view class="welcome-desc">和家人一起管理库存、保质期和用药提醒。</view>
+  <view class="welcome-unlock">登录后可使用：库存保质期提醒 · 用药计划与打卡 · 家人共享管理</view>
   <button class="welcome-login {{busy ? 'welcome-busy' : ''}}" loading="{{busy}}" disabled="{{busy}}" bindtap="login" hover-class="welcome-pressed">{{busy ? '正在登录…' : error ? '重试微信登录' : '微信一键登录'}}</button>
   <view wx:if="{{error}}" class="welcome-error" role="alert">{{error}}</view>
   <button wx:if="{{privacyName}}" class="welcome-link" bindtap="openPrivacy" aria-label="{{privacyName}}">隐私保护指引</button>

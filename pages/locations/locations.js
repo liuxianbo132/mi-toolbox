@@ -198,7 +198,7 @@ Page({
     wx.showModal({
       title: '删除位置',
       content: '删除「' + name + '」后，该位置下的批次将显示为「未指定」',
-      confirmColor: '#A32D2D',
+      confirmColor: '#C4271E',
       success: (res) => {
         if (res.confirm) this.doRemoveLocation(id)
       },

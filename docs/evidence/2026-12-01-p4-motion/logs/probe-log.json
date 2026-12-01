@@ -1,0 +1,182 @@
+[
+  {
+    "name": "OS animation flag original",
+    "at": "2026-12-01T09:41:24.554Z",
+    "value": "true"
+  },
+  {
+    "name": "AppID",
+    "at": "2026-12-01T09:41:24.567Z",
+    "appId": "wx4703afcc8d89627f"
+  },
+  {
+    "name": "saveFiles cleared",
+    "at": "2026-12-01T09:41:24.570Z",
+    "total": 0,
+    "removed": []
+  },
+  {
+    "name": "OS animation flag",
+    "at": "2026-12-01T09:41:25.145Z",
+    "reduce": false,
+    "windows": "animations on",
+    "verified": "true"
+  },
+  {
+    "name": "A 常规动效 浅色",
+    "at": "2026-12-01T09:41:30.536Z",
+    "page": "pages/adherence/adherence",
+    "probeBg": "rgb(255, 0, 0)",
+    "barAnimation": "adherence-bar-in",
+    "ringTransition": "0.24s",
+    "rowAnimation": "adherence-fade-in",
+    "rootClass": "page-root theme-light"
+  },
+  {
+    "name": "shot:01-motion-normal-light",
+    "at": "2026-12-01T09:41:31.175Z",
+    "file": "2026-12-01-p4-motion/shots/01-motion-normal-light.png"
+  },
+  {
+    "name": "A 圆环步进抽样 39→82",
+    "at": "2026-12-01T09:41:31.491Z",
+    "samples": [
+      {
+        "t": 70,
+        "value": "58"
+      },
+      {
+        "t": 140,
+        "value": "76"
+      },
+      {
+        "t": 210,
+        "value": "81"
+      },
+      {
+        "t": 280,
+        "value": "82"
+      }
+    ]
+  },
+  {
+    "name": "shot:02-rate-final-light",
+    "at": "2026-12-01T09:41:32.147Z",
+    "file": "2026-12-01-p4-motion/shots/02-rate-final-light.png"
+  },
+  {
+    "name": "OS animation flag",
+    "at": "2026-12-01T09:41:32.526Z",
+    "reduce": true,
+    "windows": "animations off",
+    "verified": "false"
+  },
+  {
+    "name": "B prefers-reduced-motion 浅色",
+    "at": "2026-12-01T09:41:37.906Z",
+    "page": "pages/adherence/adherence",
+    "probeBg": "rgb(0, 255, 0)",
+    "barAnimation": "none",
+    "ringTransition": "0s",
+    "rowAnimation": "none",
+    "rootClass": "page-root theme-light"
+  },
+  {
+    "name": "shot:03-reduced-motion-media-light",
+    "at": "2026-12-01T09:41:38.560Z",
+    "file": "2026-12-01-p4-motion/shots/03-reduced-motion-media-light.png"
+  },
+  {
+    "name": "OS animation flag",
+    "at": "2026-12-01T09:41:38.906Z",
+    "reduce": false,
+    "windows": "animations on",
+    "verified": "true"
+  },
+  {
+    "name": "C storage 兜底 浅色",
+    "at": "2026-12-01T09:41:44.358Z",
+    "page": "pages/adherence/adherence",
+    "probeBg": "rgb(255, 0, 0)",
+    "barAnimation": "none",
+    "ringTransition": "0s",
+    "rowAnimation": "none",
+    "rootClass": "page-root motion-off theme-light"
+  },
+  {
+    "name": "C 存储兜底步进抑制",
+    "at": "2026-12-01T09:41:44.365Z",
+    "immediateRateText": "82"
+  },
+  {
+    "name": "shot:04-reduced-motion-storage-light",
+    "at": "2026-12-01T09:41:44.998Z",
+    "file": "2026-12-01-p4-motion/shots/04-reduced-motion-storage-light.png"
+  },
+  {
+    "name": "D 常规动效 深色",
+    "at": "2026-12-01T09:41:50.570Z",
+    "page": "pages/adherence/adherence",
+    "probeBg": "rgb(255, 0, 0)",
+    "barAnimation": "adherence-bar-in",
+    "ringTransition": "0.24s",
+    "rowAnimation": "adherence-fade-in",
+    "rootClass": "page-root theme-dark"
+  },
+  {
+    "name": "shot:05-motion-normal-dark",
+    "at": "2026-12-01T09:41:51.220Z",
+    "file": "2026-12-01-p4-motion/shots/05-motion-normal-dark.png"
+  },
+  {
+    "name": "OS animation flag",
+    "at": "2026-12-01T09:41:51.616Z",
+    "reduce": true,
+    "windows": "animations off",
+    "verified": "false"
+  },
+  {
+    "name": "D prefers-reduced-motion 深色",
+    "at": "2026-12-01T09:41:56.989Z",
+    "page": "pages/adherence/adherence",
+    "probeBg": "rgb(0, 255, 0)",
+    "barAnimation": "none",
+    "ringTransition": "0s",
+    "rowAnimation": "none",
+    "rootClass": "page-root theme-dark"
+  },
+  {
+    "name": "shot:06-reduced-motion-media-dark",
+    "at": "2026-12-01T09:41:57.614Z",
+    "file": "2026-12-01-p4-motion/shots/06-reduced-motion-media-dark.png"
+  },
+  {
+    "name": "OS animation flag",
+    "at": "2026-12-01T09:41:57.956Z",
+    "reduce": false,
+    "windows": "animations on",
+    "verified": "true"
+  },
+  {
+    "name": "D storage 兜底 深色",
+    "at": "2026-12-01T09:42:03.339Z",
+    "page": "pages/adherence/adherence",
+    "probeBg": "rgb(255, 0, 0)",
+    "barAnimation": "none",
+    "ringTransition": "0s",
+    "rowAnimation": "none",
+    "rootClass": "page-root motion-off theme-dark"
+  },
+  {
+    "name": "shot:07-reduced-motion-storage-dark",
+    "at": "2026-12-01T09:42:03.983Z",
+    "file": "2026-12-01-p4-motion/shots/07-reduced-motion-storage-dark.png"
+  },
+  {
+    "name": "OS animation flag",
+    "at": "2026-12-01T09:42:04.379Z",
+    "reduce": false,
+    "windows": "animations on",
+    "verified": "true"
+  }
+]

@@ -6,6 +6,7 @@ const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity'
 const { matchAllergies, hitsText, KIND_LABEL } = require('../../utils/allergy')
 const { parseOptionalDaysOrCount } = require('../../utils/inventory-fields')
 const { getEntryOptions, rememberEntryOptions } = require('../../utils/item-entry-options')
+const { sortBatchesForDisplay } = require('../../utils/batch-display')
 const theme = require('../../utils/theme')
 
 // 契约：batches.status('active'|'used'|'discarded')
@@ -428,7 +429,7 @@ Page({
     wx.showModal({
       title: '删除过敏关联',
       content: '确认删除「' + allergen + '（' + kindLabel + '）」？',
-      confirmColor: '#A32D2D',
+      confirmColor: '#C4271E',
       success(res) {
         if (res.confirm) that.doRemoveLink(id)
       },
@@ -554,11 +555,8 @@ Page({
         statusTagClass: b.status === 'used' ? 'tag-green' : 'tag-red',
       })
     })
-    // 契约 v1.5：排序按实际到期日（'YYYY-MM-DD' 字符串序即时间序）
-    decorated.sort(function (a, b) {
-      return a.displayExpiry < b.displayExpiry ? -1 : a.displayExpiry > b.displayExpiry ? 1 : 0
-    })
-    return decorated
+    // P3 排序口径见 utils/batch-display.js：分区内按实际到期日升序，同日按 id 升序。
+    return sortBatchesForDisplay(decorated)
   },
 
   // V2 Step1：历史批次折叠（新增事件名全小写）
@@ -872,7 +870,7 @@ Page({
     wx.showModal({
       title: '移入回收站',
       content: '该批次将移入回收站，可恢复',
-      confirmColor: '#A32D2D',
+      confirmColor: '#C4271E',
       success(res) {
         if (!res.confirm) return
         that.deleteBatch(batch.id)
@@ -889,7 +887,7 @@ Page({
     wx.showModal({
       title: '移入回收站',
       content: '物品及其全部未删除批次将同时移入回收站，可从回收站恢复。',
-      confirmColor: '#A32D2D',
+      confirmColor: '#C4271E',
       success: (res) => {
         if (res.confirm) this.moveToTrash({ p_item_id: this.data.itemId, p_batch_id: null, p_deleted: true })
       },

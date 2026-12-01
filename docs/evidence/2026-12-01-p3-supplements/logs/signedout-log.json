@@ -1,0 +1,54 @@
+[
+  {
+    "name": "connected",
+    "at": "2026-12-01T09:21:22.408Z",
+    "ws": "ws://127.0.0.1:9420"
+  },
+  {
+    "name": "re-login-needed",
+    "at": "2026-12-01T09:21:27.692Z",
+    "auth": "signed-in"
+  },
+  {
+    "name": "login-direct",
+    "at": "2026-12-01T09:21:28.688Z",
+    "done": true,
+    "err": null,
+    "hasData": true
+  },
+  {
+    "name": "profile-auth",
+    "at": "2026-12-01T09:21:33.958Z",
+    "auth": "signed-in"
+  },
+  {
+    "name": "sign-out",
+    "at": "2026-12-01T09:21:34.181Z",
+    "ok": true
+  },
+  {
+    "name": "inventory-signed-out",
+    "at": "2026-12-01T09:21:39.512Z",
+    "ok": true
+  },
+  {
+    "name": "screenshot:10-inventory-signedout-unlock-light",
+    "at": "2026-12-01T09:21:40.904Z",
+    "file": "2026-12-01-p3-supplements/shots/10-inventory-signedout-unlock-light.png"
+  },
+  {
+    "name": "screenshot:11-inventory-signedout-unlock-dark",
+    "at": "2026-12-01T09:21:42.259Z",
+    "file": "2026-12-01-p3-supplements/shots/11-inventory-signedout-unlock-dark.png"
+  },
+  {
+    "name": "trash-signed-out",
+    "at": "2026-12-01T09:21:47.500Z",
+    "ok": true
+  },
+  {
+    "name": "screenshot:12-trash-signedout-unlock-light",
+    "at": "2026-12-01T09:21:48.147Z",
+    "file": "2026-12-01-p3-supplements/shots/12-trash-signedout-unlock-light.png"
+  }
+]

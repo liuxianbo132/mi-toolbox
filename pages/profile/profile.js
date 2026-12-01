@@ -258,7 +258,7 @@ Page({
 
   handleShareOutcome(res) {
     if (res && res.ok) {
-      wx.showToast({ title: '已发送', icon: 'none' })
+      wx.showToast({ title: '已发送', icon: 'success' })
       return
     }
     if (res && res.canceled) {
@@ -286,7 +286,7 @@ Page({
       await new Promise((resolve, reject) => {
         wx.shareFileMessage({ filePath: file.path, fileName: file.name, success: resolve, fail: reject })
       })
-      wx.showToast({ title: '已发送', icon: 'none' })
+      wx.showToast({ title: '已发送', icon: 'success' })
     } catch (error) {
       const message = error.errMsg || error.message || ''
       if (message.toLowerCase().includes('cancel')) this.handleShareOutcome({ canceled: true })

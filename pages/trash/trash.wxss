@@ -48,8 +48,7 @@
   gap: 8rpx;
   flex-wrap: wrap;
 }
-.purge-button { color: var(--color-red); background: transparent; }
-.purge-button::after { border: none; }
+/* P3：彻底删除按钮并入全局 .btn-danger（mini），不再用透明文字按钮 */
 .large-text .trash-actions { width: 100%; }
 .large-text .trash-heading, .large-text .trash-note { font-size: 30rpx; }
 

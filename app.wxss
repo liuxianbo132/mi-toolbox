@@ -511,7 +511,8 @@ button[size="mini"][disabled] {
 .large-text .sum-label,
 .large-text .ratio-label,
 .large-text .summary-hint,
-.large-text .filter-note { font-size: 28rpx; line-height: 1.6; }
+.large-text .filter-note,
+.large-text .data-note { font-size: 28rpx; line-height: 1.6; }
 
 /* ③ 数字 / 统计（保持层级同时避免撑破卡片） */
 .large-text .sum-num { font-size: 46rpx; line-height: 1.15; }
@@ -642,6 +643,7 @@ page {
   --mode-track-bg: #2c2823;
   --welcome-mark-bg: #392e22;
   --welcome-desc-ink: #d6c9be;
+  --welcome-unlock-ink: #b9aca1;
   --welcome-login-bg: #3f7148;
   --welcome-login-busy-bg: #345b3c;
   --welcome-link-ink: #d6c9be;

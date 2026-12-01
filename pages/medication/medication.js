@@ -228,7 +228,7 @@ Page({
       title: '更正打卡',
       content: '此条记录将标记为漏服。确认这次打卡是误操作后再更正。',
       confirmText: '确认更正',
-      confirmColor: '#A32D2D',
+      confirmColor: '#C4271E',
       success: (res) => {
         if (res.confirm) this.transitionDose(id, 'missed')
       },
@@ -299,7 +299,7 @@ Page({
       content: '取消后将停止未来提醒，历史记录保留。',
       confirmText: '取消计划',
       cancelText: '返回',
-      confirmColor: '#A32D2D',
+      confirmColor: '#C4271E',
       success: (res) => {
         if (res.confirm) this.doCancelPlan(id)
       },

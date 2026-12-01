@@ -29,11 +29,14 @@
   color: var(--color-text-2);
   font-size: var(--font-sm);
   line-height: 1.4;
+  /* P4 轻量动效：状态切换仅淡入淡出/缩放，180ms 不阻塞交互 */
+  transition: opacity 180ms ease, transform 180ms ease;
 }
 .range-tab::after { border: 0; }
 .range-tab.on { background: var(--warm-success); color: #fff; font-weight: 600; }
 .rate-card.v3-rate-card { justify-content: center; flex-wrap: wrap; }
-.rate-ring { padding: 10rpx; border-radius: 50%; }
+/* 圆环渐变随 JS 数值步进刷新，这里只对圆环整体做短促淡入，避免重排 */
+.rate-ring { padding: 10rpx; border-radius: 50%; transition: opacity 240ms ease; }
 .rate-ring-center {
   display: flex;
   flex-direction: column;
@@ -86,7 +89,15 @@
   justify-content: flex-end;
   align-items: center;
 }
-.bar { width: 24rpx; margin-top: 6rpx; border-radius: 6rpx 6rpx 0 0; background: var(--color-primary-ink); }
+/* 柱状图出现：scaleY + 透明度，只走合成层，240ms 一次性不循环 */
+.bar {
+  width: 24rpx;
+  margin-top: 6rpx;
+  border-radius: 6rpx 6rpx 0 0;
+  background: var(--color-primary-ink);
+  transform-origin: 50% 100%;
+  animation: adherence-bar-in 240ms ease-out both;
+}
 .bar-value, .bar-label {
   color: var(--color-text-2);
   font-size: 22rpx;
@@ -108,6 +119,8 @@
   gap: var(--space-1) var(--space-2);
   min-height: 88rpx;
   padding: var(--space-2) 0;
+  /* 漏服标记出现：200ms 一次性淡入 */
+  animation: adherence-fade-in 200ms ease-out both;
 }
 .missed-row + .missed-row { border-top: 1rpx solid var(--color-border); }
 .missed-when {
@@ -130,3 +143,22 @@
 .large-text .missed-when { font-size: 28rpx; }
 .large-text .bar-cell { min-width: 104rpx; }
 .large-text .missed-name { font-size: 34rpx; }
+
+/* V3.1 P4 轻量动效关键帧：只动 opacity/transform，时长均 ≤300ms */
+@keyframes adherence-bar-in {
+  from { opacity: 0; transform: scaleY(0); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+@keyframes adherence-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 减少动效：与 custom-tab-bar/index.wxss 的 P2 先例保持同一媒体查询，直接切终态 */
+@media (prefers-reduced-motion: reduce) {
+  .rate-ring, .range-tab { transition: none; }
+  .bar, .missed-row { animation: none; }
+}
+/* JS 兜底开关（mi_reduced_motion）：WebView 媒体查询不可靠时同样直切终态 */
+.motion-off .rate-ring, .motion-off .range-tab { transition: none; }
+.motion-off .bar, .motion-off .missed-row { animation: none; }

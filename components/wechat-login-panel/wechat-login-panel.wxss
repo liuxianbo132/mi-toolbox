@@ -4,6 +4,8 @@
 .welcome-avatar { width: 128rpx; height: 128rpx; }
 .welcome-title { font-size: 44rpx; line-height: 1.24; font-weight: 750; }
 .welcome-desc { margin-top: 14rpx; font-size: 28rpx; line-height: 1.5; color: var(--welcome-desc-ink, #65584e); }
+/* P3：说明登录后解锁的功能，减少未登录点击业务导航后的落差（深色沿用 desc 令牌） */
+.welcome-unlock { margin-top: 10rpx; font-size: 24rpx; line-height: 1.55; color: var(--welcome-unlock-ink, #7d7066); }
 .welcome-login, .welcome-link { display: block; width: 100%; max-width: none; margin: 0; padding: 12rpx 24rpx; min-height: 44px; line-height: 1.4; }
 .welcome-login { margin-top: 32rpx; border-radius: 999rpx; background: var(--welcome-login-bg, #307041); color: #fff; font-size: 32rpx; font-weight: 650; }
 .welcome-login.welcome-busy { background: var(--welcome-login-busy-bg, #587663); color: #fff; }
@@ -13,4 +15,5 @@
 .welcome-error { margin-top: 16rpx; color: var(--welcome-error-ink, #b82f29); font-size: 27rpx; line-height: 1.45; overflow-wrap: anywhere; }
 .welcome-large .welcome-title { font-size: 52rpx; }
 .welcome-large .welcome-desc, .welcome-large .welcome-error, .welcome-large .welcome-link { font-size: 32rpx; }
+.welcome-large .welcome-unlock { font-size: 28rpx; }
 .welcome-large .welcome-login { font-size: 36rpx; min-height: 50px; }

@@ -50,6 +50,9 @@ function fixturePage(name, respond, onRpc) {
   let page
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
     Date: FixedDate,
+    // P4 依从性圆环步进使用页面级定时器，沙箱补齐 wx 运行时全局，避免测试态缺少 setInterval。
+    setInterval: global.setInterval,
+    clearInterval: global.clearInterval,
     require(id) {
       if (id === '../../utils/cloud') return { cloud }
       if (id === '../../utils/data-access') return { allergiesAccess: {} }

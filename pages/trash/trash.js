@@ -33,6 +33,8 @@ Page({
   data: {
     largeText: false,
     authState: 'checking',
+    loginLoading: false,
+    loginError: '',
     contentState: 'loading',
     contentLimited: false,
     householdId: null,
@@ -49,6 +51,18 @@ Page({
 
   goInventory() {
     wx.switchTab({ url: '/pages/inventory/inventory' })
+  },
+
+  // P3：未登录与其他二级页一致，展示统一登录引导（含登录后可用的功能说明）
+  async onWechatLogin() {
+    this.setData({ loginLoading: true, loginError: '' })
+    const res = await getApp().loginWithWechat()
+    this.setData({ loginLoading: false })
+    if (res.error || !res.data) {
+      this.setData({ loginError: (res.error && res.error.message) || '登录失败' })
+      return
+    }
+    this.restore()
   },
 
   async restore() {

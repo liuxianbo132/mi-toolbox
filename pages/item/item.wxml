@@ -86,6 +86,7 @@
       <text class="zone-title">在库批次{{batchState === 'ready' ? ' · ' + activeBatches.length : ''}}</text>
       <button size="mini" class="btn-primary" disabled="{{stockDeleting || batchState !== 'ready' || addSaving}}" bindtap="toggleAddBatch">{{addingBatch ? '收起' : '新增批次'}}</button>
     </view>
+    <view wx:if="{{batchState === 'ready' && activeBatches.length}}" class="data-note batch-sort-note">按实际到期日升序：越早到期排越前，同日按录入先后。</view>
     <view wx:if="{{batchesLimited}}" class="batch-limit">当前显示部分批次。</view>
     <view wx:if="{{batchAction && batchState === 'ready'}}" class="card">
       <view class="sec-head">

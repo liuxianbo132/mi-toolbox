@@ -14,7 +14,7 @@
   /* 浅色基线令牌；深色由 .tabs.theme-dark 覆盖，跟随解析后的主题 */
   --tab-material: #fffdfa;
   --tab-material-92: rgba(255, 253, 248, .92);
-  --tab-material-78: rgba(255, 253, 248, .78);
+  --tab-material-glass: rgba(255, 253, 248, .85);
   --tab-border: #fff;
   --tab-shadow: 0 5px 18px rgba(98, 65, 40, .15);
   --tab-ink: #5e5652;
@@ -24,7 +24,7 @@
 .tabs.theme-dark {
   --tab-material: #24211d;
   --tab-material-92: rgba(36, 33, 29, .94);
-  --tab-material-78: rgba(36, 33, 29, .82);
+  --tab-material-glass: rgba(36, 33, 29, .85);
   --tab-border: #4a423a;
   --tab-shadow: 0 5px 18px rgba(0, 0, 0, .45);
   --tab-ink: #d6c9be;
@@ -39,22 +39,41 @@
   left: 0;
   border: 1px solid var(--tab-border);
   border-radius: 32px;
-  background-color: var(--tab-material);
+  /* 默认半透明实底：能力检测未通过/未完成时的可靠降级，保证文字图标可读 */
+  background-color: var(--tab-material-92);
   box-shadow: var(--tab-shadow);
   pointer-events: none;
 }
-@supports (background-color: rgba(255, 253, 248, .92)) {
-  .tab-material { background-color: var(--tab-material-92); }
-}
 @supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
-  .tab-material {
-    background-color: var(--tab-material-78);
+  /* 毛玻璃只在「JS 能力检测通过（.tab-blur）」且「渲染层支持 backdrop-filter」同时成立时启用 */
+  .tabs.tab-blur .tab-material {
+    background-color: var(--tab-material-glass);
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
   }
 }
+/* 降级开关与检测失败路径一致：半透明实底、无 blur（storage mi_tabbar_force_solid=1 强制，测试注入用） */
+.tabs.tab-solid .tab-material {
+  background-color: var(--tab-material-92);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .tab-material { background-color: var(--tab-material); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabs.tab-blur .tab-material, .tabs.tab-solid .tab-material { background-color: var(--tab-material); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* 能力探针：底色被 @supports 翻成白色即代表渲染层支持 backdrop-filter，供 JS 检测读取 */
+.tab-probe {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  background-color: rgb(0, 0, 0);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tab-probe { background-color: rgb(255, 255, 255); }
 }
 .tab-control {
   margin: 0;
@@ -81,8 +100,12 @@
 .tabs-large .tab-button, .tabs-large .scan-face { font-size: 15px; }
 .tab-icon { width: 23px; height: 23px; }
 .tab-active { color: var(--tab-active-ink); background: var(--tab-active-bg); }
-/* 深色下选中图标素材固定为 #307041 描边，在深绿药丸上偏暗；只提亮不替换素材 */
-.theme-dark .tab-active .tab-icon { filter: brightness(1.7); }
+/* 图标对比度：玻璃/实底下最差内容（浅色玻璃下纯黑、深色玻璃下纯白）也要 ≥4.5:1，
+   所以浅色压暗灰图标、深色提亮灰图标；选中图标压在实底芯片上，按芯片底色单独调。
+   只用 filter，不改 SVG 素材。 */
+.tabs.theme-light .tab-icon { filter: brightness(.62); }
+.tabs.theme-light .tab-active .tab-icon { filter: none; }
+.tabs.theme-dark .tab-icon { filter: brightness(1.7); }
 .scan-button {
   position: absolute;
   top: -7px;
@@ -115,7 +138,7 @@
   border: 2rpx solid #fff8e7;
   border-radius: 50% 50% 46% 46%;
   color: white;
-  background: linear-gradient(145deg, #52854c, #366a43);
+  background: linear-gradient(145deg, #4d7f47, #366a43);
   box-shadow: 0 5rpx 11rpx rgba(53, 77, 34, .23);
   font-size: 25rpx;
   font-weight: 700;

@@ -1,0 +1,129 @@
+[
+  {
+    "name": "connected",
+    "at": "2026-12-01T09:07:20.140Z",
+    "ws": "ws://127.0.0.1:9420"
+  },
+  {
+    "name": "savefile-clean",
+    "at": "2026-12-01T09:07:20.148Z",
+    "removed": []
+  },
+  {
+    "name": "inventory-auth-initial",
+    "at": "2026-12-01T09:07:25.492Z",
+    "auth": "ready"
+  },
+  {
+    "name": "household",
+    "at": "2026-12-01T09:07:25.506Z",
+    "id": 3
+  },
+  {
+    "name": "batch-form-preset",
+    "at": "2026-12-01T09:07:30.782Z",
+    "ok": true,
+    "values": {
+      "data": {
+        "expiry_date": "2027-06-30",
+        "production_date": null,
+        "quantity": 3,
+        "unit": "盒",
+        "location_id": null
+      },
+      "error": null
+    }
+  },
+  {
+    "name": "long-item-saved",
+    "at": "2026-12-01T09:07:30.962Z",
+    "ok": true
+  },
+  {
+    "name": "[TEST]release-expiry-20261123-超长名称回归验证用物品名称一二三四五六七八九十",
+    "at": "2026-12-01T09:07:38.783Z",
+    "ok": true,
+    "id": 16,
+    "count": 9
+  },
+  {
+    "name": "screenshot:01-inventory-longname-light",
+    "at": "2026-12-01T09:07:40.210Z",
+    "file": "2026-12-01-p3-supplements/shots/01-inventory-longname-light.png"
+  },
+  {
+    "name": "screenshot:02-inventory-longname-dark",
+    "at": "2026-12-01T09:07:41.607Z",
+    "file": "2026-12-01-p3-supplements/shots/02-inventory-longname-dark.png"
+  },
+  {
+    "name": "detail-loaded",
+    "at": "2026-12-01T09:07:47.318Z",
+    "ok": true,
+    "s": "ready"
+  },
+  {
+    "name": "screenshot:03-item-detail-fullname-light",
+    "at": "2026-12-01T09:07:48.728Z",
+    "file": "2026-12-01-p3-supplements/shots/03-item-detail-fullname-light.png"
+  },
+  {
+    "name": "screenshot:04-item-detail-fullname-dark",
+    "at": "2026-12-01T09:07:50.111Z",
+    "file": "2026-12-01-p3-supplements/shots/04-item-detail-fullname-dark.png"
+  },
+  {
+    "name": "batch-sort-order",
+    "at": "2026-12-01T09:07:56.481Z",
+    "active": [
+      "2026-06-01",
+      "2026-12-03",
+      "2027-01-15",
+      "2027-06-30"
+    ],
+    "sortedOk": true
+  },
+  {
+    "name": "screenshot:05-batch-sort-note-light",
+    "at": "2026-12-01T09:07:58.753Z",
+    "file": "2026-12-01-p3-supplements/shots/05-batch-sort-note-light.png"
+  },
+  {
+    "name": "screenshot:06-batch-sort-note-dark",
+    "at": "2026-12-01T09:08:00.119Z",
+    "file": "2026-12-01-p3-supplements/shots/06-batch-sort-note-dark.png"
+  },
+  {
+    "name": "screenshot:07-batch-opened-toast-light",
+    "at": "2026-12-01T09:08:01.988Z",
+    "file": "2026-12-01-p3-supplements/shots/07-batch-opened-toast-light.png"
+  },
+  {
+    "name": "batch-opened",
+    "at": "2026-12-01T09:08:01.993Z",
+    "ok": true,
+    "opened": true
+  },
+  {
+    "name": "batch-to-trash",
+    "at": "2026-12-01T09:08:03.528Z",
+    "ok": true,
+    "n": 3
+  },
+  {
+    "name": "trash-loaded",
+    "at": "2026-12-01T09:08:08.793Z",
+    "ok": true,
+    "s": "ready"
+  },
+  {
+    "name": "screenshot:08-trash-danger-buttons-light",
+    "at": "2026-12-01T09:08:10.189Z",
+    "file": "2026-12-01-p3-supplements/shots/08-trash-danger-buttons-light.png"
+  },
+  {
+    "name": "screenshot:09-trash-danger-buttons-dark",
+    "at": "2026-12-01T09:08:11.542Z",
+    "file": "2026-12-01-p3-supplements/shots/09-trash-danger-buttons-dark.png"
+  }
+]

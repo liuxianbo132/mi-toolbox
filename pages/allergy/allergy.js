@@ -220,7 +220,7 @@ Page({
     wx.showModal({
       title: '删除过敏原',
       content: '确认删除「' + allergen + '」？',
-      confirmColor: '#A32D2D',
+      confirmColor: '#C4271E',
       success(res) {
         if (res.confirm) that.doRemove(id)
       },

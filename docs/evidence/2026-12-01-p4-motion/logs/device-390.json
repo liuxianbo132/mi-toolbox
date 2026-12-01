@@ -1,0 +1,47 @@
+[
+  {
+    "name": "device",
+    "at": "2026-12-01T10:03:34.423Z",
+    "tag": "390",
+    "model": "iPhone 12/13 (Pro)",
+    "width": 390,
+    "height": 844,
+    "dpr": 3
+  },
+  {
+    "name": "tab:home",
+    "at": "2026-12-01T10:03:40.167Z",
+    "page": "pages/home/home",
+    "file": "2026-12-01-p4-motion/shots/device-390-home.png",
+    "rootClass": "page-root viewport-page tab-page home-v3 theme-light",
+    "tabBarClass": null,
+    "tabBarSize": null
+  },
+  {
+    "name": "tab:inventory",
+    "at": "2026-12-01T10:03:46.074Z",
+    "page": "pages/inventory/inventory",
+    "file": "2026-12-01-p4-motion/shots/device-390-inventory.png",
+    "rootClass": "page-root tab-page inventory-v3 theme-light",
+    "tabBarClass": null,
+    "tabBarSize": null
+  },
+  {
+    "name": "tab:medication",
+    "at": "2026-12-01T10:03:51.921Z",
+    "page": "pages/medication/medication",
+    "file": "2026-12-01-p4-motion/shots/device-390-medication.png",
+    "rootClass": "page-root tab-page theme-light",
+    "tabBarClass": null,
+    "tabBarSize": null
+  },
+  {
+    "name": "tab:profile",
+    "at": "2026-12-01T10:03:57.877Z",
+    "page": "pages/profile/profile",
+    "file": "2026-12-01-p4-motion/shots/device-390-profile.png",
+    "rootClass": "page-root tab-page theme-light",
+    "tabBarClass": null,
+    "tabBarSize": null
+  }
+]

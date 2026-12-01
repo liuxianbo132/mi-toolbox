@@ -8,6 +8,21 @@ const BAR_MAX = 200 // 柱子可用高度（chart-box 240rpx 内预留 label 空
 const MAX_MISSED = 20
 const PAGE_SIZE = 500
 const FILTER_SIZE = 100
+
+// P4 轻量动效：圆环数值步进 240ms / 8 步（每步 30ms）；只刷新圆环渐变与数字文本，不动布局。
+const RATE_ANIM_MS = 240
+const RATE_ANIM_STEPS = 8
+// WXSS @media (prefers-reduced-motion: reduce) 为主，storage 开关为 WebView 不可靠时的兜底。
+const REDUCED_MOTION_KEY = 'mi_reduced_motion'
+
+function reducedMotion() {
+  try {
+    const value = wx.getStorageSync(REDUCED_MOTION_KEY)
+    return value === true || value === 'true' || value === 1 || value === '1'
+  } catch (error) {
+    return false
+  }
+}
 const MASCOT_SRC = {
   high: '/assets/illustrations/v3/mascot/mascot-adherence-cheer.png',
   mid: '/assets/illustrations/v3/mascot/mascot-medication-nurse.png',
@@ -89,6 +104,7 @@ function rangeOf(kind, now) {
 Page({
   data: {
     largeText: false,
+    motionClass: '', // 减少动效兜底开关：'motion-off' 时所有动效直切终态
     authState: 'checking', // checking | signed-out | no-household | ready
     loginLoading: false,
     loginError: '',
@@ -109,8 +125,12 @@ Page({
 
   onShow() {
     theme.applyPage(this)
-    this.setData({ largeText: getApp().globalData.largeText })
+    this.setData({ largeText: getApp().globalData.largeText, motionClass: reducedMotion() ? 'motion-off' : '' })
     this.restore()
+  },
+
+  onUnload() {
+    this.stopRateAnimation()
   },
 
   async restore() {
@@ -290,11 +310,42 @@ Page({
       missed: missed,
       pending: pending,
       hasRate: rate !== null,
-      rateText: rate === null ? '—' : String(rate),
       mascotSrc: MASCOT_SRC[tier],
       chart: chart,
       chartScroll: chart.length > 7 || this.data.largeText,
       missedList: missedList,
     })
+    this.applyRate(rate)
+  },
+
+  stopRateAnimation() {
+    if (this.rateAnimTimer) {
+      clearInterval(this.rateAnimTimer)
+      this.rateAnimTimer = null
+    }
+  },
+
+  // 圆环数值变化：240ms 步进到终态；首次加载/无数据/减少动效时直接切终态。
+  applyRate(target) {
+    this.stopRateAnimation()
+    const from = typeof this.shownRate === 'number' ? this.shownRate : target
+    this.shownRate = target
+    if (target === null || from === target || reducedMotion()) {
+      this.setData({ rateText: target === null ? '—' : String(target) })
+      return
+    }
+    const started = Date.now()
+    this.setData({ rateText: String(from) })
+    this.rateAnimTimer = setInterval(() => {
+      const progress = Math.min(1, (Date.now() - started) / RATE_ANIM_MS)
+      const eased = 1 - (1 - progress) * (1 - progress) // ease-out：末段自然减速
+      const value = Math.round(from + (target - from) * eased)
+      if (progress >= 1) {
+        this.stopRateAnimation()
+        this.setData({ rateText: String(target) })
+        return
+      }
+      this.setData({ rateText: String(value) })
+    }, RATE_ANIM_MS / RATE_ANIM_STEPS)
   },
 })

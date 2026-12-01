@@ -1,5 +1,6 @@
-<view wx:if="{{!overlayHidden}}" class="tabs {{largeText ? 'tabs-large' : ''}} {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
+<view wx:if="{{!overlayHidden}}" class="tabs {{largeText ? 'tabs-large' : ''}} {{theme === 'dark' ? 'theme-dark' : 'theme-light'}} tab-{{material}}">
   <view class="tab-material" aria-hidden="true" />
+  <view class="tab-probe" aria-hidden="true" />
   <block wx:for="{{tabs}}" wx:key="key">
     <view wx:if="{{index === 2}}" class="scan-slot">
       <button class="tab-control scan-button" bindtap="scanmenu" hover-class="tab-pressed" aria-label="扫码添加，手动录入或拍照识别">

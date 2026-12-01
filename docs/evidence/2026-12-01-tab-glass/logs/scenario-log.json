@@ -1,0 +1,503 @@
+[
+  {
+    "at": "2026-12-01T08:09:12.845Z",
+    "name": "clean-save-file",
+    "result": {
+      "before": 0
+    }
+  },
+  {
+    "at": "2026-12-01T08:09:30.025Z",
+    "name": "01-follow-system-tab-home",
+    "file": "01-follow-system-tab-home.png",
+    "pixels": {
+      "tabMat": "#e2eddb",
+      "tabRight": "#efe9de",
+      "gutter": "#f7f1e8",
+      "pageBg": "#fdf3e5"
+    },
+    "page": "pages/home/home",
+    "tabsClass": "",
+    "mode": "system",
+    "theme": "light",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:09:41.119Z",
+    "name": "02-follow-system-tab-inventory",
+    "file": "02-follow-system-tab-inventory.png",
+    "pixels": {
+      "tabMat": "#fefcf6",
+      "tabRight": "#efe9de",
+      "gutter": "#f7f1e8",
+      "pageBg": "#faf5ec"
+    },
+    "page": "pages/inventory/inventory",
+    "tabsClass": "",
+    "mode": "system",
+    "theme": "light",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:09:53.240Z",
+    "name": "03-follow-system-tab-medication",
+    "file": "03-follow-system-tab-medication.png",
+    "pixels": {
+      "tabMat": "#fefcf6",
+      "tabRight": "#efe9de",
+      "gutter": "#f7f1e8",
+      "pageBg": "#faf5ec"
+    },
+    "page": "pages/medication/medication",
+    "tabsClass": "",
+    "mode": "system",
+    "theme": "light",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:10:04.369Z",
+    "name": "04-follow-system-tab-profile",
+    "file": "04-follow-system-tab-profile.png",
+    "pixels": {
+      "tabMat": "#fefcf6",
+      "tabRight": "#efe9de",
+      "gutter": "#f7f1e8",
+      "pageBg": "#faf5ec"
+    },
+    "page": "pages/profile/profile",
+    "tabsClass": "",
+    "mode": "system",
+    "theme": "light",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:10:16.484Z",
+    "name": "05-forced-light-tab-home",
+    "file": "05-forced-light-tab-home.png",
+    "pixels": {
+      "tabMat": "#e2eddb",
+      "tabRight": "#efe9de",
+      "gutter": "#f7f1e8",
+      "pageBg": "#fdf3e5"
+    },
+    "page": "pages/home/home",
+    "tabsClass": "",
+    "mode": "light",
+    "theme": "light",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:10:27.576Z",
+    "name": "06-forced-light-tab-inventory",
+    "file": "06-forced-light-tab-inventory.png",
+    "pixels": {
+      "tabMat": "#fefcf6",
+      "tabRight": "#efe9de",
+      "gutter": "#f7f1e8",
+      "pageBg": "#faf5ec"
+    },
+    "page": "pages/inventory/inventory",
+    "tabsClass": "",
+    "mode": "light",
+    "theme": "light",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:10:38.701Z",
+    "name": "07-forced-light-tab-medication",
+    "file": "07-forced-light-tab-medication.png",
+    "pixels": {
+      "tabMat": "#fefcf6",
+      "tabRight": "#efe9de",
+      "gutter": "#f7f1e8",
+      "pageBg": "#faf5ec"
+    },
+    "page": "pages/medication/medication",
+    "tabsClass": "",
+    "mode": "light",
+    "theme": "light",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:10:49.816Z",
+    "name": "08-forced-light-tab-profile",
+    "file": "08-forced-light-tab-profile.png",
+    "pixels": {
+      "tabMat": "#fefcf6",
+      "tabRight": "#efe9de",
+      "gutter": "#f7f1e8",
+      "pageBg": "#faf5ec"
+    },
+    "page": "pages/profile/profile",
+    "tabsClass": "",
+    "mode": "light",
+    "theme": "light",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:11:02.908Z",
+    "name": "09-forced-dark-tab-home",
+    "file": "09-forced-dark-tab-home.png",
+    "pixels": {
+      "tabMat": "#283b29",
+      "tabRight": "#12100e",
+      "gutter": "#161411",
+      "pageBg": "#1d1a16"
+    },
+    "page": "pages/home/home",
+    "tabsClass": "",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:11:14.040Z",
+    "name": "10-forced-dark-tab-inventory",
+    "file": "10-forced-dark-tab-inventory.png",
+    "pixels": {
+      "tabMat": "#221f1c",
+      "tabRight": "#12100e",
+      "gutter": "#161411",
+      "pageBg": "#171512"
+    },
+    "page": "pages/inventory/inventory",
+    "tabsClass": "",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:11:25.175Z",
+    "name": "11-forced-dark-tab-medication",
+    "file": "11-forced-dark-tab-medication.png",
+    "pixels": {
+      "tabMat": "#221f1c",
+      "tabRight": "#12110e",
+      "gutter": "#161411",
+      "pageBg": "#171512"
+    },
+    "page": "pages/medication/medication",
+    "tabsClass": "",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:11:36.247Z",
+    "name": "12-forced-dark-tab-profile",
+    "file": "12-forced-dark-tab-profile.png",
+    "pixels": {
+      "tabMat": "#221f1c",
+      "tabRight": "#12110e",
+      "gutter": "#161411",
+      "pageBg": "#171512"
+    },
+    "page": "pages/profile/profile",
+    "tabsClass": "",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:11:49.373Z",
+    "name": "13-dark-list-top",
+    "file": "13-dark-list-top.png",
+    "pixels": {
+      "tabMat": "#27231d",
+      "tabRight": "#1c1a17",
+      "gutter": "#151311",
+      "pageBg": "#161412"
+    },
+    "page": "pages/inventory/inventory",
+    "tabsClass": "",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:11:57.483Z",
+    "name": "14-dark-list-bottom",
+    "file": "14-dark-list-bottom.png",
+    "pixels": {
+      "tabMat": "#221f1c",
+      "tabRight": "#12100e",
+      "gutter": "#161411",
+      "pageBg": "#171512"
+    },
+    "page": "pages/inventory/inventory",
+    "tabsClass": "",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:12:04.583Z",
+    "name": "15-dark-empty",
+    "file": "15-dark-empty.png",
+    "pixels": {
+      "tabMat": "#221f1c",
+      "tabRight": "#12100e",
+      "gutter": "#161411",
+      "pageBg": "#171512"
+    },
+    "page": "pages/inventory/inventory",
+    "tabsClass": "",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:12:12.703Z",
+    "name": "16-dark-filter-sheet",
+    "file": "16-dark-filter-sheet.png",
+    "pixels": {
+      "tabMat": "#302b26",
+      "tabRight": "#24211d",
+      "gutter": "#24211d",
+      "pageBg": "#24211d"
+    },
+    "page": "pages/inventory/inventory",
+    "tabsClass": "",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:13:24.477Z",
+    "name": "17-dark-scan-actionsheet",
+    "skipped": "scan button not found"
+  },
+  {
+    "at": "2026-12-01T08:13:31.235Z",
+    "name": "18-solid-precheck-home-dark",
+    "file": "18-solid-precheck-home-dark.png",
+    "pixels": {
+      "tabMat": "#283b29",
+      "tabRight": "#12100e",
+      "gutter": "#151311",
+      "pageBg": "#1d1a16"
+    },
+    "page": "pages/home/home",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "dark",
+    "material": "solid",
+    "materialReason": "forced"
+  },
+  {
+    "at": "2026-12-01T08:13:43.320Z",
+    "name": "19-solid-forced-light-tab-home",
+    "file": "19-solid-forced-light-tab-home.png",
+    "pixels": {
+      "tabMat": "#e2eddb",
+      "tabRight": "#efe8de",
+      "gutter": "#f6f0e7",
+      "pageBg": "#fdf3e5"
+    },
+    "page": "pages/home/home",
+    "mode": "light",
+    "theme": "light",
+    "system": "dark",
+    "material": "solid",
+    "materialReason": "forced"
+  },
+  {
+    "at": "2026-12-01T08:13:54.442Z",
+    "name": "20-solid-forced-light-tab-inventory",
+    "file": "20-solid-forced-light-tab-inventory.png",
+    "pixels": {
+      "tabMat": "#fffcf8",
+      "tabRight": "#efe8de",
+      "gutter": "#f6f0e7",
+      "pageBg": "#faf5ec"
+    },
+    "page": "pages/inventory/inventory",
+    "mode": "light",
+    "theme": "light",
+    "system": "dark",
+    "material": "solid",
+    "materialReason": "forced"
+  },
+  {
+    "at": "2026-12-01T08:14:06.537Z",
+    "name": "21-solid-forced-dark-tab-home",
+    "file": "21-solid-forced-dark-tab-home.png",
+    "pixels": {
+      "tabMat": "#283b29",
+      "tabRight": "#12100e",
+      "gutter": "#151311",
+      "pageBg": "#1d1a16"
+    },
+    "page": "pages/home/home",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "dark",
+    "material": "solid",
+    "materialReason": "forced"
+  },
+  {
+    "at": "2026-12-01T08:14:17.620Z",
+    "name": "22-solid-forced-dark-tab-inventory",
+    "file": "22-solid-forced-dark-tab-inventory.png",
+    "pixels": {
+      "tabMat": "#23201c",
+      "tabRight": "#12100e",
+      "gutter": "#151311",
+      "pageBg": "#171512"
+    },
+    "page": "pages/inventory/inventory",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "dark",
+    "material": "solid",
+    "materialReason": "forced"
+  },
+  {
+    "at": "2026-12-01T08:14:25.716Z",
+    "name": "23-solid-dark-list-bottom",
+    "file": "23-solid-dark-list-bottom.png",
+    "pixels": {
+      "tabMat": "#23201c",
+      "tabRight": "#12100e",
+      "gutter": "#151311",
+      "pageBg": "#161412"
+    },
+    "page": "pages/inventory/inventory",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "dark",
+    "material": "solid",
+    "materialReason": "forced"
+  },
+  {
+    "at": "2026-12-01T08:14:32.814Z",
+    "name": "24-solid-dark-empty",
+    "file": "24-solid-dark-empty.png",
+    "pixels": {
+      "tabMat": "#23201c",
+      "tabRight": "#12100e",
+      "gutter": "#151311",
+      "pageBg": "#161411"
+    },
+    "page": "pages/inventory/inventory",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "dark",
+    "material": "solid",
+    "materialReason": "forced"
+  },
+  {
+    "at": "2026-12-01T08:14:39.920Z",
+    "name": "25-restored-auto-blur",
+    "file": "25-restored-auto-blur.png",
+    "pixels": {
+      "tabMat": "#221f1c",
+      "tabRight": "#12100e",
+      "gutter": "#151311",
+      "pageBg": "#161411"
+    },
+    "page": "pages/inventory/inventory",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "dark",
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:15:26.717Z",
+    "name": "26-dark-scan-actionsheet",
+    "file": "26-dark-scan-actionsheet.png",
+    "pixels": {
+      "tabMat": "#101810",
+      "tabRight": "#070606",
+      "gutter": "#080807",
+      "pageBg": "#0c0a09"
+    },
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:17:11.358Z",
+    "name": "28-dark-mid-scroll-blur",
+    "file": "28-dark-mid-scroll-blur.png",
+    "pixels": {
+      "tabMat": "#24211d",
+      "tabMid": "#3a533a",
+      "tabRight": "#1c1a17",
+      "gutter": "#141210"
+    },
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:17:18.459Z",
+    "name": "29-dark-mid-scroll-solid",
+    "file": "29-dark-mid-scroll-solid.png",
+    "pixels": {
+      "tabMat": "#24211d",
+      "tabMid": "#344c35",
+      "tabRight": "#1c1a17",
+      "gutter": "#141210"
+    },
+    "material": "solid",
+    "materialReason": "forced"
+  },
+  {
+    "at": "2026-12-01T08:17:31.585Z",
+    "name": "30-light-mid-scroll-blur",
+    "file": "30-light-mid-scroll-blur.png",
+    "pixels": {
+      "tabMat": "#fffcf8",
+      "tabMid": "#cfe0ca",
+      "tabRight": "#f4f0eb",
+      "gutter": "#f3ece3"
+    },
+    "material": "blur",
+    "materialReason": "probe"
+  },
+  {
+    "at": "2026-12-01T08:17:38.679Z",
+    "name": "31-light-mid-scroll-solid",
+    "file": "31-light-mid-scroll-solid.png",
+    "pixels": {
+      "tabMat": "#fffdf9",
+      "tabMid": "#d6e5d1",
+      "tabRight": "#f4f0eb",
+      "gutter": "#f2ece2"
+    },
+    "material": "solid",
+    "materialReason": "forced"
+  }
+]

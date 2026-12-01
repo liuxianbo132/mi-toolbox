@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "回收站",
   "usingComponents": {
-    "state-view": "/components/state-view/state-view"
+    "state-view": "/components/state-view/state-view",
+    "wechat-login-panel": "/components/wechat-login-panel/wechat-login-panel"
   }
 }

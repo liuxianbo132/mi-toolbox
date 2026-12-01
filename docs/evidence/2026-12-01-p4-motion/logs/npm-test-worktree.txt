@@ -1,0 +1,22 @@
+
+> xiaomi-toolbox@3.0.0 test
+> node scripts/verify-static.js && node scripts/verify-product-assets.js && node scripts/verify-v3-session.js && node scripts/verify-inventory.js && node scripts/verify-medication.js && node scripts/verify-v3-home-profile.js && node scripts/verify-theme.js && node scripts/verify-v31-p4.js
+
+PASS 146 / FAIL 0
+PASS: 17 product assets, specific matches, aliases, category fallbacks and PNG payloads
+PASS: session deduplication, transient refresh, retries, account switch and sign-out
+PASS: update download failure continues current session, restart requires confirmation
+库存回归通过：家庭加载、过期响应、待补货入口、开封日期、混合单位、扫码兜底、拍照识别回填与退路、批次条件写入与原子录入重试
+PASS 6 / FAIL 0 (allergy matching, medication, plan save, local schedule, chart access, adherence)
+PASS 首页风险排序、缺少日期、混合单位与补货共用批次查询
+PASS 首页同批任务统计今日总量、已服与漏服
+PASS 四个页面遇到会话错误时保留重试状态
+PASS CSV 只读取物品且保留条码字符，超限不产出不完整导出
+PASS JSON 导出兼容旧版过敏档案，权限错误仍阻止导出
+PASS 数据导出检查身份和对应家庭成员资格
+PASS 记录筛选后按日期分组保留原有排序
+PASS 回收站恢复调用原子接口，取消确认不执行彻底删除
+PASS: 三态主题解析、持久化、系统事件与手动模式锁定
+PASS: 13 个页面根节点与 onShow、custom-tab-bar、app.wxss 深色作用域挂载
+PASS: state-view 空态按钮对比度令牌与设置页可读屏分段控件
+PASS: P4 motion (180/180/240/240/200ms + 步进 240ms, reduced-motion 双保险)

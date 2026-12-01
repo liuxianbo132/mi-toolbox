@@ -1,0 +1,47 @@
+[
+  {
+    "name": "device",
+    "at": "2026-12-01T09:58:39.598Z",
+    "tag": "375",
+    "model": "SE375",
+    "width": 375,
+    "height": 667,
+    "dpr": 2
+  },
+  {
+    "name": "tab:home",
+    "at": "2026-12-01T09:58:45.500Z",
+    "page": "pages/home/home",
+    "file": "2026-12-01-p4-motion/shots/device-375-home.png",
+    "rootClass": "page-root viewport-page tab-page home-v3 theme-light",
+    "tabBarClass": null,
+    "tabBarSize": null
+  },
+  {
+    "name": "tab:inventory",
+    "at": "2026-12-01T09:58:51.558Z",
+    "page": "pages/inventory/inventory",
+    "file": "2026-12-01-p4-motion/shots/device-375-inventory.png",
+    "rootClass": "page-root tab-page inventory-v3 theme-light",
+    "tabBarClass": null,
+    "tabBarSize": null
+  },
+  {
+    "name": "tab:medication",
+    "at": "2026-12-01T09:58:57.545Z",
+    "page": "pages/medication/medication",
+    "file": "2026-12-01-p4-motion/shots/device-375-medication.png",
+    "rootClass": "page-root tab-page theme-light",
+    "tabBarClass": null,
+    "tabBarSize": null
+  },
+  {
+    "name": "tab:profile",
+    "at": "2026-12-01T09:59:03.587Z",
+    "page": "pages/profile/profile",
+    "file": "2026-12-01-p4-motion/shots/device-375-profile.png",
+    "rootClass": "page-root tab-page theme-light",
+    "tabBarClass": null,
+    "tabBarSize": null
+  }
+]
