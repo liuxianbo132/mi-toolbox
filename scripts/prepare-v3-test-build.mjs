@@ -64,9 +64,14 @@ assert.doesNotThrow(() => loadCloud(testCloud, testAppId))
 assert.throws(() => loadCloud(testCloud, project.appid), /requires the isolated test Mini Program AppID/)
 assert.ok(!testCloud.includes(productionCloudAppId) && !testCloud.includes(production.publishableKey))
 
-const files = execFileSync('git', ['ls-files', '-z', '--', 'app.js', 'app.json', 'app.wxss', 'assets',
-  'components', 'custom-tab-bar', 'pages', 'utils', 'package.json', 'project.config.json', 'sitemap.json'],
+const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'app.js', 'app.json', 'app.wxss', 'assets',
+  'components', 'custom-tab-bar', 'pages', 'utils', 'package.json', 'project.config.json', 'sitemap.json', 'theme.json'],
 { cwd: repo, encoding: 'utf8' }).split('\0').filter(Boolean)
+const { darkmode, themeLocation } = readJson(repo, 'app.json')
+if (darkmode) {
+  assert.ok(files.includes(themeLocation), `Dark mode theme missing from test build: ${themeLocation}`)
+  readJson(repo, themeLocation)
+}
 const output = mkdtempSync(join(tmpdir(), 'mi-toolbox-v3-test-'))
 for (const file of files) {
   if (file === 'utils/cloud.js' || file === 'project.config.json') continue

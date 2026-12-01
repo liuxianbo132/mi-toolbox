@@ -1,4 +1,4 @@
-<view wx:if="{{!overlayHidden}}" class="tabs {{largeText ? 'tabs-large' : ''}}">
+<view wx:if="{{!overlayHidden}}" class="tabs {{largeText ? 'tabs-large' : ''}} {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
   <view class="tab-material" aria-hidden="true" />
   <block wx:for="{{tabs}}" wx:key="key">
     <view wx:if="{{index === 2}}" class="scan-slot">

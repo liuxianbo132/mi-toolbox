@@ -2,7 +2,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   color: var(--warm-ink);
-  background: linear-gradient(175deg, #faf3e9 4%, #fff0de 39%, var(--warm-bg) 78%);
+  background: linear-gradient(175deg, var(--glow-top, #faf3e9) 4%, var(--glow-mid, #fff0de) 39%, var(--warm-bg) 78%);
 }
 .home-v3 .home-control {
   box-sizing: border-box;
@@ -38,8 +38,8 @@
   padding: 8rpx 0 23rpx 42rpx;
   overflow: hidden;
   background: radial-gradient(ellipse at 5% 112%, var(--warm-apricot) 0 19%, transparent 20%),
-    radial-gradient(ellipse at 74% 120%, #fbdcba 0 25%, transparent 26%),
-    linear-gradient(180deg, transparent 18%, #fff0dc 100%);
+    radial-gradient(ellipse at 74% 120%, var(--glow-accent, #fbdcba) 0 25%, transparent 26%),
+    linear-gradient(180deg, transparent 18%, var(--glow-card, #fff0dc) 100%);
 }
 .home-hero-copy { position: relative; z-index: 1; width: 57%; }
 .home-v3 .home-family {
@@ -51,17 +51,17 @@
   min-height: 56rpx;
   gap: 12rpx;
   background: transparent;
-  color: #675344;
+  color: var(--home-ink-soft, #675344);
   font-size: 22rpx;
 }
 .home-family-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-greeting { color: #442b1a; font-size: 63rpx; font-weight: 800; line-height: 1.22; }
-.home-welcome { margin-top: 6rpx; color: #442b1a; font-size: 40rpx; font-weight: 750; line-height: 1.25; }
+.home-greeting { color: var(--home-ink, #442b1a); font-size: 63rpx; font-weight: 800; line-height: 1.22; }
+.home-welcome { margin-top: 6rpx; color: var(--home-ink, #442b1a); font-size: 40rpx; font-weight: 750; line-height: 1.25; }
 .home-cat { position: absolute; bottom: -7rpx; right: 15rpx; width: 337rpx; height: 286rpx; }
 .home-heart { position: absolute; top: 8rpx; right: 292rpx; color: #ee887b; font-size: 37rpx; transform: rotate(-20deg); }
 .home-heart-small { top: 55rpx; right: 334rpx; color: #eeaa56; font-size: 27rpx; transform: rotate(19deg); }
 .home-surface, .home-v3 .home-stat, .home-v3 .home-missed {
-  border: 2rpx solid #fff;
+  border: 2rpx solid var(--card-border, #fff);
   border-radius: 28rpx;
   box-shadow: var(--warm-shadow);
 }
@@ -173,3 +173,11 @@
 .home-v3.large-text .home-main-label, .home-v3.large-text .home-progress, .home-v3.large-text .home-stat { font-size: 35rpx; }
 .home-v3.large-text .home-item { width: 273rpx; }
 .home-v3.large-text .home-item-name { font-size: 35rpx; }
+
+/* 深色主题：统计卡与临期标签沿用主工作区原有的深色底，
+   由 @media (prefers-color-scheme: dark) 迁移到 .theme-dark 作用域，随三态模式生效。 */
+.home-v3.theme-dark .home-stat-expired { background: linear-gradient(#33201f, #482724); }
+.home-v3.theme-dark .home-stat-soon { background: linear-gradient(#362b20, #49351f); }
+.home-v3.theme-dark .home-stat-safe { background: linear-gradient(#203023, #243d28); }
+.home-v3.theme-dark .home-expiry { background: #4a3520; }
+.home-v3.theme-dark .home-expiry-expired { background: #4a2422; }

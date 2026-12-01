@@ -1,6 +1,7 @@
 const { cloud } = require('../../utils/cloud')
 const { allergiesAccess } = require('../../utils/data-access')
 const { isMissingAllergyCategory } = require('../../utils/allergy')
+const theme = require('../../utils/theme')
 const CATEGORIES = [
   { value: 'drug', label: '药物' },
   { value: 'food', label: '食物' },
@@ -33,6 +34,10 @@ Page({
     this.setData({ largeText: getApp().globalData.largeText })
     this.requestedMemberId = options.member_id || null
     this.restore()
+  },
+
+  onShow() {
+    theme.applyPage(this)
   },
 
   async restore() {

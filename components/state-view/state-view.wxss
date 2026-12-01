@@ -40,10 +40,13 @@
   margin: 20rpx auto 0;
   padding: 0 24rpx;
   border-radius: 999rpx;
-  background: var(--color-primary-ink, #307041);
+  background: var(--state-action-bg, var(--color-primary-ink, #307041));
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 500;
   line-height: 1.3;
 }
 .state-action::after { border: none; }
+/* 深色主题：--color-primary-ink 映射为浅绿 #91ca8c，白字对比度仅 1.90:1；
+   页面根节点的 .theme-dark 作用域提供 --state-action-bg(#3f7148)，提升到 5.73:1，
+   浅色下该变量未定义，仍回退原令牌，外观不变。 */

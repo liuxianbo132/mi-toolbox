@@ -3,6 +3,7 @@ const { daysUntil, urgencyLevel, effectiveExpiry } = require('../../utils/date')
 const { askExpirySubscribe } = require('../../utils/subscribe')
 const { itemIllustration } = require('../../utils/constants')
 const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity')
+const theme = require('../../utils/theme')
 
 const BOARD_SUB_ASKED_KEY = 'mi_board_sub_asked_v1'
 const URGENT_PAGE_SIZE = 12
@@ -61,6 +62,7 @@ Page({
   },
 
   onShow() {
+    theme.applyPage(this, { customNav: true })
     const hour = new Date().getHours()
     const greeting = hour < 6 || hour >= 19 ? "晚上好！" : hour < 11 ? "早上好！" : hour < 14 ? "中午好！" : "下午好！"
     this.setData({ largeText: getApp().globalData.largeText, greeting })

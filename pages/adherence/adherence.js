@@ -1,5 +1,6 @@
 const { cloud } = require('../../utils/cloud')
 const { toDateOnly } = require('../../utils/date')
+const theme = require('../../utils/theme')
 
 // 依从性报告（只读）：口径 = 本人（当前 session 用户在 members 中 owner_id 的行）
 // 依从率 = taken ÷（taken + missed）；柱状图按自然日分组
@@ -7,6 +8,19 @@ const BAR_MAX = 200 // 柱子可用高度（chart-box 240rpx 内预留 label 空
 const MAX_MISSED = 20
 const PAGE_SIZE = 500
 const FILTER_SIZE = 100
+const MASCOT_SRC = {
+  high: '/assets/illustrations/v3/mascot/mascot-adherence-cheer.png',
+  mid: '/assets/illustrations/v3/mascot/mascot-medication-nurse.png',
+  low: '/assets/illustrations/v3/mascot/home-missed-avatar.png',
+  none: '/assets/illustrations/v3/mascot/mascot-allergy-record.png',
+}
+
+function mascotTier(rate) {
+  if (rate === null) return 'none'
+  if (rate >= 80) return 'high'
+  if (rate >= 40) return 'mid'
+  return 'low'
+}
 
 function pad2(n) {
   return String(n).padStart(2, '0')
@@ -84,6 +98,7 @@ Page({
     range: 'month',
     hasRate: false,
     rateText: '—',
+    mascotSrc: MASCOT_SRC.none,
     taken: 0,
     missed: 0,
     pending: 0,
@@ -93,6 +108,7 @@ Page({
   },
 
   onShow() {
+    theme.applyPage(this)
     this.setData({ largeText: getApp().globalData.largeText })
     this.restore()
   },
@@ -245,6 +261,7 @@ Page({
 
     const denom = taken + missed
     const rate = denom > 0 ? Math.round((taken / denom) * 100) : null
+    const tier = mascotTier(rate)
 
     const chart = []
     const chartStart = range.start || addDays(range.end, -90)
@@ -274,6 +291,7 @@ Page({
       pending: pending,
       hasRate: rate !== null,
       rateText: rate === null ? '—' : String(rate),
+      mascotSrc: MASCOT_SRC[tier],
       chart: chart,
       chartScroll: chart.length > 7 || this.data.largeText,
       missedList: missedList,

@@ -5,6 +5,7 @@ const { recognizeFromImage } = require('../../utils/vision')
 const { parseOptionalDaysOrCount } = require('../../utils/inventory-fields')
 const { makeRequestId } = require('../../utils/request-id')
 const { getEntryOptions, rememberEntryOptions } = require('../../utils/item-entry-options')
+const theme = require('../../utils/theme')
 
 const SAVE_ERRORS = {
   invalid_stock: '请核对物品资料和首个批次的数量、单位、日期。',
@@ -46,6 +47,7 @@ Page({
   },
 
   onShow() {
+    theme.applyPage(this)
     this.setData({ largeText: getApp().globalData.largeText })
   },
 

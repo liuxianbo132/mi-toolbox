@@ -1,4 +1,4 @@
-<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page home-v3 {{largeText ? 'large-text' : ''}}" style="padding-top: {{brandTop}}px">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page home-v3 {{largeText ? 'large-text' : ''}} {{themeClass}}" style="padding-top: {{brandTop}}px">
   <view wx:if="{{authState !== 'signed-out'}}" class="home-brand" style="padding-right: {{brandRight}}px">
     <image class="home-avatar" src="/assets/illustrations/v3/mascot/home-brand-avatar.png" mode="aspectFit" aria-hidden="true" />
     <view class="home-brand-copy">

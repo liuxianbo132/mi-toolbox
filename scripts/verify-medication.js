@@ -302,6 +302,7 @@ async function testAdherence() {
   assert.equal(calls.filter((c) => c.table === 'medication_doses').length, 2)
   assert.equal(page.data.taken, 500)
   assert.equal(page.data.missed, 2)
+  assert.equal(page.data.mascotSrc, '/assets/illustrations/v3/mascot/mascot-adherence-cheer.png')
   assert.equal(page.data.missedList[0].name, '测试药品')
   page.setData({ range: 'all' })
   await page.loadData(1, 7)
@@ -309,6 +310,31 @@ async function testAdherence() {
   assert.ok(doseCalls[0].filters['scheduled_at:gte'])
   assert.equal(doseCalls[2].filters['scheduled_at:gte'], undefined)
   assert.equal(page.data.chart.length, 90)
+
+  function verifyMascot(taken, missed, expected) {
+    const statuses = Array.from({ length: taken }, () => 'taken').concat(Array.from({ length: missed }, () => 'missed'))
+    page.data.range = 'month'
+    page.raw = {
+      doses: statuses.map((status, index) => ({ id: index + 1, plan_id: 30, scheduled_at: today + 'T16:00:00Z', status })),
+      planItemName: new Map([['30', '测试药品']]),
+    }
+    page.compute()
+    assert.equal(page.data.mascotSrc, expected)
+  }
+
+  verifyMascot(4, 1, '/assets/illustrations/v3/mascot/mascot-adherence-cheer.png')
+  verifyMascot(79, 21, '/assets/illustrations/v3/mascot/mascot-medication-nurse.png')
+  verifyMascot(2, 3, '/assets/illustrations/v3/mascot/mascot-medication-nurse.png')
+  verifyMascot(39, 61, '/assets/illustrations/v3/mascot/home-missed-avatar.png')
+  verifyMascot(0, 1, '/assets/illustrations/v3/mascot/home-missed-avatar.png')
+  verifyMascot(0, 0, '/assets/illustrations/v3/mascot/mascot-allergy-record.png')
+  page.raw = {
+    doses: [{ id: 1, plan_id: 30, scheduled_at: today + 'T16:00:00Z', status: 'pending' }],
+    planItemName: new Map([['30', '测试药品']]),
+  }
+  page.compute()
+  assert.equal(page.data.hasRate, false)
+  assert.equal(page.data.mascotSrc, '/assets/illustrations/v3/mascot/mascot-allergy-record.png')
 }
 
 async function main() {

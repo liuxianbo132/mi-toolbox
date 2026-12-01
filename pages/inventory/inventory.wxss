@@ -1,4 +1,4 @@
-.inventory-v3 { min-height: 100vh; box-sizing: border-box; color: var(--warm-ink); background: linear-gradient(#fbf1e5, var(--warm-bg) 660rpx); }
+.inventory-v3 { min-height: 100vh; box-sizing: border-box; color: var(--warm-ink); background: linear-gradient(var(--glow-top, #fbf1e5), var(--warm-bg) 660rpx); }
 .inv-control { box-sizing: border-box; padding: 0; margin: 0; width: auto; min-width: 0; color: inherit; background: transparent; line-height: 1.25; }
 .inv-control::after { border: 0; }
 .inv-brand {
@@ -11,7 +11,7 @@
   min-height: 74rpx;
   gap: 13rpx;
   padding-left: 32rpx;
-  background: #fbf1e5;
+  background: var(--glow-top, #fbf1e5);
 }
 .inv-avatar { flex: none; width: 64rpx; height: 64rpx; }
 .inv-brand-copy { min-width: 0; }
@@ -23,8 +23,8 @@
   overflow: hidden;
   padding: 12rpx 30rpx 19rpx;
   background: radial-gradient(ellipse at 0 109%, var(--warm-apricot) 0 19%, transparent 20%),
-    radial-gradient(ellipse at 86% 114%, #f9dfc4 0 28%, transparent 29%),
-    linear-gradient(transparent, #fff0df);
+    radial-gradient(ellipse at 86% 114%, var(--glow-accent, #f9dfc4) 0 28%, transparent 29%),
+    linear-gradient(transparent, var(--glow-card, #fff0df));
 }
 .inv-control.inv-family {
   position: relative;
@@ -36,7 +36,7 @@
   align-items: center;
   gap: 10rpx;
   padding: 0 15rpx;
-  border: 1rpx solid #fff;
+  border: 1rpx solid var(--card-border, #fff);
   border-radius: 60rpx;
   background: var(--warm-surface);
   box-shadow: var(--warm-shadow);
@@ -166,3 +166,29 @@
   .inv-card-name { padding-right: 47rpx; }
   .inv-control.inv-more { width: 65rpx; }
 }
+
+/* 深色主题：标题墨色、描边、筛选选中态、徽标与骨架屏沿用主工作区原有的深色值，
+   由 @media (prefers-color-scheme: dark) 迁移到 .theme-dark 作用域，随三态模式生效。 */
+.inventory-v3.theme-dark .inv-heading,
+.inventory-v3.theme-dark .inv-intro { color: var(--warm-ink); }
+.inventory-v3.theme-dark .inv-control.inv-family,
+.inventory-v3.theme-dark .inv-search,
+.inventory-v3.theme-dark .inv-control.inv-scan,
+.inventory-v3.theme-dark .inv-status-bar,
+.inventory-v3.theme-dark .inv-card { border-color: #4a423a; }
+.inventory-v3.theme-dark .inv-body { border-color: #4a423a; }
+.inventory-v3.theme-dark .inv-control.inv-category-active,
+.inventory-v3.theme-dark .inv-control.inv-status-active { background: #283b29; }
+.inventory-v3.theme-dark .inv-control.inv-status-expired.inv-status-active,
+.inventory-v3.theme-dark .inv-badge-expired { background: #4a2422; }
+.inventory-v3.theme-dark .inv-control.inv-status-soon.inv-status-active,
+.inventory-v3.theme-dark .inv-badge-soon { background: #4a3520; }
+.inventory-v3.theme-dark .inv-badge-safe { background: #213b24; }
+.inventory-v3.theme-dark .inv-badge-undated,
+.inventory-v3.theme-dark .inv-control.inv-reset { background: #302b26; }
+.inventory-v3.theme-dark .inv-badge-low { background: #3c3022; color: #f2c58e; }
+.inventory-v3.theme-dark .inv-skeleton-image,
+.inventory-v3.theme-dark .inv-skeleton-copy { background: #302b26; }
+.inventory-v3.theme-dark .inv-pick { border-color: #4a423a; }
+/* 搜索框占位符：深色下提亮到可读，浅色保持系统默认观感 */
+.inventory-v3.theme-dark .inv-placeholder { color: var(--warm-muted); }

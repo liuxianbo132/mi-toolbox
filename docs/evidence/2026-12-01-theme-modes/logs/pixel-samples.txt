@@ -1,0 +1,14 @@
+01-profile-follow-system-light.png           | 197x423   | nav #faf5ec | page #faf5ec | card #fffdfa | tab #fefbf6 | bottom #d6d5d2
+02-profile-system-light-forced-dark.png      | 197x423   | nav #171512 | page #171512 | card #24211d | tab #221f1b | bottom #969594
+03-tab-home-forced-dark.png                  | 197x423   | nav #1d1a16 | page #221e19 | card #1c1815 | tab #283b29 | bottom #878584
+04-tab-inventory-forced-dark.png             | 197x423   | nav #1b1815 | page #171512 | card #171512 | tab #221f1b | bottom #807f7d
+05-tab-medication-forced-dark.png            | 197x423   | nav #171512 | page #171512 | card #171512 | tab #221f1b | bottom #7b7b79
+06-tab-profile-forced-dark.png               | 197x423   | nav #171512 | page #171512 | card #24211d | tab #221f1b | bottom #7b7b79
+07-state-view-forced-dark.png                | 197x423   | nav #171512 | page #171512 | card #171512 | tab #171512 | bottom #797977
+08-profile-system-dark-forced-light.png      | 197x423   | nav #faf5ec | page #faf5ec | card #fffdfa | tab #fefbf6 | bottom #bcbab6
+09-state-view-forced-light.png               | 197x423   | nav #faf5ec | page #faf5ec | card #faf5ec | tab #faf5ec | bottom #dbd9d4
+10-profile-follow-system-dark.png            | 197x423   | nav #171512 | page #171512 | card #24211d | tab #221f1b | bottom #7b7b79
+11-profile-follow-system-light.png           | 197x423   | nav #faf5ec | page #faf5ec | card #fffdfa | tab #fefbf6 | bottom #bcbab6
+12-manual-dark-system-light.png              | 197x423   | nav #171512 | page #171512 | card #24211d | tab #221f1b | bottom #7b7b79
+13-manual-dark-system-dark.png               | 197x423   | nav #171512 | page #171512 | card #24211d | tab #221f1b | bottom #7b7b79
+14-restart-restore-dark.png                  | 197x423   | nav #171512 | page #171512 | card #24211d | tab #221f1b | bottom #969594

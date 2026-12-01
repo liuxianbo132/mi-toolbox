@@ -1,4 +1,4 @@
-<view class="page-root {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{largeText ? 'large-text' : ''}} {{themeClass}}">
 <state-view wx:if="{{loadState === 'loading'}}" title="正在加载物品" desc="整理批次与保质期信息，请稍候" compact="{{true}}" />
 
 <state-view wx:elif="{{loadState === 'error'}}" icon="/assets/icons/alertCircle-red.svg" title="物品信息暂时无法加载" desc="{{loadError}}" action-text="重新加载" bindaction="retryload" />

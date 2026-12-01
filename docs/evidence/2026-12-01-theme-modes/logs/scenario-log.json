@@ -1,0 +1,176 @@
+[
+  {
+    "name": "screenshot:01-profile-follow-system-light",
+    "at": "2026-12-01T05:13:10.168Z",
+    "file": "2026-12-01-theme-modes/shots/01-profile-follow-system-light.png"
+  },
+  {
+    "name": "A0 系统浅色 + 跟随系统",
+    "at": "2026-12-01T05:13:10.177Z",
+    "page": "pages/profile/profile",
+    "rootClass": "page-root viewport-page tab-page theme-light",
+    "mode": "system",
+    "theme": "light",
+    "system": "light"
+  },
+  {
+    "name": "screenshot:02-profile-system-light-forced-dark",
+    "at": "2026-12-01T05:13:11.332Z",
+    "file": "2026-12-01-theme-modes/shots/02-profile-system-light-forced-dark.png"
+  },
+  {
+    "name": "A1 系统浅色 + 强制深色",
+    "at": "2026-12-01T05:13:11.341Z",
+    "page": "pages/profile/profile",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light"
+  },
+  {
+    "name": "A2 tab home",
+    "at": "2026-12-01T05:13:15.793Z",
+    "page": "pages/home/home",
+    "tabClass": ""
+  },
+  {
+    "name": "screenshot:03-tab-home-forced-dark",
+    "at": "2026-12-01T05:13:16.436Z",
+    "file": "2026-12-01-theme-modes/shots/03-tab-home-forced-dark.png"
+  },
+  {
+    "name": "A2 tab inventory",
+    "at": "2026-12-01T05:13:20.938Z",
+    "page": "pages/inventory/inventory",
+    "tabClass": ""
+  },
+  {
+    "name": "screenshot:04-tab-inventory-forced-dark",
+    "at": "2026-12-01T05:13:21.580Z",
+    "file": "2026-12-01-theme-modes/shots/04-tab-inventory-forced-dark.png"
+  },
+  {
+    "name": "A2 tab medication",
+    "at": "2026-12-01T05:13:26.026Z",
+    "page": "pages/medication/medication",
+    "tabClass": ""
+  },
+  {
+    "name": "screenshot:05-tab-medication-forced-dark",
+    "at": "2026-12-01T05:13:26.664Z",
+    "file": "2026-12-01-theme-modes/shots/05-tab-medication-forced-dark.png"
+  },
+  {
+    "name": "A2 tab profile",
+    "at": "2026-12-01T05:13:31.097Z",
+    "page": "pages/profile/profile",
+    "tabClass": ""
+  },
+  {
+    "name": "screenshot:06-tab-profile-forced-dark",
+    "at": "2026-12-01T05:13:31.729Z",
+    "file": "2026-12-01-theme-modes/shots/06-tab-profile-forced-dark.png"
+  },
+  {
+    "name": "A3 state-view 深色",
+    "at": "2026-12-01T05:13:37.105Z",
+    "page": "pages/item/item",
+    "foundAction": false,
+    "actionText": ""
+  },
+  {
+    "name": "screenshot:07-state-view-forced-dark",
+    "at": "2026-12-01T05:13:37.749Z",
+    "file": "2026-12-01-theme-modes/shots/07-state-view-forced-dark.png"
+  },
+  {
+    "name": "screenshot:08-profile-system-dark-forced-light",
+    "at": "2026-12-01T05:13:43.563Z",
+    "file": "2026-12-01-theme-modes/shots/08-profile-system-dark-forced-light.png"
+  },
+  {
+    "name": "B1 系统深色 + 强制浅色",
+    "at": "2026-12-01T05:13:43.572Z",
+    "page": "pages/profile/profile",
+    "rootClass": "page-root viewport-page tab-page theme-light",
+    "mode": "light",
+    "theme": "light",
+    "system": "dark"
+  },
+  {
+    "name": "B2 state-view 浅色（系统深色）",
+    "at": "2026-12-01T05:13:48.939Z",
+    "foundAction": false,
+    "actionText": ""
+  },
+  {
+    "name": "screenshot:09-state-view-forced-light",
+    "at": "2026-12-01T05:13:49.571Z",
+    "file": "2026-12-01-theme-modes/shots/09-state-view-forced-light.png"
+  },
+  {
+    "name": "screenshot:10-profile-follow-system-dark",
+    "at": "2026-12-01T05:13:55.378Z",
+    "file": "2026-12-01-theme-modes/shots/10-profile-follow-system-dark.png"
+  },
+  {
+    "name": "C1 跟随系统 → 系统深色",
+    "at": "2026-12-01T05:13:55.386Z",
+    "page": "pages/profile/profile",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "system",
+    "theme": "dark",
+    "system": "dark"
+  },
+  {
+    "name": "screenshot:11-profile-follow-system-light",
+    "at": "2026-12-01T05:13:56.836Z",
+    "file": "2026-12-01-theme-modes/shots/11-profile-follow-system-light.png"
+  },
+  {
+    "name": "C2 跟随系统 → 系统浅色",
+    "at": "2026-12-01T05:13:56.843Z",
+    "page": "pages/profile/profile",
+    "rootClass": "page-root viewport-page tab-page theme-light",
+    "mode": "system",
+    "theme": "light",
+    "system": "light"
+  },
+  {
+    "name": "D1 手动深色，系统浅色",
+    "at": "2026-12-01T05:13:58.091Z",
+    "page": "pages/profile/profile",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light"
+  },
+  {
+    "name": "screenshot:12-manual-dark-system-light",
+    "at": "2026-12-01T05:13:58.744Z",
+    "file": "2026-12-01-theme-modes/shots/12-manual-dark-system-light.png"
+  },
+  {
+    "name": "D2 手动深色，系统深色",
+    "at": "2026-12-01T05:13:59.479Z",
+    "page": "pages/profile/profile",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "dark"
+  },
+  {
+    "name": "screenshot:13-manual-dark-system-dark",
+    "at": "2026-12-01T05:14:00.123Z",
+    "file": "2026-12-01-theme-modes/shots/13-manual-dark-system-dark.png"
+  },
+  {
+    "name": "E0 重启前",
+    "at": "2026-12-01T05:14:00.957Z",
+    "page": "pages/profile/profile",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "system": "light"
+  }
+]

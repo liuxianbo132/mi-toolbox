@@ -1,4 +1,4 @@
-<template name="large-text-setting">
+<template name="local-preferences">
   <view class="setting-row preference-row">
     <view class="setting-main">
       <view class="preference-title">大字模式</view>
@@ -6,15 +6,34 @@
     </view>
     <switch checked="{{largeText}}" color="#307041" aria-label="大字模式" bindchange="onlargetextchange" />
   </view>
+  <view class="setting-row setting-column">
+    <view class="setting-main">
+      <view class="preference-title">主题</view>
+      <view class="preference-hint">跟随系统时随系统深浅色切换 · 仅此设备</view>
+    </view>
+    <view class="theme-options" aria-role="radiogroup" aria-label="主题模式">
+      <button
+        wx:for="{{themeOptions}}"
+        wx:key="value"
+        class="theme-option {{themeMode === item.value ? 'theme-option-active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="onthemodechange"
+        hover-class="theme-option-pressed"
+        aria-role="radio"
+        aria-checked="{{themeMode === item.value}}"
+        aria-label="{{item.label}}"
+      >{{item.label}}</button>
+    </view>
+  </view>
 </template>
 
-<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page {{largeText ? 'large-text' : ''}} {{themeClass}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在读取家庭空间…</view>
 
   <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
     <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onwechatlogin" />
     <view class="settings-group signed-out-preferences">
-      <template is="large-text-setting" data="{{largeText: largeText}}" />
+      <template is="local-preferences" data="{{largeText: largeText, themeMode: themeMode, themeOptions: themeOptions}}" />
     </view>
   </view>
 
@@ -85,7 +104,7 @@
     <view class="settings-section">
       <view class="group-title">偏好与数据</view>
       <view class="settings-group">
-        <template is="large-text-setting" data="{{largeText: largeText}}" />
+        <template is="local-preferences" data="{{largeText: largeText, themeMode: themeMode, themeOptions: themeOptions}}" />
         <button wx:if="{{household}}" class="setting-row setting-button" loading="{{exportBusy}}" disabled="{{exportBusy}}" hover-class="row-hover" bindtap="chooseexport">
           <text class="setting-title">导出数据</text><text class="setting-detail">JSON / CSV</text><text class="entry-arrow">›</text>
         </button>

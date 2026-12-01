@@ -1,0 +1,511 @@
+[
+  {
+    "at": "2026-12-01T06:50:56.192Z",
+    "kind": "start",
+    "name": "start",
+    "rootClass": "page-root viewport-page tab-page theme-light",
+    "mode": "light",
+    "theme": "light",
+    "sys": "light",
+    "stored": "light",
+    "events": [],
+    "page": "pages/profile/profile"
+  },
+  {
+    "at": "2026-12-01T06:50:56.879Z",
+    "kind": "start-shot",
+    "name": "start",
+    "file": "2026-12-01-theme-modes/shots/live/01-start.png",
+    "pixels": {
+      "nav": "#faf5ec",
+      "page": "#faf5ec",
+      "card": "#fffdfa",
+      "tab": "#fefbf6",
+      "bottom": "#a9a9a9"
+    }
+  },
+  {
+    "at": "2026-12-01T06:50:57.520Z",
+    "kind": "set-mode",
+    "name": "forced-light",
+    "rootClass": "page-root viewport-page tab-page theme-light",
+    "mode": "light",
+    "theme": "light",
+    "sys": "light",
+    "stored": "light",
+    "events": [],
+    "page": "pages/profile/profile"
+  },
+  {
+    "at": "2026-12-01T06:50:58.157Z",
+    "kind": "set-mode-shot",
+    "name": "forced-light",
+    "file": "2026-12-01-theme-modes/shots/live/02-forced-light-baseline.png",
+    "pixels": {
+      "nav": "#faf5ec",
+      "page": "#faf5ec",
+      "card": "#fffdfa",
+      "tab": "#fefbf6",
+      "bottom": "#a9a9a9"
+    }
+  },
+  {
+    "at": "2026-12-01T07:02:30.362Z",
+    "kind": "transition",
+    "name": "system-light-to-dark",
+    "rootClass": "page-root viewport-page tab-page theme-light",
+    "mode": "light",
+    "theme": "light",
+    "sys": "dark",
+    "stored": "light",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      }
+    ],
+    "page": "pages/profile/profile",
+    "file": "2026-12-01-theme-modes/shots/live/03-system-light-to-dark.png",
+    "pixels": {
+      "nav": "#faf5ec",
+      "page": "#faf5ec",
+      "card": "#fffdfa",
+      "tab": "#fefbf6",
+      "bottom": "#a9a9a9"
+    }
+  },
+  {
+    "at": "2026-12-01T07:02:35.134Z",
+    "kind": "business-page-shot",
+    "name": "forced-light-inventory",
+    "rootClass": "page-root viewport-page tab-page inventory-v3 theme-light",
+    "mode": "light",
+    "theme": "light",
+    "sys": "dark",
+    "stored": "light",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      }
+    ],
+    "page": "pages/inventory/inventory",
+    "file": "2026-12-01-theme-modes/shots/live/04-forced-light-inventory.png",
+    "pixels": {
+      "nav": "#fbf2e7",
+      "page": "#faf5ec",
+      "card": "#faf5ec",
+      "tab": "#fefbf6",
+      "bottom": "#a9a9a9"
+    }
+  },
+  {
+    "at": "2026-12-01T07:02:35.668Z",
+    "kind": "set-mode",
+    "name": "follow-system",
+    "rootClass": "page-root viewport-page tab-page inventory-v3 theme-dark",
+    "mode": "system",
+    "theme": "dark",
+    "sys": "dark",
+    "stored": "system",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      }
+    ],
+    "page": "pages/inventory/inventory"
+  },
+  {
+    "at": "2026-12-01T07:02:40.346Z",
+    "kind": "set-mode-shot",
+    "name": "follow-system",
+    "file": "2026-12-01-theme-modes/shots/live/05-follow-system-dark.png",
+    "pixels": {
+      "nav": "#171512",
+      "page": "#171512",
+      "card": "#24211d",
+      "tab": "#221f1b",
+      "bottom": "#ababab"
+    }
+  },
+  {
+    "at": "2026-12-01T07:02:40.355Z",
+    "kind": "native-event",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "system",
+    "theme": "dark",
+    "sys": "dark",
+    "stored": "system",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      }
+    ],
+    "page": "pages/profile/profile"
+  },
+  {
+    "at": "2026-12-01T07:02:48.854Z",
+    "kind": "transition",
+    "name": "system-dark-to-light",
+    "rootClass": "page-root viewport-page tab-page theme-light",
+    "mode": "system",
+    "theme": "light",
+    "sys": "light",
+    "stored": "system",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      }
+    ],
+    "page": "pages/profile/profile",
+    "file": "2026-12-01-theme-modes/shots/live/06-system-dark-to-light.png",
+    "pixels": {
+      "nav": "#faf5ec",
+      "page": "#faf5ec",
+      "card": "#fffdfa",
+      "tab": "#fefbf6",
+      "bottom": "#a9a9a9"
+    }
+  },
+  {
+    "at": "2026-12-01T07:02:48.865Z",
+    "kind": "native-event",
+    "rootClass": "page-root viewport-page tab-page theme-light",
+    "mode": "system",
+    "theme": "light",
+    "sys": "light",
+    "stored": "system",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      }
+    ],
+    "page": "pages/profile/profile"
+  },
+  {
+    "at": "2026-12-01T07:03:22.719Z",
+    "kind": "transition",
+    "name": "system-light-to-dark",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "system",
+    "theme": "dark",
+    "sys": "dark",
+    "stored": "system",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      },
+      {
+        "theme": "dark",
+        "at": 1796108601261
+      }
+    ],
+    "page": "pages/profile/profile",
+    "file": "2026-12-01-theme-modes/shots/live/07-system-light-to-dark.png",
+    "pixels": {
+      "nav": "#171512",
+      "page": "#171512",
+      "card": "#24211d",
+      "tab": "#221f1b",
+      "bottom": "#ababab"
+    }
+  },
+  {
+    "at": "2026-12-01T07:03:23.247Z",
+    "kind": "set-mode",
+    "name": "manual-dark",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "sys": "dark",
+    "stored": "dark",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      },
+      {
+        "theme": "dark",
+        "at": 1796108601261
+      }
+    ],
+    "page": "pages/profile/profile"
+  },
+  {
+    "at": "2026-12-01T07:03:23.894Z",
+    "kind": "set-mode-shot",
+    "name": "manual-dark",
+    "file": "2026-12-01-theme-modes/shots/live/08-manual-dark-baseline.png",
+    "pixels": {
+      "nav": "#171512",
+      "page": "#171512",
+      "card": "#24211d",
+      "tab": "#221f1b",
+      "bottom": "#ababab"
+    }
+  },
+  {
+    "at": "2026-12-01T07:03:23.903Z",
+    "kind": "native-event",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "sys": "dark",
+    "stored": "dark",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      },
+      {
+        "theme": "dark",
+        "at": 1796108601261
+      }
+    ],
+    "page": "pages/profile/profile"
+  },
+  {
+    "at": "2026-12-01T07:03:38.674Z",
+    "kind": "transition",
+    "name": "system-dark-to-light",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "sys": "light",
+    "stored": "dark",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      },
+      {
+        "theme": "dark",
+        "at": 1796108601261
+      },
+      {
+        "theme": "light",
+        "at": 1796108617202
+      }
+    ],
+    "page": "pages/profile/profile",
+    "file": "2026-12-01-theme-modes/shots/live/09-system-dark-to-light.png",
+    "pixels": {
+      "nav": "#171512",
+      "page": "#171512",
+      "card": "#24211d",
+      "tab": "#221f1b",
+      "bottom": "#ababab"
+    }
+  },
+  {
+    "at": "2026-12-01T07:03:38.684Z",
+    "kind": "native-event",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "sys": "light",
+    "stored": "dark",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      },
+      {
+        "theme": "dark",
+        "at": 1796108601261
+      },
+      {
+        "theme": "light",
+        "at": 1796108617202
+      }
+    ],
+    "page": "pages/profile/profile"
+  },
+  {
+    "at": "2026-12-01T07:03:58.265Z",
+    "kind": "transition",
+    "name": "system-light-to-dark",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "sys": "dark",
+    "stored": "dark",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      },
+      {
+        "theme": "dark",
+        "at": 1796108601261
+      },
+      {
+        "theme": "light",
+        "at": 1796108617202
+      },
+      {
+        "theme": "dark",
+        "at": 1796108636815
+      }
+    ],
+    "page": "pages/profile/profile",
+    "file": "2026-12-01-theme-modes/shots/live/10-system-light-to-dark.png",
+    "pixels": {
+      "nav": "#171512",
+      "page": "#171512",
+      "card": "#24211d",
+      "tab": "#221f1b",
+      "bottom": "#ababab"
+    }
+  },
+  {
+    "at": "2026-12-01T07:03:58.284Z",
+    "kind": "native-event",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "sys": "dark",
+    "stored": "dark",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      },
+      {
+        "theme": "dark",
+        "at": 1796108601261
+      },
+      {
+        "theme": "light",
+        "at": 1796108617202
+      },
+      {
+        "theme": "dark",
+        "at": 1796108636815
+      }
+    ],
+    "page": "pages/profile/profile"
+  },
+  {
+    "at": "2026-12-01T07:04:01.252Z",
+    "kind": "transition",
+    "name": "system-dark-to-light",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "sys": "light",
+    "stored": "dark",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      },
+      {
+        "theme": "dark",
+        "at": 1796108601261
+      },
+      {
+        "theme": "light",
+        "at": 1796108617202
+      },
+      {
+        "theme": "dark",
+        "at": 1796108636815
+      },
+      {
+        "theme": "light",
+        "at": 1796108639839
+      }
+    ],
+    "page": "pages/profile/profile",
+    "file": "2026-12-01-theme-modes/shots/live/11-system-dark-to-light.png",
+    "pixels": {
+      "nav": "#171512",
+      "page": "#171512",
+      "card": "#24211d",
+      "tab": "#221f1b",
+      "bottom": "#ababab"
+    }
+  },
+  {
+    "at": "2026-12-01T07:04:01.262Z",
+    "kind": "native-event",
+    "rootClass": "page-root viewport-page tab-page theme-dark",
+    "mode": "dark",
+    "theme": "dark",
+    "sys": "light",
+    "stored": "dark",
+    "events": [
+      {
+        "theme": "dark",
+        "at": 1796108548870
+      },
+      {
+        "theme": "light",
+        "at": 1796108567288
+      },
+      {
+        "theme": "dark",
+        "at": 1796108601261
+      },
+      {
+        "theme": "light",
+        "at": 1796108617202
+      },
+      {
+        "theme": "dark",
+        "at": 1796108636815
+      },
+      {
+        "theme": "light",
+        "at": 1796108639839
+      }
+    ],
+    "page": "pages/profile/profile"
+  }
+]

@@ -40,7 +40,10 @@ async function verify() {
       showModal(options) { updateDialog = options },
       showToast(options) { updateToast = options },
     },
-    require() { return { cloud: { auth, database: { from() { return membershipQuery } } } } },
+    require(request) {
+      if (request === './utils/theme') return require('../utils/theme')
+      return { cloud: { auth, database: { from() { return membershipQuery } } } }
+    },
   })
   app.onLaunch()
   const sessionA = { user: { id: 'synthetic-a' } }

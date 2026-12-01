@@ -1,5 +1,6 @@
 const { cloud } = require('../../utils/cloud')
 const { toDateOnly } = require('../../utils/date')
+const theme = require('../../utils/theme')
 
 // 操作记录查看页（v2-brief Step4）：时间倒序，操作人 + 动作 + 物品名 + 数量 + 时间，limit 100
 const ACTION_LABEL = { create: '入库', open: '开封', use: '使用', use_up: '用完', discard: '报废', relocate: '调整位置' }
@@ -48,6 +49,7 @@ Page({
   },
 
   onShow() {
+    theme.applyPage(this)
     this.setData({ largeText: getApp().globalData.largeText })
     this.restore()
   },

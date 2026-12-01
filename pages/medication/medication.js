@@ -2,6 +2,7 @@ const { cloud } = require('../../utils/cloud')
 const { indexAllergyMatches } = require('../../utils/allergy')
 const { toDateOnly } = require('../../utils/date')
 const { itemIllustration } = require('../../utils/constants')
+const theme = require('../../utils/theme')
 
 const FREQ_LABEL = { daily: '每天', alternate_day: '隔天' }
 const PLAN_STATUS_LABEL = { active: '进行中', finished: '已结束', cancelled: '已取消' }
@@ -41,6 +42,7 @@ Page({
   },
 
   onShow() {
+    theme.applyPage(this)
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync('medication')
     this.setData({ largeText: getApp().globalData.largeText })

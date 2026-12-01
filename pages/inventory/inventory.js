@@ -2,6 +2,7 @@ const { cloud } = require('../../utils/cloud')
 const { CATEGORIES, categoryLabel, categoryIllustration, itemIllustration, petIllustration } = require('../../utils/constants')
 const { daysUntil, effectiveExpiry, urgencyLevel } = require('../../utils/date')
 const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity')
+const theme = require('../../utils/theme')
 
 const EXPIRY_LABELS = { expired: '过期', soon: '临期', safe: '未临期', urgent: '已过期及临期' }
 const CATEGORY_THUMBNAILS = { medicine: 'medicine-bottle', daily: 'shampoo' }
@@ -87,6 +88,7 @@ Page({
   },
 
   onShow() {
+    theme.applyPage(this, { customNav: true })
     this.setData({ largeText: getApp().globalData.largeText })
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync('inventory')

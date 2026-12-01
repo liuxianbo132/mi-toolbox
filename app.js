@@ -1,4 +1,5 @@
 const { cloud } = require('./utils/cloud')
+const theme = require('./utils/theme')
 
 App({
   sessionPromise: null,
@@ -8,9 +9,12 @@ App({
   globalData: {
     largeText: wx.getStorageSync('mi_large_text_v1') === 'large',
     myNickname: '',
+    themeMode: 'system',
+    theme: 'light',
   },
 
   onLaunch() {
+    this.initTheme()
     cloud.auth.onAuthStateChange((event, session) => {
       const uid = session && session.user && session.user.id
       this.storedUserId = uid || ''
@@ -36,6 +40,70 @@ App({
     updateManager.onUpdateFailed(() => {
       wx.showToast({ title: '更新下载失败，请稍后重新打开小程序', icon: 'none' })
     })
+  },
+
+  // 启动即恢复上次选择：system 按当前系统外观解析，light/dark 直接沿用存储值。
+  initTheme() {
+    const mode = theme.readMode()
+    this.globalData.themeMode = mode
+    this.globalData.theme = theme.resolveTheme(mode, theme.systemTheme())
+    if (typeof wx.onThemeChange !== 'function') return
+    wx.onThemeChange(({ theme: system }) => {
+      if (this.globalData.themeMode === 'system') {
+        this.applyResolvedTheme(theme.resolveTheme('system', system))
+        return
+      }
+      // 手动模式：系统变色后微信可能按 theme.json 重刷原生导航栏，
+      // 这里把用户的手动选择重新压回去（下一帧再补一次，覆盖框架自身的重绘）。
+      this.applyCurrentPage()
+      if (typeof setTimeout === 'function') setTimeout(() => this.applyCurrentPage(), 80)
+    })
+  },
+
+  getThemeMode() {
+    return this.globalData.themeMode
+  },
+
+  getTheme() {
+    return this.globalData.theme
+  },
+
+  // 设置页选中即写存储并立即应用到当前页面、原生导航栏和底部 tab。
+  setThemeMode(mode) {
+    const normalized = theme.writeMode(mode)
+    this.globalData.themeMode = normalized
+    this.applyResolvedTheme(theme.resolveTheme(normalized, theme.systemTheme()))
+    return normalized
+  },
+
+  applyResolvedTheme(resolved) {
+    if (resolved !== 'light' && resolved !== 'dark') return
+    this.globalData.theme = resolved
+    this.applyCurrentPage()
+  },
+
+  // 只刷新当前可见页：其它页面在各自 onShow 重新取值，避免一次性重绘所有页面。
+  applyCurrentPage() {
+    let pages = []
+    try {
+      pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
+    } catch (error) {
+      pages = []
+    }
+    const current = pages[pages.length - 1]
+    const resolved = this.globalData.theme
+    if (current) {
+      theme.applyPage(current)
+      return
+    }
+    if (typeof wx.setBackgroundColor === 'function') {
+      wx.setBackgroundColor({
+        backgroundColor: theme.palette(resolved).backgroundColor,
+        backgroundColorTop: theme.palette(resolved).backgroundColor,
+        backgroundColorBottom: theme.palette(resolved).backgroundColor,
+        fail() {},
+      })
+    }
   },
 
   setLargeText(enabled) {

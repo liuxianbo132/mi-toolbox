@@ -6,6 +6,7 @@ const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity'
 const { matchAllergies, hitsText, KIND_LABEL } = require('../../utils/allergy')
 const { parseOptionalDaysOrCount } = require('../../utils/inventory-fields')
 const { getEntryOptions, rememberEntryOptions } = require('../../utils/item-entry-options')
+const theme = require('../../utils/theme')
 
 // 契约：batches.status('active'|'used'|'discarded')
 const BATCH_STATUS_LABEL = { active: '在库', used: '已用完', discarded: '已报废' }
@@ -79,6 +80,7 @@ Page({
   },
 
   onShow() {
+    theme.applyPage(this)
     this.setData({ largeText: getApp().globalData.largeText })
     if (this.data.itemId) {
       this.loadAll()

@@ -1,5 +1,6 @@
 const { cloud } = require('../../utils/cloud')
 const { categoryLabel } = require('../../utils/constants')
+const theme = require('../../utils/theme')
 
 // 回收站（契约 v2.0 软删除）：物品组整体恢复 / 批次单条恢复；彻底删除走物理 DELETE
 function pad2(n) {
@@ -41,6 +42,7 @@ Page({
   },
 
   onShow() {
+    theme.applyPage(this)
     this.setData({ largeText: getApp().globalData.largeText })
     this.restore()
   },

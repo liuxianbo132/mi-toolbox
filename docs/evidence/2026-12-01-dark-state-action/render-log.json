@@ -1,0 +1,23 @@
+[
+  {
+    "scheme": "light",
+    "matchesDark": false,
+    "buttonBg": "rgb(48, 112, 65)",
+    "buttonColor": "rgb(255, 255, 255)",
+    "pageBg": "rgb(250, 245, 236)"
+  },
+  {
+    "scheme": "dark",
+    "matchesDark": true,
+    "buttonBg": "rgb(63, 113, 72)",
+    "buttonColor": "rgb(255, 255, 255)",
+    "pageBg": "rgb(23, 21, 18)"
+  },
+  {
+    "scheme": "dark",
+    "matchesDark": true,
+    "buttonBg": "rgb(145, 202, 140)",
+    "buttonColor": "rgb(255, 255, 255)",
+    "pageBg": "rgb(23, 21, 18)"
+  }
+]

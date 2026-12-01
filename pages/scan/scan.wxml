@@ -1,4 +1,4 @@
-<view class="page-root viewport-page {{largeText ? 'large-text' : ''}}">
+<view class="page-root viewport-page {{largeText ? 'large-text' : ''}} {{themeClass}}">
   <view class="viewport-task">
   <view class="card scan-card">
     <image class="scan-status-icon" src="/assets/icons/{{status === 'found' ? 'checkCircle-green' : status === 'error' ? 'alertCircle-red' : 'scan'}}.svg" mode="aspectFit" aria-hidden="true" />

@@ -8,7 +8,10 @@
    注：WXSS 不支持 :focus/:active 伪类，按压态由 hover-class 承载。
    ============================================================ */
 
-page {
+/* 主题作用域：解析后的 light|dark 由 JS 挂在页面根节点（.theme-light/.theme-dark），
+   page 同时保留浅色基线，保证任何页面在 JS 生效前也有正确底色。 */
+page,
+.theme-light {
   --color-primary: var(--warm-brand);
   --color-primary-ink: var(--warm-success);
   --color-primary-light: #e7f1e4;
@@ -563,6 +566,12 @@ page {
   padding-bottom: calc(90px + env(safe-area-inset-bottom));
 }
 
+/* 根节点铺满视口：内容不足一屏时页面底色由根节点承载，避免深色下露出浅色 page 底 */
+.page-root {
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
 .viewport-page {
   display: flex;
   flex-direction: column;
@@ -590,3 +599,66 @@ page {
 .v3-hero-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .v3-hero-art { width: 172rpx; height: 152rpx; flex: none; }
 .large-text .v3-hero-art { width: 124rpx; height: 124rpx; }
+
+/* 深色主题作用域：只替换语义角色，保留红=过期、橙=临期、绿=安全的业务含义。
+   跟随系统时由 app.js 在 onThemeChange 里重新解析；手动模式不受系统外观影响。 */
+.theme-dark {
+  /* 基础角色令牌 */
+  --warm-bg: #171512;
+  --warm-surface: #24211d;
+  --warm-apricot: #392e22;
+  --warm-brand: #8eb88d;
+  --warm-action: #3f7148;
+  --warm-ink: #f6eee6;
+  --warm-muted: #b9aca1;
+  --warm-danger: #ff8d85;
+  --warm-warning: #ffb66d;
+  --warm-success: #91ca8c;
+  --warm-shadow: 0 6rpx 17rpx rgba(0, 0, 0, .28);
+  /* 别名令牌必须在同一作用域重新声明：自定义属性在声明元素上完成 var() 替换，
+     只覆盖 --warm-* 不会改变 page 上已解析好的 --color-* 。 */
+  --color-primary: var(--warm-brand);
+  --color-primary-ink: var(--warm-success);
+  --color-bg: var(--warm-bg);
+  --color-card: var(--warm-surface);
+  --color-text-1: var(--warm-ink);
+  --color-text-3: var(--warm-muted);
+  /* 直接值令牌 */
+  --color-text-2: #d6c9be;
+  --color-border: #4a423a;
+  --color-primary-light: #283b29;
+  --color-primary-press: #b3d8aa;
+  --color-red: #ff8d85;
+  --color-red-bg: #4a2422;
+  --color-amber: #ffb66d;
+  --color-amber-bg: #4a3520;
+  --color-green: #91ca8c;
+  --color-green-bg: #213b24;
+  --shadow-card: 0 4rpx 14rpx rgba(0, 0, 0, .24);
+
+  /* 组件内只能用继承变量：空态实底按钮在深色下换深绿，白字才够对比度 */
+  --state-action-bg: #3f7148;
+  /* 自定义 tab 之外的共用组件局部令牌（浅色保持原字面值） */
+  --mode-track-bg: #2c2823;
+  --welcome-mark-bg: #392e22;
+  --welcome-desc-ink: #d6c9be;
+  --welcome-login-bg: #3f7148;
+  --welcome-login-busy-bg: #345b3c;
+  --welcome-link-ink: #d6c9be;
+  --welcome-error-ink: #ff8d85;
+  /* 首页/库存页顶部的暖色光晕与标题墨色（浅色下页面各自回退到原字面值） */
+  --glow-top: #1c1916;
+  --glow-mid: #221e19;
+  --glow-card: #2a241d;
+  --glow-accent: #3a2d20;
+  --card-border: #4a423a;
+  --home-ink: #f6eee6;
+  --home-ink-soft: #d6c9be;
+
+  background-color: var(--color-bg);
+  color: var(--color-text-1);
+}
+
+.theme-dark .btn-primary { background-color: var(--warm-action); }
+.theme-dark .btn-ghost,
+.theme-dark .ipt { background-color: #2c2823; color: var(--warm-ink); }

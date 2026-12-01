@@ -1,4 +1,4 @@
-<view class="page-root {{authState === 'ready' && contentState === 'ready' && !contentLimited && !itemRows.length && !batchRows.length ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'ready' && contentState === 'ready' && !contentLimited && !itemRows.length && !batchRows.length ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在读取家庭信息…</view>
   <view wx:elif="{{authState === 'signed-out'}}" class="card center-hint">请先登录后查看</view>
   <view wx:elif="{{authState === 'no-household'}}" class="card center-hint">请先在首页创建或加入家庭</view>

@@ -1,0 +1,9 @@
+dark configuration present in this workspace: true
+state-view dark override present: true
+tokens: light --warm-success=#307041 --warm-action=#4f855a --warm-surface=#fffdfa
+tokens: dark  --warm-success=#91ca8c --warm-action=#3f7148 --warm-surface=#24211d
+WCAG 2.x contrast (AA normal text = 4.5:1, AA large = 3:1):
+  light .state-action (unchanged)    #FFFFFF on #307041  5.97:1
+  dark .state-action before fix      #FFFFFF on #91ca8c  1.90:1
+  dark .state-action after fix       #FFFFFF on #3f7148  5.73:1
+  dark button vs dark card surface   #3f7148 on #24211d  2.80:1

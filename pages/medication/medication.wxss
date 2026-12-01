@@ -40,7 +40,18 @@
 .progress-fraction { display: block; font-size: 52rpx; font-weight: 700; line-height: 1.1; }
 .large-text .progress-fraction { font-size: 58rpx; }
 .medication-group .dose-missed { background: #fff3ee; }
-.progress-track { margin-top: var(--space-2); }
+.progress-track {
+  margin-top: var(--space-2);
+  height: 10rpx;
+  overflow: hidden;
+  border-radius: 999rpx;
+  background: var(--color-primary-light);
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: var(--warm-success);
+}
 .progress-missed {
   display: block;
   margin-top: var(--space-1);
@@ -198,3 +209,10 @@
 .large-text .plan-status { font-size: 28rpx; }
 .large-text .medication-control { font-size: 28rpx; }
 .large-text .medication-link { font-size: 34rpx; min-height: 104rpx; }
+
+/* 深色模式：漏服行沿用红=过期的语义，改为深红底 + 左侧红色标记，保持浅色口径不变。
+   用 .theme-dark 作用域而不是 @media，强制浅色时不会被系统深色影响。 */
+.theme-dark .medication-group .dose-missed {
+  background: #331f1e;
+  box-shadow: inset 4rpx 0 0 var(--color-red);
+}

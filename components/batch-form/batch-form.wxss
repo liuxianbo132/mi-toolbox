@@ -2,7 +2,7 @@
 
 .bf-mode {
   display: flex;
-  background: #F0F2F5;
+  background: var(--mode-track-bg, #F0F2F5);
   border-radius: var(--radius-sm);
   padding: 6rpx;
   margin-bottom: 20rpx;

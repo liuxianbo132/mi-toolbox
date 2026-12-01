@@ -1,4 +1,5 @@
 const { cloud } = require('../../utils/cloud')
+const theme = require('../../utils/theme')
 
 Page({
   data: {
@@ -12,6 +13,10 @@ Page({
 
   onLoad() {
     this.setData({ largeText: getApp().globalData.largeText })
+  },
+
+  onShow() {
+    theme.applyPage(this)
   },
 
   onUnload() {

@@ -6,7 +6,7 @@ const tabs = [
 ]
 
 Component({
-  data: { tabs, selected: '', largeText: false, overlayHidden: false },
+  data: { tabs, selected: '', largeText: false, overlayHidden: false, theme: 'light' },
   lifetimes: {
     attached() {
       const pages = getCurrentPages()
@@ -17,7 +17,18 @@ Component({
   },
   methods: {
     sync(selected) {
-      this.setData({ selected, largeText: getApp().globalData.largeText, overlayHidden: false })
+      const app = getApp()
+      this.setData({
+        selected,
+        largeText: app.globalData.largeText,
+        theme: typeof app.getTheme === 'function' ? app.getTheme() : 'light',
+        overlayHidden: false,
+      })
+    },
+    // 主题切换时只刷新 tab 自身，不重置选中态与浮层状态
+    syncTheme(theme) {
+      const next = theme === 'dark' ? 'dark' : 'light'
+      if (next !== this.data.theme) this.setData({ theme: next })
     },
     setOverlayHidden(overlayHidden) {
       this.setData({ overlayHidden })

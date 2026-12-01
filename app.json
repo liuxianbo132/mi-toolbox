@@ -49,10 +49,15 @@
   },
   "window": {
     "navigationBarTitleText": "小咪工具箱",
-    "navigationBarBackgroundColor": "#faf5ec",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#faf5ec"
+    "navigationBarBackgroundColor": "@navigationBarBackgroundColor",
+    "navigationBarTextStyle": "@navigationBarTextStyle",
+    "backgroundColor": "@backgroundColor",
+    "backgroundColorTop": "@backgroundColor",
+    "backgroundColorBottom": "@backgroundColor",
+    "backgroundTextStyle": "@backgroundTextStyle"
   },
+  "darkmode": true,
+  "themeLocation": "theme.json",
   "sitemapLocation": "sitemap.json",
   "style": "v2"
 }

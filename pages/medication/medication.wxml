@@ -1,4 +1,4 @@
-<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page {{largeText ? 'large-text' : ''}} {{themeClass}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在加载家庭用药…</view>
 
   <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
@@ -29,7 +29,9 @@
           <view><text>已确认</text><text class="progress-fraction">{{progress.taken}} / {{timeline.length}}</text></view>
           <text class="progress-pending">{{progress.pending}} 项待确认</text>
         </view>
-        <progress wx:if="{{timeline.length}}" class="progress-track" percent="{{progress.percent}}" stroke-width="5" activeColor="#307041" backgroundColor="#e7f1e4" />
+        <view wx:if="{{timeline.length}}" class="progress-track" aria-hidden="true">
+          <view class="progress-fill" style="width: {{progress.percent}}%"></view>
+        </view>
         <text wx:if="{{progress.missed}}" class="progress-missed">{{progress.missed}} 项标记漏服</text>
         </view>
         <image class="v3-hero-art" src="/assets/illustrations/v3/mascot/mascot-medication-nurse.png" mode="aspectFit" aria-hidden="true" />

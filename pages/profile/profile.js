@@ -1,10 +1,13 @@
 const { cloud } = require('../../utils/cloud')
 const { buildFamilyExport, writeAndShare } = require('../../utils/export')
+const theme = require('../../utils/theme')
 
 function dateStamp(date) {
   const part = (n) => String(n).padStart(2, '0')
   return String(date.getFullYear()) + part(date.getMonth() + 1) + part(date.getDate())
 }
+
+const THEME_OPTIONS = ['system', 'light', 'dark'].map((value) => ({ value, label: theme.THEME_LABELS[value] }))
 
 Page({
   data: {
@@ -27,15 +30,26 @@ Page({
     loginError: '',
     loginLoading: false,
     largeText: false,
+    themeOptions: THEME_OPTIONS,
+    themeMode: 'system',
     exportBusy: false,
     lastExportName: '',
   },
 
   onShow() {
+    theme.applyPage(this)
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync('profile')
-    this.setData({ largeText: getApp().globalData.largeText })
+    this.setData({ largeText: getApp().globalData.largeText, themeMode: getApp().getThemeMode() })
     this.restore()
+  },
+
+  // 选中即写本地存储并立即应用到当前页面、原生导航栏与底部 tab
+  onthemodechange(e) {
+    const mode = e.currentTarget.dataset.value
+    if (theme.THEME_MODES.indexOf(mode) < 0 || mode === this.data.themeMode) return
+    getApp().setThemeMode(mode)
+    this.setData({ themeMode: mode })
   },
 
   onlargetextchange(e) {

@@ -1,0 +1,691 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>dark-after</title><style>
+html, body { min-height: 100%; margin: 0; }
+body { display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+button { border: 0; font: inherit; } /* approximate WeChat <button> defaults for this static render */
+/* ============================================================
+   小咪工具箱 · 全局样式与设计令牌（Apple 风格 · Unslop 精修版）
+   参考 Apple HIG / iOS 17 系统色：
+   - 暖奶油底色、暖杏品牌区和鼠尾草绿主操作
+   - 语义三色映射固定（不得翻转，测试断言依赖）：
+     red=过期·危险 / amber=临期·注意 / green=安全·在库
+   - 圆角 10/20/14px；触控目标 44px
+   注：WXSS 不支持 :focus/:active 伪类，按压态由 hover-class 承载。
+   ============================================================ */
+
+body {
+  --color-primary: var(--warm-brand);
+  --color-primary-ink: var(--warm-success);
+  --color-primary-light: #e7f1e4;
+  --color-primary-press: #245732;
+  --color-bg: var(--warm-bg);
+  --color-card: var(--warm-surface);
+  --color-text-1: var(--warm-ink);
+  --color-text-2: #5e534a;
+  --color-text-3: var(--warm-muted);
+  --color-border: #ede1d4;
+  /* 语义三色（映射固定，不得翻转） */
+  --color-red: #C4271E;
+  --color-red-bg: #FFEAE9;
+  --color-amber: #A85600;
+  --color-amber-bg: #FFF2E0;
+  --color-green: #1E7B34;
+  --color-green-bg: #E6F7EB;
+  /* 圆角 · Apple 体系 */
+  --radius-sm: 5px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --touch-target: 44px;
+  /* 间距体系（4pt 网格） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  /* 字号层级（iOS type scale） */
+  --font-xs: 11px;
+  --font-sm: 13px;
+  --font-md: 14px;
+  --font-lg: 16px;
+  --font-xl: 22px;
+  /* 阴影 · 极轻（iOS 以分层与留白表达高度，不用重阴影） */
+  --shadow-card: 0 2px 7px rgba(111, 68, 35, 0.08);
+
+  background-color: var(--color-bg);
+  font-size: var(--font-md);
+  color: var(--color-text-1);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== 卡片（iOS 分组卡片：大圆角 + 极轻阴影） ===== */
+
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin: var(--space-2) var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+
+/* 全局交互反馈与统一页面节奏 */
+button { transition: opacity 0.15s ease, background-color 0.15s ease; }
+input, picker { box-sizing: border-box; }
+.hint-sm { line-height: 1.6; }
+
+/* ===== 按钮（Apple 触控尺寸 44px，圆角 10px，按压轻压） ===== */
+
+.btn-primary,
+.btn-ghost,
+.btn-warn,
+.btn-danger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  line-height: 1.25;
+  padding: 0 var(--space-4);
+  font-size: var(--font-lg);
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+/* mini 按钮：紧凑尺寸，同样 flex 居中（覆盖 button 默认行高导致的偏上） */
+button[size="mini"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  line-height: 1.25;
+  padding: 0 10px;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  margin: 0;
+}
+
+.btn-primary {
+  background: var(--color-primary-ink);
+  color: #FFFFFF;
+  border-radius: 499.5px;
+}
+
+.btn-ghost {
+  background: rgba(120, 120, 128, 0.12);
+  color: #3C3C43;
+}
+
+.btn-warn {
+  background: var(--color-amber-bg);
+  color: var(--color-amber);
+}
+
+.btn-danger {
+  background: var(--color-red-bg);
+  color: var(--color-red);
+}
+
+.btn-primary::after,
+.btn-ghost::after,
+.btn-warn::after,
+.btn-danger::after {
+  border: none;
+}
+
+.button-hover {
+  opacity: 0.82;
+}
+
+/* 统一禁用态：所有自定义按钮类在 disabled 时降透明度并去饱和，
+   避免禁用按钮看起来仍可点击（HIG：控件状态必须可感知） */
+.btn-primary[disabled],
+.btn-ghost[disabled],
+.btn-warn[disabled],
+.btn-danger[disabled],
+button[size="mini"][disabled] {
+  opacity: 0.45;
+  filter: saturate(0.4);
+  color: var(--color-text-2);
+}
+
+/* ===== 语义标签（映射固定：red=过期·危险，amber=临期·注意，green=安全·在库） ===== */
+
+.tag-red,
+.tag-amber,
+.tag-green {
+  border-radius: var(--radius-sm);
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag-red {
+  background: var(--color-red-bg);
+  color: var(--color-red);
+}
+
+.tag-amber {
+  background: var(--color-amber-bg);
+  color: var(--color-amber);
+}
+
+.tag-green {
+  background: var(--color-green-bg);
+  color: var(--color-green);
+}
+
+/* ===== 表单 ===== */
+
+.card-title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text-1);
+  margin-bottom: var(--space-3);
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.ipt {
+  flex: 1;
+  min-height: 44px;
+  background: rgba(120, 120, 128, 0.08);
+  border: 0.5px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  font-size: var(--font-md);
+  color: var(--color-text-1);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.f-label {
+  width: 66px;
+  color: var(--color-text-2);
+  font-size: var(--font-sm);
+  flex-shrink: 0;
+}
+
+/* ===== 登录态与状态占位 ===== */
+
+.center {
+  padding: 100px 0;
+  text-align: center;
+  color: var(--color-text-3);
+  font-size: var(--font-sm);
+}
+
+.login-card {
+  margin-top: 100px;
+  text-align: center;
+}
+
+.login-btn {
+  width: 80%;
+}
+
+.app-title {
+  font-size: var(--font-xl);
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.app-sub {
+  color: var(--color-text-3);
+  margin-bottom: 20px;
+}
+
+.err {
+  display: block;
+  color: var(--color-red);
+  margin-top: var(--space-2);
+  font-size: var(--font-xs);
+}
+
+/* ===== 分区与版块（看板/库存/详情共用） ===== */
+
+.zone {
+  margin-top: var(--space-2);
+}
+
+.zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.zone-title {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-text-3);
+  letter-spacing: 0.2px;
+}
+
+.zone-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.dot-red {
+  background: #FF3B30;
+}
+
+.dot-amber {
+  background: #FF9500;
+}
+
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--color-primary-light);
+  color: var(--color-primary-ink);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px 1px 2px;
+  font-size: var(--font-xs);
+  font-weight: 500;
+}
+
+.chip-ico {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+/* 品类选择器：小插画 + 文字（替代 emoji） */
+.cat-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.picker-ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+/* ===== 过敏冲突提示（三处页面共用） ===== */
+
+.conflict-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) 10px;
+  font-size: var(--font-xs);
+  line-height: 1.6;
+  margin-bottom: var(--space-2);
+}
+
+.conflict-danger {
+  background: var(--color-red-bg);
+  color: var(--color-red);
+}
+
+.conflict-warn {
+  background: var(--color-amber-bg);
+  color: var(--color-amber);
+}
+
+/* ===== 空态（图标位 + 文案层级） ===== */
+
+.center-hint {
+  text-align: center;
+  color: var(--color-text-3);
+  padding: 30px var(--space-3);
+  font-size: var(--font-sm);
+  line-height: 1.7;
+}
+
+.card + .card { margin-top: var(--space-3); }
+
+/* ===== 统一按压反馈与状态视图 ===== */
+.row-hover {
+  background: var(--color-primary-light);
+}
+
+.state-card {
+  margin: var(--space-4) var(--space-3);
+  text-align: center;
+}
+.state-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+}
+.state-title {
+  margin-top: var(--space-2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-1);
+}
+.state-desc {
+  margin-top: var(--space-1);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-2);
+}
+.state-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px 14px 14px;
+  font-size: 13px;
+  color: var(--color-text-2);
+}
+.data-note {
+  margin: 6px var(--space-4) 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-2);
+}
+
+/* 本机偏好：大字模式只调整字号、行距与触控尺寸，不缩放页面布局。 */
+.large-text { font-size: 17px; line-height: 1.55; }
+.large-text .card-title,
+.large-text .section-title,
+.large-text .detail-name,
+.large-text .hero-title,
+.large-text .hero-sub,
+.large-text .row-name,
+.large-text .row-sub,
+.large-text .quick-label,
+.large-text .stat-label,
+.large-text .item-name,
+.large-text .dose-name,
+.large-text .plan-name,
+.large-text .member-name,
+.large-text .preference-title { font-size: 19px; line-height: 1.4; }
+.large-text .item-meta,
+.large-text .dose-meta,
+.large-text .plan-meta,
+.large-text .member-meta,
+.large-text .rec-meta,
+.large-text .rec-time,
+.large-text .hint-sm,
+.large-text .form-hint,
+.large-text .preference-hint,
+.large-text .center-hint { font-size: 14px; line-height: 1.6; }
+.large-text .label,
+.large-text .f-label,
+.large-text .loc-badge,
+.large-text .filter-value,
+.large-text .tag-red,
+.large-text .tag-amber,
+.large-text .tag-green { font-size: 14px; }
+.large-text .ipt,
+.large-text input,
+.large-text picker { font-size: 16px; }
+.large-text .btn-primary,
+.large-text .btn-ghost,
+.large-text .btn-warn,
+.large-text .btn-danger { min-height: 50px; font-size: 17px; line-height: 1.35; }
+.large-text button[size="mini"] { min-height: 44px; padding-right: 12px; padding-left: 12px; font-size: 14px; }
+.large-text .item-row,
+.large-text .dose-row,
+.large-text .plan-row,
+.large-text .rec-row,
+.large-text .loc-row,
+.large-text .member-row,
+.large-text .allergen-row,
+.large-text .quick-item { min-height: 52px; }
+.large-text .hero-title { font-size: 26px; }
+.large-text .hero-sub,
+.large-text .row-sub { font-size: 15px; }
+.large-text .row-name { font-size: 19px; }
+/* 详情主标题普通态为 22px，必须高于而非低于普通态 */
+.large-text .detail-name { font-size: 26px; line-height: 1.3; }
+.large-text .state-title { font-size: 17px; }
+.large-text .quick-label,
+.large-text .stat-label { font-size: 14px; }
+.large-text .filter-row { flex-wrap: wrap; }
+.large-text .filter-picker { min-width: 46%; }
+.large-text .limit-hint { font-size: 14px; line-height: 1.6; }
+
+/* 大字模式下仍带显式小字号的二级信息与状态标签 */
+.large-text .alert-text,
+.large-text .dose-time,
+.large-text .batch-line,
+.large-text .plan-line-title,
+.large-text .link-allergen,
+.large-text .allergen-name,
+.large-text .loc-name,
+.large-text .rec-item,
+.large-text .empty-text {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.large-text .section-more,
+.large-text .zone-title,
+.large-text .row-tag,
+.large-text .empty-hint,
+.large-text .empty-inline,
+.large-text .streak-text,
+.large-text .streak-hint,
+.large-text .divider,
+.large-text .loc-entry,
+.large-text .group-head,
+.large-text .batch-sub,
+.large-text .plan-line-meta,
+.large-text .opened-tag,
+.large-text .bc-qty,
+.large-text .bc-loc,
+.large-text .fold-arrow,
+.large-text .plan-freq,
+.large-text .rec-open,
+.large-text .rec-ghost,
+.large-text .self-tag,
+.large-text .member-empty,
+.large-text .scan-code,
+.large-text .recognize-hint {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   大字模式补录（2026-11-23）
+   目的：收口后新增的页面与 class 未进入上方枚举，此处只追加新选择器，
+   不改动任何既有规则（保持 11 个已验收页面的效果不变）。
+   分组：① 标题/名称 ② 辅助/说明 ③ 数字/统计 ④ 触控/行高 ⑤ 布局保护。
+   铁律：仅调字号、行距、触控高度与必要内距；不放大图标/进度条/分隔线，
+   不使用 transform 缩放。
+   ============================================================ */
+
+/* ① 标题 / 名称 */
+.large-text .entry-row { font-size: 19px; line-height: 1.4; }
+
+/* ② 辅助 / 说明（依从率图例、错误提示、低库存提醒、记录概览与筛选说明） */
+.large-text .legend-item,
+.large-text .err-text,
+.large-text .restock-text,
+.large-text .sum-label,
+.large-text .ratio-label,
+.large-text .summary-hint,
+.large-text .filter-note { font-size: 14px; line-height: 1.6; }
+
+/* ③ 数字 / 统计（保持层级同时避免撑破卡片） */
+.large-text .sum-num { font-size: 23px; line-height: 1.15; }
+.large-text .ratio-value { font-size: 14px; line-height: 1.4; }
+.large-text .stat-num { font-size: 26px; line-height: 1.15; }
+
+/* ④ 触控 / 行高 */
+.large-text .missed-row,
+.large-text .trash-row,
+.large-text .trash-entry { min-height: 52px; }
+.large-text .range-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+/* 首页 dose-row 页面基础值为 58px，高于全局 52px，用更高优先级避免大字模式反而变矮 */
+.large-text .row.dose-row { min-height: 62px; }
+/* 昵称输入框在页面级固定 32px / 13px，大字模式下补回触控高度 */
+.large-text .nickname-row .ipt { min-height: 44px; font-size: 16px; }
+
+/* ⑤ 布局保护（chip 不外扩换行、插画随字微调、柱状图日期不重叠） */
+.large-text .rec-chip { font-size: 13px; line-height: 1.4; padding: 5px 11px; }
+.large-text .item-illu { width: 38px; height: 38px; }
+.large-text .dose-status { gap: 5px; }
+/* 依从率页把 .bar-label 固定在 11px，需用更深选择器覆盖，并放宽单格避免日期挤在一起 */
+.large-text .chart-box .bar-label { font-size: 13px; line-height: 1.35; margin-top: 4px; }
+.large-text .bar-cell { min-width: 36px; }
+
+/* P0-2 新增状态提示（2026-11-24）：禁用药物不可打卡文字 */
+.large-text .dose-forbid-text { font-size: 14px; line-height: 1.5; }
+
+/* V3 home and navigation palette. */
+body {
+  --warm-bg: #faf5ec;
+  --warm-surface: #fffdfa;
+  --warm-apricot: #fce4c7;
+  --warm-brand: #63956b;
+  --warm-action: #4f855a;
+  --warm-ink: #332b25;
+  --warm-muted: #73675e;
+  --warm-danger: #b82f29;
+  --warm-warning: #9a5100;
+  --warm-success: #307041;
+  --warm-shadow: 0 3px 8.5px rgba(111, 68, 35, .12);
+}
+.tab-page {
+  padding-bottom: 90px;
+  padding-bottom: calc(90px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+
+.viewport-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+.viewport-center, .viewport-task {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 14px var(--space-4) calc(38px + env(safe-area-inset-bottom));
+}
+.tab-page .viewport-center { padding-bottom: 28px; }
+.viewport-task { padding-bottom: calc(19px + env(safe-area-inset-bottom)); }
+
+.v3-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: linear-gradient(135deg, var(--warm-apricot), var(--warm-surface));
+}
+.v3-hero-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.v3-hero-art { width: 86px; height: 76px; flex: none; }
+.large-text .v3-hero-art { width: 62px; height: 62px; }
+
+/* 深色模式只替换语义角色，保留红=过期、橙=临期、绿=安全的业务含义。 */
+@media (prefers-color-scheme: dark) {
+  body {
+    --warm-bg: #171512;
+    --warm-surface: #24211d;
+    --warm-apricot: #392e22;
+    --warm-brand: #8eb88d;
+    --warm-action: #3f7148;
+    --warm-ink: #f6eee6;
+    --warm-muted: #b9aca1;
+    --warm-danger: #ff8d85;
+    --warm-warning: #ffb66d;
+    --warm-success: #91ca8c;
+    --warm-shadow: 0 3px 8.5px rgba(0, 0, 0, .28);
+    --color-primary-light: #283b29;
+    --color-primary-press: #b3d8aa;
+    --color-text-2: #d6c9be;
+    --color-border: #4a423a;
+    --color-red: #ff8d85;
+    --color-red-bg: #4a2422;
+    --color-amber: #ffb66d;
+    --color-amber-bg: #4a3520;
+    --color-green: #91ca8c;
+    --color-green-bg: #213b24;
+    --shadow-card: 0 2px 7px rgba(0, 0, 0, .24);
+  }
+  .btn-primary { background-color: var(--warm-action); }
+  .btn-ghost, .ipt { background-color: #2c2823; color: var(--warm-ink); }
+}
+
+.state-card {
+  padding: 24px 16px;
+  text-align: center;
+  background: var(--color-card, #FFFFFF);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow-card, 0 1px 6px rgba(0, 0, 0, 0.04));
+}
+.state-card.is-compact {
+  padding: 16px 12px;
+}
+.state-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+}
+.state-illustration {
+  width: 100px;
+  height: 100px;
+}
+.state-title {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-1, #1C1C1E);
+}
+.state-desc {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-2, #5F5F64);
+}
+.state-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  min-height: 44px;
+  margin: 10px auto 0;
+  padding: 0 12px;
+  border-radius: 499.5px;
+  background: var(--color-primary-ink, #307041);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.state-action::after { border: none; }
+/* 深色模式：--color-primary-ink 映射为浅绿 #91ca8c，白字对比度仅 1.90:1；
+   改用实底操作令牌 --warm-action(#3f7148) 提升到 5.73:1，浅色外观保持不变。 */
+@media (prefers-color-scheme: dark) {
+  .state-action {
+    background: var(--warm-action, #3f7148);
+  }
+}
+
+</style></head><body>
+<div class="state-card">
+  <div class="state-title">家里还没有库存记录</div>
+  <div class="state-desc">和小咪一起记下第一件物品吧</div>
+  <button class="state-action" size="mini">添加物品</button>
+</div></body></html>

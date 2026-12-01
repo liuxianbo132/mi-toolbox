@@ -1,4 +1,4 @@
-<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page inventory-v3 {{largeText ? 'large-text' : ''}}" style="padding-top: {{authState === 'signed-out' ? brandTop : 0}}px">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} tab-page inventory-v3 {{largeText ? 'large-text' : ''}} {{themeClass}}" style="padding-top: {{authState === 'signed-out' ? brandTop : 0}}px">
   <view wx:if="{{authState !== 'signed-out'}}" class="inv-brand" style="padding-top: {{brandTop}}px; padding-right: {{brandRight}}px">
     <image class="inv-avatar" src="/assets/illustrations/v3/mascot/home-brand-avatar.png" mode="aspectFit" aria-hidden="true" />
     <view class="inv-brand-copy">
@@ -30,7 +30,7 @@
       <view class="inv-search-row">
         <view class="inv-search">
           <image class="inv-search-icon" src="/assets/icons/inventory-find.svg" aria-hidden="true" />
-          <input class="inv-input" aria-label="搜索物品名称、品牌、规格或条码" placeholder="搜索物品名称、品牌" value="{{searchText}}" bindinput="onSearchInput" bindconfirm="submitSearch" confirm-type="search" />
+          <input class="inv-input" aria-label="搜索物品名称、品牌、规格或条码" placeholder="搜索物品名称、品牌" placeholder-class="inv-placeholder" value="{{searchText}}" bindinput="onSearchInput" bindconfirm="submitSearch" confirm-type="search" />
           <button wx:if="{{searchText}}" class="inv-control inv-clear-search" aria-label="清空搜索" bindtap="clearSearch">×</button>
         </view>
         <button class="inv-control inv-scan" bindtap="gobarcode" aria-label="扫码录入"><image class="inv-scan-icon" src="/assets/icons/scan.svg" aria-hidden="true" /></button>

@@ -1,0 +1,10 @@
+{
+  "phase": "before",
+  "at": "2026-12-01T05:14:39.256Z",
+  "page": "pages/profile/profile",
+  "mode": "dark",
+  "theme": "dark",
+  "system": "light",
+  "rootClass": "page-root viewport-page tab-page theme-dark",
+  "storedMode": "dark"
+}

@@ -1,5 +1,6 @@
 const { cloud } = require('../../utils/cloud')
 const { locationsAccess } = require('../../utils/data-access')
+const theme = require('../../utils/theme')
 
 // 存放位置管理（v2-brief Step2）：列表 + 新增 + 改名 + 删除
 // 删除策略（契约 v1.8）：直接删除位置记录；相关批次保留悬空 location_id，界面显示为「未指定」
@@ -24,6 +25,10 @@ Page({
   onLoad() {
     this.setData({ largeText: getApp().globalData.largeText })
     this.restore()
+  },
+
+  onShow() {
+    theme.applyPage(this)
   },
 
   async restore() {

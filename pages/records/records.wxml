@@ -1,4 +1,4 @@
-<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
 <view wx:if="{{authState === 'checking'}}" class="center">正在读取家庭信息…</view>
 
 <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">

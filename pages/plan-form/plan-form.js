@@ -3,6 +3,7 @@ const { buildDoseTimes, courseDays, MAX_COURSE_DAYS } = require('../../utils/pla
 const { matchAllergies, hitsText, hasForbidden } = require('../../utils/allergy')
 const { toDateOnly } = require('../../utils/date')
 const { makeRequestId } = require('../../utils/request-id')
+const theme = require('../../utils/theme')
 
 const THRESHOLD_OPTIONS = Array.from({ length: 23 }, (_, index) => String(10 + index * 5))
 const SAVE_ERRORS = {
@@ -58,6 +59,10 @@ Page({
       lockedItemId: options.item_id || null,
     })
     this.restore()
+  },
+
+  onShow() {
+    theme.applyPage(this)
   },
 
   onUnload() {
