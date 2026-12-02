@@ -43,8 +43,11 @@
 
     <view class="card allergy-group">
       <view class="card-title">添加过敏原</view>
-      <picker wx:if="{{categoryReady}}" range="{{categories}}" range-key="label" disabled="{{saving || loadState !== 'ready'}}" bindchange="onCategoryChange" aria-label="选择过敏原分类">
-        <view class="ipt">{{categoryIndex < 0 ? '选择分类' : categories[categoryIndex].label}}</view>
+      <picker wx:if="{{categoryReady}}" class="allergy-picker" range="{{categories}}" range-key="label" disabled="{{saving || loadState !== 'ready'}}" bindchange="onCategoryChange" aria-label="选择过敏原分类">
+        <view class="ipt allergy-picker-field">
+          <text class="{{categoryIndex < 0 ? 'allergy-placeholder' : ''}}">{{categoryIndex < 0 ? '选择分类' : categories[categoryIndex].label}}</text>
+          <text class="allergy-picker-arrow" aria-hidden="true">›</text>
+        </view>
       </picker>
       <view wx:elif="{{loadState === 'ready'}}" class="form-hint">服务更新后可补选分类。现在登记的记录仍会参与用药风险核对。</view>
       <view class="form-row allergy-entry">

@@ -5,6 +5,9 @@ function createLocalClient(wx, baseUrl) {
     if (!baseUrl) return Promise.resolve({ data: null, error: { message: '请在微信开发者工具中打开本地开发项目' } })
     const header = token ? { Authorization: 'Bearer ' + token } : {}
     if (data !== undefined) header['content-type'] = 'application/json'
+    // wx.request 无 body 时仍默认带 application/json，本地 Fastify 会以
+    // FST_ERR_CTP_EMPTY_JSON_BODY 拒绝空体 DELETE；补空对象体对齐请求契约。
+    if (method === 'DELETE' && data === undefined) data = {}
     return new Promise(resolve => wx.request({
       method, url: baseUrl + path, data, header, timeout: 12000,
       success(res) {

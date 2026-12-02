@@ -567,10 +567,12 @@ page {
   padding-bottom: calc(90px + env(safe-area-inset-bottom));
 }
 
-/* 根节点铺满视口：内容不足一屏时页面底色由根节点承载，避免深色下露出浅色 page 底 */
+/* 根节点铺满视口：内容不足一屏时页面底色由根节点承载，避免深色下露出浅色 page 底；
+   1rpx 顶内距阻止首个子元素 margin-top 穿透折叠露出浅色背景 */
 .page-root {
   min-height: 100vh;
   box-sizing: border-box;
+  padding-top: 1rpx;
 }
 
 .viewport-page {

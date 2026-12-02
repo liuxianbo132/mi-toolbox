@@ -21,8 +21,12 @@
 }
 .range-tab {
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
   min-height: 88rpx;
-  margin: 0;
+  margin: 0 !important;
   padding: var(--space-2);
   border-radius: var(--radius-md);
   background: transparent;
@@ -34,6 +38,7 @@
 }
 .range-tab::after { border: 0; }
 .range-tab.on { background: var(--warm-success); color: #fff; font-weight: 600; }
+.theme-dark .range-tab.on { background: var(--warm-action); color: #fff; }
 .rate-card.v3-rate-card { justify-content: center; flex-wrap: wrap; }
 /* 圆环渐变随 JS 数值步进刷新，这里只对圆环整体做短促淡入，避免重排 */
 .rate-ring { padding: 10rpx; border-radius: 50%; transition: opacity 240ms ease; }

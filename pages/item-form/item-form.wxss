@@ -1,5 +1,5 @@
 .ipt-flex { flex: 1; min-width: 0; }
-.entry-form { padding-bottom: calc(132rpx + env(safe-area-inset-bottom)); }
+.entry-form { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }
 .entry-card { margin-inline: var(--space-4); }
 .entry-card.photo-task {
   display: flex;
@@ -45,9 +45,9 @@
   background: var(--color-card);
   border-top: 1rpx solid var(--color-border);
 }
-.save-bar button { width: 100%; margin: 0; }
+.save-bar button { width: 100%; margin: 0 !important; }
 .center-hint .form-retry { margin: 16rpx auto 0; }
 
-.large-text .entry-form { padding-bottom: calc(144rpx + env(safe-area-inset-bottom)); }
+.large-text .entry-form { padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); }
 .large-text .entry-card .form-row { align-items: stretch; flex-direction: column; gap: 8rpx; }
 .large-text .entry-card .f-label { text-align: left; width: auto; }

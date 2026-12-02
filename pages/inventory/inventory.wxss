@@ -82,7 +82,7 @@
 .inv-filter-icon { width: 25rpx; height: 25rpx; }
 .inv-summary { display: flex; justify-content: space-between; align-items: center; gap: 10rpx; margin-top: 12rpx; font-size: 23rpx; color: var(--warm-muted); }
 .inv-summary-copy { overflow-wrap: anywhere; }
-.inv-control.inv-inline { min-height: 77rpx; padding: 0 12rpx; flex: none; display: grid; place-items: center; color: var(--warm-success); font-size: inherit; }
+.inv-control.inv-inline { min-height: 77rpx; width: auto; margin: 0; padding: 0 12rpx; flex: none; display: grid; place-items: center; color: var(--warm-success); font-size: inherit; }
 .inv-note { margin-top: 12rpx; color: var(--warm-muted); font-size: 23rpx; }
 .inv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15rpx; margin-top: 16rpx; }
 .inv-card { position: relative; display: flex; min-width: 0; box-sizing: border-box; border-radius: 24rpx; }

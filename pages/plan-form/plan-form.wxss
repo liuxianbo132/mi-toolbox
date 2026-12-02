@@ -8,7 +8,15 @@
 .plan-form-group { margin: 0 0 var(--space-3); padding: var(--space-3); }
 
 .plan-picker { flex: 1; min-width: 0; }
-.plan-picker .ipt { height: auto; overflow-wrap: anywhere; }
+.plan-picker .ipt {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 88rpx;
+  height: auto;
+  padding: 14rpx 24rpx;
+  overflow-wrap: anywhere;
+}
 .plan-locked {
   flex: 1;
   min-width: 0;
@@ -39,18 +47,27 @@
   margin-top: var(--space-2);
 }
 .plan-form-control {
-  margin: var(--space-1) 0 0;
-  padding: 0 var(--space-2);
+  flex-shrink: 0;
+  width: auto !important;
+  margin: var(--space-1) 0 0 !important;
+  padding: 0 var(--space-3);
   min-height: 88rpx;
   font-size: var(--font-sm);
 }
-.time-row .plan-form-control { margin-top: 0; }
+.time-row .plan-form-control { margin-top: 0 !important; }
 
 .plan-save-area {
   position: sticky;
   bottom: 0;
-  padding: var(--space-2) 0 calc(var(--space-2) + env(safe-area-inset-bottom));
-  background: var(--color-bg);
+  z-index: 5;
+  margin: var(--space-3) calc(-1 * var(--space-4)) 0;
+  padding: 16rpx var(--space-4) calc(16rpx + env(safe-area-inset-bottom));
+  background: var(--color-card);
+  border-top: 1rpx solid var(--color-border);
+  box-shadow: 0 -6rpx 16rpx rgba(111, 68, 35, 0.06);
+}
+.theme-dark .plan-save-area {
+  box-shadow: 0 -6rpx 16rpx rgba(0, 0, 0, 0.24);
 }
 .plan-save-error {
   margin-bottom: var(--space-2);
@@ -58,7 +75,7 @@
   font-size: var(--font-sm);
   line-height: 1.5;
 }
-.save-btn { width: 100%; }
+.save-btn { width: 100%; margin: 0 !important; }
 
 .large-text .plan-form-title { font-size: 52rpx; }
 .large-text .plan-form .form-row { flex-wrap: wrap; }
