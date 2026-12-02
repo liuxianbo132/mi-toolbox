@@ -8,6 +8,36 @@ $repo = Split-Path -Parent $PSScriptRoot
 $PostgresBin = (Resolve-Path -LiteralPath $PostgresBin).Path
 $PostgrestExe = (Resolve-Path -LiteralPath $PostgrestExe).Path
 $State = [IO.Path]::GetFullPath($State)
+$data = Join-Path $State 'data'
+$postmasterPidFile = Join-Path $data 'postmaster.pid'
+
+function Get-PostgresListeners {
+  Get-NetTCPConnection -State Listen | Where-Object LocalPort -eq 45432
+}
+
+function Assert-StatePostgresListener($listeners) {
+  if (!$listeners.Count) {
+    throw "No PostgreSQL listener found on 127.0.0.1:45432 for -State '$State'."
+  }
+  $postmaster = @(Get-Content -LiteralPath $postmasterPidFile -TotalCount 4 -ErrorAction SilentlyContinue)
+  if ($listeners.Count -ne 1 -or $listeners[0].LocalAddress -ne '127.0.0.1' -or
+      $postmaster.Count -ne 4 -or $postmaster[0] -ne [string]$listeners[0].OwningProcess -or
+      $postmaster[1].Replace('/', '\') -ne $data -or $postmaster[3] -ne '45432' -or
+      (Get-Process -Id $listeners[0].OwningProcess -ErrorAction SilentlyContinue).ProcessName -ne 'postgres') {
+    throw "Port 45432 is occupied by a listener that does not belong to PostgreSQL for -State '$State'. Use the State that owns 127.0.0.1:45432, or free the port before retrying."
+  }
+}
+
+$pgListeners = @(Get-PostgresListeners)
+if ($pgListeners.Count) {
+  Assert-StatePostgresListener $pgListeners
+} elseif (Test-Path -LiteralPath $postmasterPidFile) {
+  & "$PostgresBin/pg_ctl.exe" status -D $data | Out-Null
+  if (!$LASTEXITCODE) {
+    throw "PostgreSQL for -State '$State' is running without the expected listener on 127.0.0.1:45432."
+  }
+}
+
 $null = New-Item -ItemType Directory -Path $State -Force
 $config = Join-Path $State 'local-settings.json'
 if (!(Test-Path -LiteralPath $config)) {
@@ -25,17 +55,8 @@ if (!(Test-Path -LiteralPath $config)) {
   $values | ConvertTo-Json | Set-Content -LiteralPath $config
 }
 $s = Get-Content -LiteralPath $config -Raw | ConvertFrom-Json
-$data = Join-Path $State 'data'
 $env:Path = "$PostgresBin;$env:Path"
-# pg_ctl status only knows about the data directory of this -State. A server
-# started from another State still occupies port 45432, so a bare status check
-# would misread the stack as stopped and attempt a duplicate start. The
-# listening port is the authority, matching how PostgREST and the API below
-# decide whether to start.
-$pgPortInUse = [bool](Get-NetTCPConnection -LocalPort 45432 -State Listen -ErrorAction SilentlyContinue)
-& "$PostgresBin/pg_ctl.exe" status -D $data | Out-Null
-$pgOwned = !$LASTEXITCODE
-if (!$pgOwned -and !$pgPortInUse) {
+if (!$pgListeners.Count) {
   if (!(Test-Path -LiteralPath (Join-Path $data 'PG_VERSION'))) {
     $passwordFile = Join-Path $State 'init-password.txt'
     $s.admin | Set-Content -LiteralPath $passwordFile -Encoding ascii
@@ -45,24 +66,21 @@ if (!$pgOwned -and !$pgPortInUse) {
   $pgLog = Join-Path $State 'postgres.log'
   $arguments = "-D `"$data`" -l `"$pgLog`" -o `"-h 127.0.0.1 -p 45432`" -w start"
   $process = Start-Process "$PostgresBin/pg_ctl.exe" -ArgumentList $arguments -WindowStyle Hidden -PassThru
+  $null = $process.Handle
   $process.WaitForExit()
-  if ($process.ExitCode) { throw "PostgreSQL failed. See $pgLog" }
-  $pgOwned = $true
+  if ($process.ExitCode -ne 0) { throw "PostgreSQL failed. See $pgLog" }
+  Assert-StatePostgresListener @(Get-PostgresListeners)
 }
-if ($pgOwned) {
-  $env:MI_ADMIN_URL = "postgres://mi_admin:$($s.admin)@127.0.0.1:45432/postgres"
-  $env:MI_REST_PASSWORD = $s.rest
-  $env:MI_JOBS_PASSWORD = $s.job
-  $env:MI_SQL_DIR = Join-Path $repo 'sql'
-  $server = Join-Path $repo 'server'
-  & node (Join-Path $server 'dist/init.js')
-  if ($LASTEXITCODE) { throw 'Local migration initialization failed' }
-  $env:MI_ADMIN_URL = $null
-  $env:MI_REST_PASSWORD = $null
-  $env:MI_JOBS_PASSWORD = $null
-} else {
-  Write-Host 'Port 45432 is already served by a PostgreSQL started from another -State; skipping start and initialization for this State.'
-}
+$env:MI_ADMIN_URL = "postgres://mi_admin:$($s.admin)@127.0.0.1:45432/postgres"
+$env:MI_REST_PASSWORD = $s.rest
+$env:MI_JOBS_PASSWORD = $s.job
+$env:MI_SQL_DIR = Join-Path $repo 'sql'
+$server = Join-Path $repo 'server'
+& node (Join-Path $server 'dist/init.js')
+if ($LASTEXITCODE) { throw 'Local migration initialization failed' }
+$env:MI_ADMIN_URL = $null
+$env:MI_REST_PASSWORD = $null
+$env:MI_JOBS_PASSWORD = $null
 $env:PGRST_DB_URI = "postgres://mi_local_rest:$($s.rest)@127.0.0.1:45432/postgres"
 $env:PGRST_DB_SCHEMAS = 'public'
 $env:PGRST_DB_ANON_ROLE = 'anon'
