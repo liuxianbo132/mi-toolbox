@@ -171,6 +171,7 @@ App({
   },
 
   loginWithWechat() {
+    if (typeof cloud.auth.signInDevelopment === 'function') return cloud.auth.signInDevelopment()
     return new Promise((resolve) => {
       wx.login({
         success: ({ code }) => {

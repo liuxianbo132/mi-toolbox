@@ -1,5 +1,9 @@
 # 依赖
 node_modules/
+server/dist/
+.env
+.env.*
+!.env.example
 
 # 微信小程序 npm 构建产物（开发者工具「构建 npm」可重生成）
 miniprogram_npm/

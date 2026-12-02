@@ -1,5 +1,5 @@
 // 表访问实例：所有增删改统一走 createTableAccess（简报约定，不绕过守卫裸写）。
-// 带过滤条件的读查询沿用 home.js 既有直连模式（createTableAccess.list 不支持 eq 过滤）。
+// cloud 提供统一接口。带过滤条件的读查询可直接使用同一客户端。
 const { createTableAccess } = require('./workbuddy-data-access')
 const { cloud } = require('./cloud')
 

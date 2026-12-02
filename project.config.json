@@ -24,6 +24,9 @@
   "condition": {},
   "packOptions": {
     "ignore": [
+      { "value": "server", "type": "folder" },
+      { "value": "compose.yaml", "type": "file" },
+      { "value": ".dockerignore", "type": "file" },
       {
         "value": "docs",
         "type": "folder"

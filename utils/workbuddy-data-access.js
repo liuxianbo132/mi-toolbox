@@ -76,7 +76,7 @@ function createTableAccess(cloud, options) {
     mustBeTableName(table);
     mustBeColumns(columns);
     if (!cloud || !cloud.database || typeof cloud.database.from !== 'function') {
-        throw new TypeError('cloud 必须是 createMiniProgramWorkBuddyCloud 返回的客户端（需要 cloud.database.from）');
+        throw new TypeError('数据客户端缺少 cloud.database.from');
     }
 
     const selectedColumns = columns.join(',');

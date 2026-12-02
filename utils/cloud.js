@@ -1,5 +1,4 @@
-const { createMiniProgramWorkBuddyCloud } = require('@tencent-ai/workbuddy-cloud-sdk/miniprogram')
-const { createDiagnosticWx } = require('./workbuddy-cloud-diagnostics')
+const { backendEnvironment } = require('./backend-environment')
 
 // publicConfig 由 workbuddy_cloud_service activate 返回，来源唯一
 // 契约 v1.6「环境身份」：生产应用 wbapp_r53cbHLLmYxU6r3LT4wbA6（旧应用 wbapp_mCzPMhf3up1PsJr96aYq59 冻结为存档，勿引用）
@@ -9,11 +8,15 @@ const publicConfig = {
   workBuddyOAuthClientId: 'cb_jq6QyEPkOkJXPcpz0JxS_wbapp_r53cbHLLmYxU6r3LT4wbA6',
 }
 
-const cloud = createMiniProgramWorkBuddyCloud({
-  endpoint: publicConfig.endpoint,
-  publishableKey: publicConfig.publishableKey,
-  workBuddyOAuthClientId: publicConfig.workBuddyOAuthClientId,
-  wx: createDiagnosticWx(wx),
-})
+function createWorkBuddyClient() {
+  const { createMiniProgramWorkBuddyCloud } = require('@tencent-ai/workbuddy-cloud-sdk/miniprogram')
+  const { createDiagnosticWx } = require('./workbuddy-cloud-diagnostics')
+  return createMiniProgramWorkBuddyCloud({ ...publicConfig, wx: createDiagnosticWx(wx) })
+}
+
+const environment = backendEnvironment(wx)
+const cloud = environment.provider === 'local'
+  ? require('./local-api-client').createLocalClient(wx, environment.baseUrl)
+  : createWorkBuddyClient()
 
 module.exports = { cloud, publicConfig }
