@@ -62,6 +62,7 @@ if (!$pgListeners.Count) {
     $s.admin | Set-Content -LiteralPath $passwordFile -Encoding ascii
     & "$PostgresBin/initdb.exe" -D $data -U mi_admin "--pwfile=$passwordFile" --auth=scram-sha-256 --encoding=UTF8 --no-locale | Out-Null
     if ($LASTEXITCODE) { throw 'PostgreSQL initialization failed' }
+    Remove-Item -LiteralPath $passwordFile
   }
   $pgLog = Join-Path $State 'postgres.log'
   $arguments = "-D `"$data`" -l `"$pgLog`" -o `"-h 127.0.0.1 -p 45432`" -w start"

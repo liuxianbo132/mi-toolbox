@@ -16,7 +16,7 @@ services:
     build:
       context: .
       dockerfile: server/Dockerfile
-    image: mi-toolbox-local-api
+    image: ${COMPOSE_PROJECT_NAME}-local-api
     command: ["node", "dist/init.js"]
     environment:
       MI_ADMIN_URL: postgres://mi_admin:${MI_DB_PASSWORD:?required}@db:5432/mi_toolbox
@@ -39,17 +39,18 @@ services:
       init:
         condition: service_completed_successfully
   api:
-    image: mi-toolbox-local-api
+    image: ${COMPOSE_PROJECT_NAME}-local-api
+    pull_policy: never
     environment:
       NODE_ENV: development
-      MI_ENABLE_DEV_LOGIN: "1"
+      MI_ENABLE_DEV_LOGIN: "${MI_COMPOSE_DEV_LOGIN:-0}"
       MI_API_HOST: 0.0.0.0
       MI_POSTGREST_URL: http://rest:3000
       MI_POSTGREST_READY: http://rest:3001/ready
       MI_JWT_SECRET: ${MI_JWT_SECRET:?required}
       MI_JOB_URL: postgres://mi_local_job:${MI_JOBS_PASSWORD:?required}@db:5432/mi_toolbox
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${MI_COMPOSE_API_PORT:-3000}:3000"
     depends_on:
       rest:
         condition: service_started

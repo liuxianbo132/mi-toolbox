@@ -79,6 +79,7 @@ $runtime = Join-Path $env:TEMP 'mi-backend-runtime'
 注意事项：
 
 - `-State` 决定数据目录与全部本地凭据（local-settings.json），重跑时必须传相同的 `-State`。当前活动 State 为 `%LOCALAPPDATA%\mi-toolbox-local-backend-20261202`，旧目录 `%LOCALAPPDATA%\mi-toolbox-local-backend` 保持离线。
+- 新 State 首次运行 `initdb` 时使用临时的 `init-password.txt`。`initdb` 成功退出后，启动器在启动 PostgreSQL 前移除此文件。`initdb` 失败时保留该文件和 `local-settings.json` 供重试。已初始化 State 沿用现有设置，历史遗留文件需要单独处理。
 - 启动脚本核对 `127.0.0.1:45432` 的监听进程和请求 State 的 `data/postmaster.pid`。同 State 重跑会幂等重放初始化。端口被其他 State 或程序占用时，脚本在创建 State、配置或日志之前报错，退出后也不会执行 PostgREST、Fastify 或健康检查步骤。
 - 首次启动前确认四个端口空闲：`Get-NetTCPConnection -State Listen -LocalPort 3000,45432,45433,45434`。
 

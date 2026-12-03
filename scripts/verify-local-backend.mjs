@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
 import { createLocalClient } from '../utils/local-api-client.js'
 
-const base = 'http://127.0.0.1:3000'
+const port = process.env.MI_COMPOSE_API_PORT || '3000'
+assert.ok(/^\d{1,5}$/.test(port) && Number(port) > 0 && Number(port) <= 65535, 'Expected a valid loopback API port')
+const base = `http://127.0.0.1:${port}`
 const json = { 'content-type': 'application/json' }
 async function request(path, options) {
   return fetch(base + path, { redirect: 'error', signal: AbortSignal.timeout(12000), ...options })

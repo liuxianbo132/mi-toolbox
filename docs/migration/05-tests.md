@@ -10,7 +10,25 @@
 - 进入时已有 6 个已跟踪文件改动：.gitignore、app.js、project.config.json、utils/cloud.js、utils/data-access.js、utils/workbuddy-data-access.js。另有 24 个未跟踪文件，包括 Compose 和 .dockerignore、四份既有 docs/briefs、六份 docs/migration、两份 scripts、七份 server 文件和三个本地适配文件。完整路径见 git diff --name-status 399a8c3。
 - 本任务新增本报告，并修正 scripts/start-local-backend.ps1 的随机值生成。首次启动报 MethodNotFound，因为 PowerShell 5.1 没有脚本使用的静态 RNG 方法。改为实例 RNG 和 BitConverter，仍为四个独立的 32 字节随机值，原设置文件存在时继续复用。pages/、components/ 对 399a8c3 的 Git diff 为空。
 - 对基线以来的 30 个已有变更文件扫描常见私钥、令牌、字面值密钥及数据库连接串格式，并静默匹配新旧两组实际本地随机值。只命中 Compose 和启动脚本中的 6 处变量插值连接模板，未匹配实际本地值或扫描模式内其他凭据。扫描仅记录路径、行号和模式。git check-ignore 确认 .env、.env.local 和 server/dist/index.js 被忽略。这项检查覆盖本次变更范围和指定模式。
-- 启动器会把随机值保存在工作区外的 local-settings.json，并留下一份 init-password.txt。新目录的设置文件继承 CodexSandboxUsers 的读权限。后续安全检查点应审核这两份文件的 ACL 和保留策略，避免将它们或含密钥的环境导出纳入提交。四份既有 briefs 进入了检查点，外发前应人工审核其中的生产运维内容。
+- 2026-12-02 复核时，启动器将随机值保存在工作区外的 local-settings.json，另留下 init-password.txt。新目录的设置文件继承 CodexSandboxUsers 的读权限。后续安全检查点应审核设置文件的 ACL 和保留策略，避免将其或含密钥的环境导出纳入提交。四份既有 briefs 进入了检查点，外发前应人工审核其中的生产运维内容。
+
+## PostgreSQL 初始化临时文件回归
+
+2026-12-03 使用 Windows PowerShell 5.1 和便携 PostgreSQL 在两个独立的临时 State 复验。测试执行真实 `initdb.exe`，隔离监听查询并在启动服务前结束脚本。测试输出只记录断言结果和临时路径，凭据比对在内存中完成。
+
+```powershell
+$runtime = Join-Path $env:TEMP 'mi-backend-runtime'
+./scripts/verify-local-init-password.ps1 `
+  -PostgresBin (Join-Path $runtime 'package/native/bin') `
+  -PostgrestExe (Join-Path $runtime 'postgrest/postgrest.exe')
+```
+
+| 检查 | 实测结果 |
+| --- | --- |
+| 新 State 初始化成功 | 到达服务启动边界，`data/PG_VERSION` 和 `local-settings.json` 存在，`init-password.txt` 已移除 |
+| 非空数据目录导致初始化失败 | 启动器报告 PostgreSQL 初始化失败，`PG_VERSION` 未出现，临时文件内容仍与本次运行设置匹配 |
+| 移开测试占位文件后重试并重跑 | 成功重试移除临时文件，重跑时该文件未重新生成，运行设置的 SHA-256 与失败后相同 |
+| 现有回归 | `npm.cmd test` 和 `npm.cmd --prefix server run build` 均退出 0，静态检查通过 150 项 |
 
 ## 恢复与运行证据
 
