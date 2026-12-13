@@ -1,0 +1,11 @@
+mi-toolbox 本地持久化 B 项复验
+只读预检时间：2026-12-04 11:43:15 +08:00
+目标：%LOCALAPPDATA%\mi-toolbox-local-backend-20261202\data（现有 synthetic State）
+
+当前执行器可以运行只读 PowerShell 查询和 pg_ctl status。pg_ctl status 返回退出码 3（no server running）；3000、45432、45433、45434 均无监听，3000/health 和 45434/ready 均无法连接。残留 postmaster.pid 为 9264，但该进程已不存在，不能视为重启前 PID。
+已有 reports/persistence-recheck/snapshot-before.json 的 SHA-256 为 F893AF2B4AFF4DF70BDC8FF0D9FB4184A8CF02AF06DE9286F383AEB066E08D7C，临时目录中的快照原件存在。
+
+一次执行申请包含显式指定同一 synthetic State 的标准启动、前置归属和健康校验、前置快照比对、一次 pg_ctl restart 及重启后验证。functions.exec 内的 exec_command 在创建 Windows PowerShell 进程前返回：
+exec_command failed: CreateProcess { message: "Rejected(... rejected: blocked by policy)" }
+
+整条命令未执行。因拒绝发生在 PowerShell 启动前，无法进一步归因到某个子命令。收到拒绝后停止执行，没有改写命令重试或切换执行路径。没有启动或重启实例，本次没有重启前后 PID、三端口健康恢复或物品 25、批次 26、计划 13 的重启后逐字段结果。旧 State、生产、源码及 Git 历史均未触碰。

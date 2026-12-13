@@ -1,0 +1,137 @@
+--- pages/item/item.wxss
+@@ -5,7 +5,11 @@
+   min-width: 0;
+ }
+ 
+-.page { padding: 8rpx 8rpx 40rpx; }
++/* 底部安全区：留出 Home Indicator 高度，避免「新建计划」与删除区被遮压 */
++.page {
++  padding: 8rpx 8rpx calc(40rpx + constant(safe-area-inset-bottom));
++  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
++}
+ 
+ .detail-head {
+   display: flex;
+@@ -20,6 +24,7 @@
+   min-width: 0;
+   font-size: var(--font-xl);
+   font-weight: 600;
++  line-height: 1.25;
+   overflow-wrap: break-word;
+ }
+ 
+@@ -267,11 +272,13 @@
+ }
+ 
+ /* Unslop 精修：详情头图与可编辑批次提示 */
++/* 图稿底板固定为浅暖色：深色主题下也保持浅底，避免头像出现黑底方块/棋盘格 */
+ .detail-illu {
+   width: 96rpx;
+   height: 96rpx;
+   border-radius: 24rpx;
+-  background: var(--color-bg);
++  background: #f6ece0;
++  border: 1rpx solid rgba(111, 68, 35, 0.08);
+   flex-shrink: 0;
+ }
+ .detail-copy { flex: 1; min-width: 0; }
+@@ -280,6 +287,9 @@
+ .delete-card { margin-top: var(--space-4); }
+--- pages/item-form/item-form.wxml
+@@ -19,7 +19,7 @@
+         <image class="recognize-ico" src="/assets/icons/camera.svg" aria-hidden="true" /><text>{{recognizing ? '正在识别…' : '选择照片'}}</text>
+       </button>
+     </view>
+-    <view wx:else class="recognize-hint">暂未接入拍照识别，请手动填写。保存后可在物品详情添加照片。</view>
++    <view wx:else class="recognize-hint entry-hint">暂未接入拍照识别，请手动填写。保存后可在物品详情添加照片。</view>
+     <view class="card entry-card">
+       <view class="entry-head">
+         <view class="card-title">物品资料</view>
+--- pages/item-form/item-form.wxss
+@@ -33,6 +33,11 @@
+   line-height: 1.45;
+   margin: 8rpx 0 16rpx;
+ }
++/* 降级提示位于卡片之外，需要自己的水平内边距，否则会贴到屏幕最左 */
++.entry-hint {
++  margin: var(--space-2) 0 var(--space-3);
++  padding-inline: var(--space-4);
++}
+ .entry-save-error, .location-error { color: var(--color-red); line-height: 1.5; margin-bottom: 16rpx; }
+ .entry-save-error { margin: 16rpx 0 0; }
+ 
+--- pages/adherence/adherence.wxss
+@@ -85,7 +85,14 @@
+ }
+ .chart-heading { font-weight: 600; margin-bottom: var(--space-2); }
+ .chart-scroll { width: 100%; white-space: nowrap; }
+-.chart-bars { display: flex; align-items: flex-end; min-width: 100%; }
++.chart-bars {
++  display: flex;
++  align-items: flex-end;
++  min-width: 100%;
++  box-sizing: border-box;
++  /* 左右留出装订线，首尾柱与日期不再贴边或被卡片边界裁切 */
++  padding: 0 var(--space-1);
++}
+ .bar-cell {
+   flex: 1;
+   min-width: 72rpx;
+@@ -146,7 +153,7 @@
+ .large-text .bar-label,
+ .large-text .bar-value,
+ .large-text .missed-when { font-size: 28rpx; }
+-.large-text .bar-cell { min-width: 104rpx; }
++.large-text .bar-cell { min-width: 92rpx; }
+ .large-text .missed-name { font-size: 34rpx; }
+ 
+ /* V3.1 P4 轻量动效关键帧：只动 opacity/transform，时长均 ≤300ms */
+--- pages/profile/profile.wxml
+@@ -58,7 +58,7 @@
+             <view class="setting-title">家庭昵称</view>
+             <input class="ipt nickname-input" value="{{nicknameInput}}" aria-label="家庭昵称" bindinput="onnicknameinput" maxlength="12" placeholder="设置家庭内昵称" disabled="{{nicknameBusy}}" />
+           </view>
+-          <button size="mini" class="btn-ghost" loading="{{nicknameBusy}}" disabled="{{nicknameBusy || !nicknameDirty}}" bindtap="savenickname">保存</button>
++          <button size="mini" class="btn-ghost nickname-save {{nicknameDirty ? 'is-armed' : 'is-idle'}}" loading="{{nicknameBusy}}" disabled="{{nicknameBusy || !nicknameDirty}}" bindtap="savenickname">保存</button>
+         </view>
+         <button wx:if="{{household.invite_code}}" class="setting-row setting-button" hover-class="row-hover" bindtap="copyinvitecode">
+           <text class="setting-title">复制邀请码</text>
+--- pages/profile/profile.wxss
+@@ -57,6 +57,19 @@
+   line-height: 1.35;
+ }
+ .nickname-row > button { flex-shrink: 0; align-self: flex-end; }
++/* 禁用态仍要可读：深色下统一禁用态的 0.45 透明度会把文字压成灰雾，
++   这里给昵称保存按钮保留实底与达标对比度（不改变「不可点」的视觉暗示） */
++.theme-dark .nickname-save.is-idle {
++  opacity: 1;
++  filter: none;
++  background: #332e28;
++  color: #c9bdb1;
++  border: 1rpx solid #4a423a;
++}
++.theme-dark .nickname-save.is-armed {
++  opacity: 1;
++  filter: none;
++}
+ .preference-row { justify-content: space-between; }
+ .preference-title { font-size: var(--font-md); font-weight: 500; }
+ .preference-hint, .member-meta { margin-top: 4rpx; color: var(--color-text-2); font-size: var(--font-sm); line-height: 1.45; }
+--- custom-tab-bar/index.wxss
+@@ -138,13 +138,13 @@
+   border: 2rpx solid #fff8e7;
+   border-radius: 50% 50% 46% 46%;
+   color: white;
+-  background: linear-gradient(145deg, #4d7f47, #366a43);
++  background: linear-gradient(145deg, #45743f, #2f5c39);
+   box-shadow: 0 5rpx 11rpx rgba(53, 77, 34, .23);
+   font-size: 25rpx;
+   font-weight: 700;
+ }
+-.scan-icon { position: relative; width: 35rpx; height: 30rpx; }
+-.scan-corner { position: absolute; box-sizing: border-box; width: 11rpx; height: 11rpx; border: 3rpx solid #fff; }
++.scan-icon { position: relative; width: 36rpx; height: 31rpx; }
++.scan-corner { position: absolute; box-sizing: border-box; width: 12rpx; height: 12rpx; border: 4rpx solid #fff; }
+ .corner-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 5rpx; }
+ .corner-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 5rpx; }
+ .corner-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 5rpx; }

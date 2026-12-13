@@ -1,0 +1,41 @@
+{
+  "events": [
+    {
+      "name": "location-created",
+      "at": "2026-12-12T04:30:08.926Z"
+    },
+    {
+      "name": "manual-entry",
+      "at": "2026-12-12T04:30:15.551Z"
+    },
+    {
+      "name": "search",
+      "at": "2026-12-12T04:30:23.421Z"
+    },
+    {
+      "name": "two-batches",
+      "at": "2026-12-12T04:30:26.067Z"
+    },
+    {
+      "name": "edited",
+      "at": "2026-12-12T04:30:28.336Z"
+    },
+    {
+      "name": "allergy-reclassified",
+      "at": "2026-12-12T04:30:34.888Z"
+    },
+    {
+      "name": "plan-entry",
+      "at": "2026-12-12T04:30:45.169Z"
+    },
+    {
+      "name": "plan-saved",
+      "at": "2026-12-12T04:30:47.821Z"
+    },
+    {
+      "name": "theme-large",
+      "at": "2026-12-12T04:30:53.550Z"
+    }
+  ],
+  "errors": []
+}

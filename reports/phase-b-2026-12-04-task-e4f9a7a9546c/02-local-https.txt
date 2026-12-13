@@ -1,0 +1,42 @@
+Start: 2026-12-04T06:15:44.528Z Node: v24.18.0 project: mi-phase-b-e4f9a7a9-e9e5f2d5
+Phase A local image: sha256:5827b1e23e21ea5bdce8bba6e3e412a2bef7fa6fe2c631651490d6b7fe0e5a6a
+api running 
+db running 5432/tcp
+init exited 
+rest running 3000/tcp
+tls running 127.0.0.1:54443->54443/tcp
+PASS private network and no host port api
+PASS private network and no host port rest
+PASS private network and no host port db
+PASS only TLS published on loopback. Fixture volume: mi-phase-b-e4f9a7a9-e9e5f2d5_pgdata /var/lib/postgresql/data
+api exited
+db exited
+init exited
+rest exited
+tls exited
+Stopped: 2026-12-04T06:16:00.679Z project: mi-phase-b-e4f9a7a9-e9e5f2d5 (volume retained)
+powershell : node:internal/modules/run_main:107
+At line:2 char:409
++ ... EXITCODE }; powershell -NoProfile -File (Join-Path $stageB 'run-local ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: TLS proxy exited before starting
+    at file:///D:/Code/Project/mi-toolbox/reports/phase-b-2026-12-04-task-e4f9a7a9546c/verify-https.mjs:132:45
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async verify (file:///D:/Code/Project/mi-toolbox/reports/phase-b-2026-12-04-task-e4f9a7a9546c/verify-https.mjs:1
+30:5)
+    at async file:///D:/Code/Project/mi-toolbox/reports/phase-b-2026-12-04-task-e4f9a7a9546c/verify-https.mjs:40:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: undefined,
+  operator: 'fail',
+  diff: 'simple'
+}
+
+Node.js v24.18.0

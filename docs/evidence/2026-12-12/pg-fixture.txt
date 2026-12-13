@@ -1,0 +1,3 @@
+PASS: allergy classification migration rerun, legacy NULL, validated writes and medication guard
+PASS: checked-in overdue statement preserves the start-of-threshold boundary
+PASS: migration rerun, household access/leave/rejoin, medication guards/retry/history, stock intake/retry/trash/transitions

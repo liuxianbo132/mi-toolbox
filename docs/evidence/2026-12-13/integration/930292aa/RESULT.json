@@ -1,0 +1,84 @@
+{
+  "runId": "930292aa",
+  "projects": [
+    "mi-family-wechat-verify-930292aa-upgrade",
+    "mi-family-wechat-verify-930292aa-fresh"
+  ],
+  "ports": [
+    58177,
+    58204,
+    58205,
+    58206
+  ],
+  "images": {
+    "baseline": {
+      "tag": "mi-family-wechat-integration:b479e09-task-9f5bc8a4",
+      "id": "sha256:b0dd3ce82eb7e006a6e9f28a89ff1019c01b593442ec9f56471a90dbf29b81e4"
+    },
+    "candidate": {
+      "tag": "mi-codex:rc6",
+      "id": "sha256:f4d2b5fe32ae64d4e6dbe2ca406ec1b86e3cccb2948c3fbe4901df1c08adc8da"
+    }
+  },
+  "checks": [
+    {
+      "name": "fresh family-test startup with WeChat and development login disabled",
+      "port": 58177,
+      "version": "1,14,15,16,17"
+    },
+    {
+      "name": "configured Compose API fails closed for missing secret, invalid flag, substitute marker and unusable DB role"
+    },
+    {
+      "name": "pre-upgrade backup passed dump restore probe and captured the existing item",
+      "sourceVolume": "mi-family-wechat-verify-930292aa-upgrade_pgdata",
+      "itemId": 1
+    },
+    {
+      "name": "same-volume upgrade and migration replay preserve the item on new and old API images",
+      "initialVersion": "1",
+      "upgradedVersion": "1,14,15,16,17",
+      "itemId": 1,
+      "sourceVolume": "mi-family-wechat-verify-930292aa-upgrade_pgdata",
+      "newPort": 58205
+    },
+    {
+      "name": "offline identity approval, HMAC, scope guard and idempotent reimport"
+    },
+    {
+      "name": "locally injected upstream, approved legacy and direct logins, unknown denial, cross-household read and write denied",
+      "authPort": 58206
+    },
+    {
+      "name": "verified pre-upgrade recovery into a separate networkless volume while the source stays at version 17",
+      "sourceVolume": "mi-family-wechat-verify-930292aa-upgrade_pgdata",
+      "restoredVolume": "mi-family-wechat-verify-930292aa-upgrade-probe-restore-20261213T144610Z-4d168a_pgdata",
+      "restoredContainer": "mi-family-wechat-verify-930292aa-upgrade-probe-restore-20261213T144610Z-4d168a",
+      "restoredVersion": "1",
+      "itemId": 1
+    },
+    {
+      "name": "post-upgrade backup probe restores approved mappings and the role grant without a role password",
+      "postUpgradeProbe": "mi-family-wechat-verify-930292aa-upgrade-probe-20261213T144618Z-dd2300"
+    },
+    {
+      "name": "encrypted restore, 16 counts, identity and role checks"
+    }
+  ],
+  "failure": "Expected values to be strictly equal:\n\n'ok' !== 'not_found'\n",
+  "resourcesRetained": true,
+  "stoppedContainers": [
+    "mi-family-wechat-verify-930292aa-upgrade-probe-restore-20261213T144635Z-7b5802",
+    "mi-family-wechat-verify-930292aa-upgrade-probe-20261213T144618Z-dd2300",
+    "mi-family-wechat-verify-930292aa-upgrade-probe-restore-20261213T144610Z-4d168a",
+    "mi-family-wechat-verify-930292aa-upgrade-auth-api",
+    "mi-family-wechat-verify-930292aa-upgrade-upgraded-api",
+    "mi-family-wechat-verify-930292aa-upgrade-probe-20261213T144554Z-6afd8f",
+    "mi-family-wechat-verify-930292aa-upgrade-api-1",
+    "mi-family-wechat-verify-930292aa-upgrade-rest-1",
+    "mi-family-wechat-verify-930292aa-upgrade-db-1",
+    "mi-family-wechat-verify-930292aa-fresh-api-1",
+    "mi-family-wechat-verify-930292aa-fresh-rest-1",
+    "mi-family-wechat-verify-930292aa-fresh-db-1"
+  ]
+}

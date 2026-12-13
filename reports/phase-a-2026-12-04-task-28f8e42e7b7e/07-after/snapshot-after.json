@@ -1,0 +1,37 @@
+{
+  "item": {
+    "id": "25",
+    "household_id": "1",
+    "name": "Criterion3-5be5e49d",
+    "category": "medicine",
+    "unit": "box",
+    "is_deleted": false,
+    "created_at": "2026-12-03T13:57:03.533185+08:00"
+  },
+  "batch": {
+    "id": "26",
+    "item_id": "25",
+    "household_id": "1",
+    "quantity": 7,
+    "unit": "box",
+    "expiry_date": "2030-06-30",
+    "status": "active",
+    "is_deleted": false,
+    "created_at": "2026-12-03T13:57:03.533185+08:00"
+  },
+  "plan": {
+    "id": "13",
+    "item_id": "25",
+    "household_id": "1",
+    "member_id": "1",
+    "times": [
+      "08:15"
+    ],
+    "freq": "daily",
+    "start_date": "2026-12-03",
+    "end_date": "2026-12-09",
+    "status": "active",
+    "miss_threshold_minutes": 30,
+    "created_at": "2026-12-03T13:57:09.428969+08:00"
+  }
+}

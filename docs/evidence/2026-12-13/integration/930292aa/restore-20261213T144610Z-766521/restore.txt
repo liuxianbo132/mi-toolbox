@@ -1,0 +1,15 @@
+restore: OK
+timestamp_utc=20261213T144610Z-4d168a
+run_dir=D:\Code\Project\mi-toolbox\docs\evidence\2026-12-13\integration\930292aa/restore-20261213T144610Z-766521
+source_dump=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-koP8CC/backups/family-test-20261213T144554Z-6afd8f/db.dump
+source_sha256=ad57525e97c049b9acec92004a848a0f5a69e491dbe642dc8ba03b152afcfaab
+manifest=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-koP8CC/backups/family-test-20261213T144554Z-6afd8f/manifest.txt
+baseline_counts=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-koP8CC/backups/family-test-20261213T144554Z-6afd8f/counts-from-backup.txt
+target_volume=mi-family-wechat-verify-930292aa-upgrade-probe-restore-20261213T144610Z-4d168a_pgdata (new independent volume; live project pgdata untouched)
+target_container=mi-family-wechat-verify-930292aa-upgrade-probe-restore-20261213T144610Z-4d168a
+manifest_record_id=1
+actual_record_fingerprint=f49b8c69b5053791ccd339415d90e9a36ab0f6d15786e5242105f0e3c472f6f9
+same_record_check=PASS
+count_match=PASS
+digest_check=PASS
+head=b479e099dfbae7a5eb1a0391e42cfd9c951b7dbb

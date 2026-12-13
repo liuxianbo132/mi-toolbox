@@ -1,0 +1,28 @@
+{
+  "runId": "1d62d2ec",
+  "projects": [
+    "mi-family-wechat-verify-1d62d2ec-upgrade",
+    "mi-family-wechat-verify-1d62d2ec-fresh"
+  ],
+  "ports": [
+    58372
+  ],
+  "images": {
+    "baseline": {
+      "tag": "mi-family-wechat-integration:b479e09-task-9f5bc8a4",
+      "id": "sha256:b0dd3ce82eb7e006a6e9f28a89ff1019c01b593442ec9f56471a90dbf29b81e4"
+    },
+    "candidate": {
+      "tag": "mi-codex:g01-candidate",
+      "id": "sha256:e52a8ca902f5d29aa4106ce92619b02e33dd08b0230f0edec6ad208fb4fcc4af"
+    }
+  },
+  "checks": [],
+  "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '1,14,15,16,17,18'\n- '1,14,15,16,17'\n                ^\n",
+  "resourcesRetained": true,
+  "stoppedContainers": [
+    "mi-family-wechat-verify-1d62d2ec-fresh-api-1",
+    "mi-family-wechat-verify-1d62d2ec-fresh-rest-1",
+    "mi-family-wechat-verify-1d62d2ec-fresh-db-1"
+  ]
+}

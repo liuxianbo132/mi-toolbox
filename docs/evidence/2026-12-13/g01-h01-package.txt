@@ -1,0 +1,41 @@
+H01 部署包与回滚整改实测（2026-12-13）
+
+一、H01-1 迁移来源统一（P0）
+新增登记表 sql/migrations.json（base 11 条 / late 5 条 / excluded 3 条含理由）：
+- server/src/init.ts 改为读登记表生成 base 与 late 清单，启动时扫描 MI_SQL_DIR 下所有 NN-*.sql，发现未登记文件立即抛错、在连接数据库前中止。
+- scripts/package-server.mjs 读同一份 registration，打包前比对 sql 目录，存在未登记 NN-*.sql 直接 assert 失败；并把 sql/migrations.json 一并纳入包内。
+- excluded 中 00/04 依赖 pg_cron，13 为文件头标注「当前不建议执行」的应急预案。
+
+负向实测：
+- 临时放入 sql/99-unregistered-probe.sql 后：
+  启动 → Error: Unregistered SQL migration(s) in sql: 99-unregistered-probe.sql
+  打包 → AssertionError: unregistered sql migrations: 99-unregistered-probe.sql
+- 移除探针后启动校验放行，只在连接数据库阶段报 getaddrinfo ENOTFOUND db（说明阻断点正确）。
+
+正向三条路径：
+1. 全新空库：候选镜像执行 init → Local database ready；mi_local.initialized = 1,14,15,16,17,18，rotate_invite_code 存在。
+2. 17 → 18 升级：基线镜像建库后用候选镜像 init，initialized = 1,14,15,16,17,18；同库跑通移除成员/旧码拒绝/新码加入。
+3. 重复执行：同一空库连续 init 两次，均输出 Local database ready，initialized 仍为 6 行 1,14,15,16,17,18，无重复记录。
+
+二、H01-2 升级与回滚的不可变身份（P1）
+- family-test-lib.sh 新增 ft_image_id / ft_api_container_id；ft_assert_api_image 在原有 tag 比对之外，增加「容器实际镜像 ID == 期望 tag 的镜像 ID」校验，并在 tag 本地缺失时报 SWITCH FAIL。
+- update.sh：升级前记录 old_image_id 与 old_container_id，旧镜像缺失直接拒绝，运行容器镜像 ID 与 tag 不一致（漂移）拒绝；构建后取 new_image_id，等于旧 ID 视为空操作拒绝，同名不同 ID 视为重标覆盖回滚身份拒绝；证据文件记录 old/new 的 tag 与 ID；自动回退前复核旧镜像 ID 未被替换。
+
+隔离实测（项目 mi-family-test，端口 45510，数据卷 mi-family-test_pgdata）：
+- 升级：update.sh --image mi-codex:rc6-g01-test → SWITCH OK，health OK；evidence/image-identity.txt 记录
+  old_image_id=sha256:a1ea5881550d…382、old_container_id=4594ed13feb5、new_image_id=sha256:80ef355ad93d…5fdd、identity_changed=yes、health=OK。
+- 回滚：rollback.sh → SWITCH OK image=mi-family-test-api:rev2 status=running health=OK，volume retained；旧版镜像在新 schema 上正常起服（18 号迁移向后兼容）。
+- 负向：update.sh --image mi-family-test-api:rev2（与当前同 ID）→ UPDATE FAIL: new image id equals old …; refusing no-op update。
+- 演练结束后该栈已恢复为原先的停止状态，数据卷未动。
+
+三、可复现交付包
+- 路径：D:/Code/mi-releases/rc6-g01-20261213-225445（及同名 .tgz、.sha256）
+- RELEASE：b479e099dfba-rc6-c9c71b7704a8
+- 文件数 63，tgz sha256：efbddf80ca861cdd6e18b6431b06688d122fcb02b5d96448938cc4460b061dd0
+- 包内已含 sql/18-invite-rotation.sql 与 sql/migrations.json
+- 敏感扫描（wbpk_ / PRIVATE KEY / Bearer eyJ / MI_*_PASSWORD=<hex>）无命中
+- 可复现性：另建一次目录重跑，RELEASE 与逐文件 SHA256 完全一致（tgz 因归档时间戳不同不作为字节级对比）
+- 旧包：本次未见此前生成的交付包目录（D:/Code 下无历史 release 目录），因此没有可保留的旧包；如需保留旧版本，请指明路径。
+
+四、边界
+未提交、未推送、未改密钥与 CI；演练仅动 mi-family-test 隔离栈；未执行任何卷清理命令。

@@ -1,0 +1,37 @@
+边界审计（2026-12-13，只读核对，脱敏）
+
+一、我此前截图所用连接的实际落点
+- 容器 mi-shots-api 加入网络 mi-family-trial_internal 与 mi-family-trial_edge，因此解析到的 db 是 mi-family-trial-db-1。
+- 该 db 容器挂载卷 mi-family-trial_pgdata。
+- 结论：截图所用数据库并非独立库，而是带有真实账号联调记录的 mi-family-trial 库。此前「只开了自己容器即隔离」的判断不成立，已停止该容器（保留未删除），并停止对该库的一切写入。
+
+二、该库现状（只读，仅计数，不输出身份值）
+| 项 | 数量 | 说明 |
+| --- | --- | --- |
+| households | 3 | 本地测试家庭 A/B、双账号联调测试家庭 |
+| members | 4 | owner_id 全部为 mi-local-* / devtools-* 合成前缀，其他前缀 0 条 |
+| mi_stage.wechat_identity | 2 | 非 FT-SYNTH 前缀，创建时间早于今日，属真实账号联调记录；我未读取字段值、未写入、未删除 |
+| items | 9（今日新增 8） | 新增 8 条为本轮合成种子 |
+| batches | 10（今日新增 9） | 新增 9 条为本轮合成种子 |
+| medication_plans | 1（今日 1） | 本轮合成种子 |
+| medication_doses | 13（今日 13） | 本轮合成种子 |
+| records | 2 | 未改动 |
+| mi_local.item_photos | 0 行 | 演练中的插入在事务内已回滚 |
+
+三、本轮对该库产生的实际变更（必须披露）
+1. 数据插入：items 8、batches 9、plans 1、doses 13，全部为合成样本，插入时用「不存在才插入」，未覆盖既有行。
+2. 邀请码轮换：执行切流加固演练时，对该库 3 个家庭执行了 rotate_invite_code，邀请码已改变且不可回退。邀请码不是身份或凭据，但属实际数据变更。
+3. 结构变更：应用 sql/15-item-photos.sql（新建 mi_local.item_photos 及其策略）与 sql/18-invite-rotation.sql（新增/替换若干函数）。
+4. 未删除任何行，未修改既有业务数据行（除上述邀请码）。
+
+四、隔离就绪（新建，未复用旧栈）
+- Compose 项目 mi-shots-iso，网络 10.253.30.0/24，端口仅 127.0.0.1:45640。
+- 独立卷 mi-shots-iso_pgdata，未挂载、未复制 mi-family-trial 的任何数据。
+- 仅该栈开启 MI_ENABLE_DEV_LOGIN=1；身份仅 mi-local-a / mi-local-b。
+- 写入合成种子：items 8、batches 9、plans 1、doses 13；mi_stage.wechat_identity 0 行。
+- 验证：POST /auth/development → mi-local-a；GET /data/households、/data/items 正常返回合成数据。
+- 当前已停栈，卷保留，随时可起。
+
+五、后续建议
+- 此前 375 两套截图（docs/evidence/2026-12-13/rc6c-375-*、states-375-*）的数据来源不合规，但画面内容全部为合成样本，未见真实身份信息。是否作废由你定；我可用 mi-shots-iso 重拍 375 两套，并与 390 一并交付。
+- 未自行清理 mi-shots-api 容器与任何数据；等待指示。

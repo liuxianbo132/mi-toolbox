@@ -1,0 +1,38 @@
+不完整迁移的隔离样本验证（2026-12-13）
+
+一、原栈实况（只读，mi-family-trial，未写入）
+- mi_local.initialized：仅 1,14
+- 15 的对象（mi_local.item_photos）：存在
+- 16 的对象（records 上的 record_author 策略）：不存在（0 条）
+- 17 的对象（mi_local.revoked_sessions）：不存在
+- 18 的对象（public.rotate_invite_code）：存在
+即：15 与 18 是手工补过 SQL 但没有版本行；16 与 17 从未应用。按现行为，这个库再跑 init 会在 15 上因“表已存在”失败。未在原栈执行 init，也未回填版本。
+
+二、代码侧的升级处理
+- sql/migrations.json 新增 adopt 字段，为每条后置迁移给出“对象是否已存在”的判定表达式：
+  15 to_regclass('mi_local.item_photos')；16 records 上 record_author 策略；17 to_regclass('mi_local.revoked_sessions')；18 to_regprocedure('public.rotate_invite_code(bigint)')。
+- server/src/init.ts 的后置迁移循环改为三分支：版本行存在→跳过；版本行缺失但 adopt 判定命中→只补版本行并打印 Adopted existing objects（不重复执行、不删对象）；两者都不满足→正常执行并记版本。
+- 该分支只用于“手工补过 SQL”的库，不会掩盖真正的半执行；认领后仍需跑一次加固脚本做实质校验。
+
+三、隔离样本实测（与实况缺口一致）
+在 scratch 库 mi-adopt-db（独立网络 10.253.50.0/28，独立匿名卷）上：
+1. 首次 init → initialized 1,14,15,16,17,18。
+2. 制造缺口：删除 version 15–18 的行，drop revoked_sessions 与 record_author（保留 item_photos 与 rotate_invite_code）。
+3. 再跑 init 输出：
+   Adopted existing objects for migration 15 (15-item-photos)
+   Adopted existing objects for migration 18 (18-invite-rotation)
+   Local database ready
+4. 结果：initialized 1,14,15,16,17,18；revoked_sessions 存在；record_author 1 条；rotate_invite_code 存在。
+
+四、恢复方案（原栈不动）
+1. 对 mi-family-trial 做加密备份（只读导出），在隔离栈恢复到新卷；
+2. 在恢复副本上跑新版 init：15/18 被认领、16/17 被应用；
+3. 在副本上跑 sql/drills/2026-12-13-restore-hardening.sql，九条 PASS 且无 FAIL；
+4. 出差异报告（版本表、对象清单、成员对账）交审；
+5. 经所有者批准后才谈切换，原栈在此之前保持冻结、不跑 init、不回填版本。
+替代路径（不推荐）：手工执行 16、17 并对 15–18 补版本行，但需一次性事务与对象核对，且与“禁止回填版本”冲突，不建议采用。
+
+五、边界
+- 未删除、未清理任何资源（scratch 容器 mi-adopt-db、网络 mi-adopt-net 保留未删，供复核）。
+- 未对原栈执行 init、未改版本行、未重启 Docker。
+- 认领分支的局限：只校验一个标志对象，若当初手工执行不完整（例如 18 只建了函数、没建策略），认领会放过；因此第 3 步的加固脚本与对象核对是必须的。

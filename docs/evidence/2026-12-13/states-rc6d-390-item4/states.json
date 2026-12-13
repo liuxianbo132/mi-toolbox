@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-13T15:24:54.819Z",
+  "width": 390,
+  "height": 844,
+  "shots": [
+    {
+      "name": "item-bottom-light",
+      "state": {
+        "state": "ready",
+        "name": "感冒灵颗粒"
+      }
+    },
+    {
+      "name": "item-bottom-dark-large",
+      "state": {
+        "state": "ready",
+        "name": "感冒灵颗粒"
+      }
+    }
+  ]
+}

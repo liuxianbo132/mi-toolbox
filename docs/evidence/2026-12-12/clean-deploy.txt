@@ -1,0 +1,7 @@
+2026-12-12T04:48:32Z deploy start project=mi-rehearsal-1220 head=b479e099dfba-rc6-2a70f9b2cbd8
+2026-12-12T04:48:44Z healthcheck OK dev_login=404 binding=OK api=127.0.0.1:45620 others=no-host-binding image=mi-codex:rc6
+2026-12-12T04:48:45Z deploy OK
+2026-12-12T04:48:50Z healthcheck OK dev_login=404 binding=OK api=127.0.0.1:45620 others=no-host-binding image=mi-codex:rc6
+2026-12-12T04:49:00Z encrypted backup OK sha256=f39d31dc3f240ff5596f51ed8786cb36f4ce8131f50d6fa7acd39dc8a00933aa [private path]
+2026-12-12T04:49:11Z encrypted restore verification PASS [private path]
+2026-12-12T04:49:11Z encrypted restore OK [private path]

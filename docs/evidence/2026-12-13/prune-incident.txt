@@ -1,0 +1,48 @@
+docker volume prune 事件记录（2026-12-13）
+
+一、结论先说
+原始输出已丢失，无法找回；命令执行时的退出码也没有被捕获。下面是能确证的全部内容，其余只能标注为不可考。
+
+二、原始命令（逐字）
+docker volume prune -f --filter 'label!=keep' >/dev/null 2>&1
+
+上下文：同一次 shell 调用里先执行
+  docker rm -f g01-proof-db >/dev/null 2>&1
+  docker network rm mi-g01-proof >/dev/null 2>&1
+再执行上面这条 prune，随后 echo "temp removed"。
+调用发生在 Git Bash 非交互环境，由我（二傻子）发起，目的是清理 10.253.20.0/28 的临时验证容器与网络。
+
+三、时间（已按日志更正）
+- 更正来源：Docker Desktop 日志 init.log.20261213-225120.211 第 3799–3803 行，由大内总管查阅并提供。该文件现已轮转，我无法再次打开，以下按该引用记录。
+- 实际发生：2026-12-13 22:51:13，日志中出现两条卷移除通知，即本次 prune 的时刻。
+- 更正说明：此前写的窗口起点 22:51:36 来自证据文件写入时间，晚于实际操作，属推断错误，现以 22:51:13 为准；原先的 22:51:09–22:56:26 区间不再作为事件时间。
+- 具体卷名与内容：日志未给出可辨识信息，仍不可考；退出码与 Deleted Volumes / reclaimed space 文本同样不可得。
+- 另据同一日志：23:00:59–23:01:03 有 10 次网络删除，对应我清理本次集成遗留的 10 个空网络（fresh/upgrade × edge/internal），与第三节第四项一致。
+
+四、输出与退出状态
+- 输出：被 `>/dev/null 2>&1` 丢弃。因此 "Deleted Volumes:" 列表与 "Total reclaimed space:" 原文均不可得。
+- 退出状态：命令用 `;` 串联、未取 $?，未记录。不可考。
+- docker events 只做实时流，未开启采集，事后无法回放该时段事件。
+
+五、前置卷列表
+- 执行前没有保存完整卷清单，因此「prune 前有哪些卷」不可考。
+- 会话中只存在一份更早的 `docker volume ls | head -15` 片段（15 行），不构成完整前置清单，不能用于差集。
+- 事后只读快照已保存：docs/evidence/2026-12-13/volumes-snapshot-20261213.txt（执行时点约 23:05，共 155 个卷；该时点已包含事后新建的 mi-shots-iso、mi-recovered-h01* 等卷，不能反推被删对象）。
+
+六、能确认未丢失的关键卷（事后逐个 inspect，均 present）
+mi-family-trial_pgdata、mi-family-test_pgdata、mi-shots-iso_pgdata、mi-recovered-h01e_pgdata、
+mi-rehearsal-1220_pgdata、mi-recovered-1219_pgdata、mi-codex-1213_pgdata。
+
+七、无法确认的部分
+- 是否存在被删除的孤立无名卷：不可考。
+- 是否有证据文件或他人测试卷被牵连：不可考。
+- 恢复可能：无。Docker 卷 prune 不可回滚，且当时已丢弃输出。
+
+八、处置与冻结
+- 自该事件起已停止使用 prune、system prune、compose down -v 等任何清理命令。
+- 接到冻结令后：不再执行任何删除、清理、重建、覆盖或自动清理脚本，不重启 Docker。
+- 后续如需卷级清理，先列清单、报批、留原始输出（含 Deleted Volumes 与 reclaimed space）再执行。
+
+九、已做的补救性核对（只读）
+- 上述关键卷全部在位。
+- 当前运行容器数量与各栈状态已记录在 volumes-snapshot-20261213.txt 同一目录的会话记录中。

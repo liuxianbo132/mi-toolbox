@@ -1,0 +1,30 @@
+批次：迁移事务 + 运行级恢复证明 + 结构摘要 v2（2026-12-13，纯离线）
+
+一、P0-1 初始化事务
+- 根因：18/19 号迁移文件自带 BEGIN/COMMIT，直接执行会提前提交外层事务。
+- 修复：init.ts 在读取后按行剔除 `BEGIN;` / `COMMIT;` 再执行，全部并入唯一外层事务；异常路径仍走 ROLLBACK。
+- 静态测试 scripts/test-init-transaction.mjs：6/6 PASS（单一外层 BEGIN/COMMIT、剥离逻辑存在、ROLLBACK 存在、18/19 确实带包裹）。
+- 运行时失败回滚测试需要在库上制造失败迁移，按冻结令本轮不跑，执行步骤：在隔离副本上把任一新迁移内容改为 `SELECT 1/0;` → 跑 init → 断言退出非零、`mi_local.initialized` 无新行、对象不存在 → 复原脚本。
+
+二、P0-2 运行级会话证明
+- sql/19 重写：`mi_local.restore_attestation` 主键改为 `run_id`，行内绑定 `target`、`backup_sha256`、`session_fingerprint`、`service_ready`、`rejected_probe_count`、`method`。
+- 加固脚本：新增 `run-context-provided`（run_id/target/backup 必填）、`run-bound-attestation`（三者匹配 + service_ready + 拒绝次数≥1）、`run-record-present`；历史行、空证明、服务未就绪都不通过。
+- 探针 scripts/restore-probe.mjs：先 GET /health 必须 {"ready":true}，再用旧令牌请求 /data/households 必须 401/403，二者都成立才写本轮记录；否则非零退出且不写。支持重复执行（ON CONFLICT 更新），可作续验入口。
+- recover-new.sh：新增 MI_FT_RUN_ID、MI_FT_BACKUP_SHA256 必填；必备 PASS 列表加入三条新断言；缺任一 PASS 时打印续验命令并 exit 3，不切流。
+- 无 Docker 本轮未实跑探针，属“已实现、静态核对通过、待环境执行”；没有任何手填通过的路径。
+
+三、结构摘要 v2
+- 口径：`jsonb_build_array(household_id, member_id, owner_id, role, household_owner_id)::text`，按 member_id 排序后 sha256。
+- jsonb 文本自带类型与转义，不依赖分隔符；成员 id 参与，恢复后重建行也会改变摘要。
+- 同源生成命令写入 docs/BACKUP-RECOVERY.md；模型测试 scripts/test-reconciliation-model.mjs 按相同 jsonb 文本格式建模，12/12 PASS（稳定、账号/角色/家庭/户主/成员 id 互换各自被区分，并校验 SQL 口径一致）。
+
+四、合并此前修复
+- 单标志认领已移除：版本行缺失但对象存在 → 抛 Structure drift 并回滚，仅允许备份恢复或隔离副本对账。
+- 回滚身份：单文件两行一次原子替换、切换前复核 ID、显式目标需可信 ID、旧记录缺 ID 拒绝。
+
+五、验证与包
+- npm run verify：CSV 47 例、加密 6/6、路由矩阵通过（详见输出）。
+- 新包 D:/Code/mi-releases/rc6-h01e-232818，RELEASE b479e099dfba-rc6-416eb9639ada，tgz sha256 1cc20687a05df219b55e0963525c384df2f9d623ffbf05106b3a8c237d9bfc76，含 19 号迁移、加固脚本与 restore-probe.mjs。
+
+六、边界
+未执行任何 Docker 命令，未删除/清理任何文件或资源。

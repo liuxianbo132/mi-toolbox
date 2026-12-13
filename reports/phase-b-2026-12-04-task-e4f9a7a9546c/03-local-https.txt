@@ -1,0 +1,38 @@
+Start: 2026-12-04T06:16:13.738Z Node: v24.18.0 project: mi-phase-b-e4f9a7a9-c5b3b2d6
+Phase A local image: sha256:5827b1e23e21ea5bdce8bba6e3e412a2bef7fa6fe2c631651490d6b7fe0e5a6a
+api running 
+db running 5432/tcp
+init exited 
+rest running 3000/tcp
+tls running 127.0.0.1:54443->54443/tcp
+PASS private network and no host port api
+PASS private network and no host port rest
+PASS private network and no host port db
+PASS only TLS published on loopback. Fixture volume: mi-phase-b-e4f9a7a9-c5b3b2d6_pgdata /var/lib/postgresql/data
+Certificate: CN=localhost DNS:localhost, IP Address:127.0.0.1 Dec  4 06:11:13 2026 GMT Dec  6 06:16:13 2026 GMT 18:F3:FA:08:21:49:2A:9E:EE:22:2D:C2:10:C6:19:BC:0F:9E:F7:13:E2:F2:ED:45:7B:14:FD:B4:35:75:30:1F
+PASS HTTPS /health HTTP 200 TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 {"ready":true}
+PASS HTTPS /health HTTP 200 TLSv1.3 TLS_AES_256_GCM_SHA384 {"ready":true}
+PASS default trust rejects self-signed leaf; wrong hostname rejected even with explicit trust
+PASS internal PostgREST /ready HTTP 200
+PASS external /ready blocked HTTP 404
+PASS development login initially disabled HTTP 404
+PASS no JWT HTTP 401
+PASS invalid JWT HTTP 401
+PASS valid signature, expired JWT HTTP 401
+PASS valid signature, wrong audience HTTP 401
+PASS synthetic login A HTTP 200
+PASS synthetic login B HTTP 200
+PASS separate synthetic households A and B
+PASS A creates stock and first batch HTTP 200
+PASS B cannot see A item HTTP 200
+PASS B cannot alter A batch HTTP 200
+PASS B cannot create stock in A household HTTP 200
+PASS A still sees its item HTTP 200
+PASS A batch remains at 4 HTTP 200
+PASS development login disabled again HTTP 404
+api exited
+db exited
+init exited
+rest exited
+tls exited
+Stopped: 2026-12-04T06:16:42.562Z project: mi-phase-b-e4f9a7a9-c5b3b2d6 (volume retained)

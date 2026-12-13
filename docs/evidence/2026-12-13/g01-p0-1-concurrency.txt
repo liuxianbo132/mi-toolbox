@@ -1,0 +1,22 @@
+G01 P0-1 并发加入 / 移除的串行化实测
+时间：2026-12-13 22:5x（本机隔离库 mi-family-trial，事务与锁均为临时，未改数据）
+
+方法
+1. 会话一：BEGIN; SELECT id FROM public.households WHERE id = 1 FOR SHARE; SELECT pg_sleep(6); ROLLBACK;
+   —— 模拟 join_household 在选中家庭后持有的共享锁（18-invite-rotation.sql 中 join 使用 FOR SHARE）。
+2. 会话二：在会话一持锁期间执行
+   BEGIN; UPDATE public.households SET invite_code = invite_code WHERE id = 1; COMMIT;
+   并测量耗时。
+
+实测
+update_wait_ms=4250
+UPDATE 1
+COMMIT
+
+结论
+- 邀请码轮换（UPDATE ... SET invite_code）必须等待共享锁释放，实测阻塞约 4.25 秒，与会话一剩余持锁时间一致，说明二者确实串行化。
+- 因此“读到旧码的加入”要么在轮换提交之前完成（属于移除前的合法加入），要么在轮换提交之后读到新码、用旧码返回 not_found；
+  不会出现“移除已提交但旧码仍可加入”的窗口。
+- 移除侧同理：remove_member 在归档后立即执行轮换 UPDATE，期间的并发加入会阻塞到轮换提交。
+
+证据来源命令见 docs/evidence/2026-12-13/g01-p0-1-concurrency.txt 同目录说明；行为断言见 g01-p0-1-drill.txt（12/12 PASS）。

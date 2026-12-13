@@ -1,0 +1,41 @@
+{
+  "purpose": "Review template. Proposed fields require implementation. Deployable only after approval, implementation and validation.",
+  "build": {
+    "environment": "staging",
+    "expectedWechatAppId": "<APPROVED_TEST_APP_ID>",
+    "allowedWxEnvVersions": ["trial"],
+    "apiOrigin": "https://<APPROVED_TEST_FQDN>",
+    "sessionStorageKey": "mi_staging_session_v1_<APPROVED_TEST_APP_ID>"
+  },
+  "existingServerSettings": {
+    "NODE_ENV": "production",
+    "MI_ENABLE_DEV_LOGIN": "0",
+    "MI_API_HOST": "0.0.0.0",
+    "MI_API_PORT": "3000",
+    "MI_POSTGREST_URL": "http://rest:3000",
+    "MI_POSTGREST_READY": "http://rest:3001/ready",
+    "PGRST_JWT_AUD": "mi-toolbox-staging"
+  },
+  "proposedServerSettings": {
+    "MI_DEPLOY_ENV": "staging",
+    "MI_WECHAT_APP_ID": "<APPROVED_TEST_APP_ID>",
+    "MI_JWT_ISSUER": "https://<APPROVED_TEST_FQDN>",
+    "MI_JWT_AUDIENCE": "mi-toolbox-staging",
+    "MI_JWT_TTL_SECONDS": "3600",
+    "PGRST_DB_PRE_REQUEST": "public.check_staging_jwt"
+  },
+  "injectionNamesOnly": {
+    "existing": ["MI_JWT_SECRET", "PGRST_JWT_SECRET", "MI_JOB_URL", "PGRST_DB_URI", "MI_ADMIN_URL"],
+    "proposed": ["MI_WECHAT_APP_SECRET", "MI_WECHAT_IDENTITY_HMAC_KEY", "MI_AUTH_DB_URL"]
+  },
+  "infrastructure": {
+    "ownerConfirmedHost": "<APPROVED_TEST_HOST_REFERENCE>",
+    "ownerConfirmedIngress": "<APPROVED_TEST_INGRESS_REFERENCE>",
+    "composeProject": "mi-toolbox-staging",
+    "database": "mi_toolbox_staging",
+    "databaseVolume": "mi-toolbox-staging-pgdata",
+    "publishedPorts": ["443/tcp"],
+    "publicFeatures": ["gateway", "staging-api-through-gateway"],
+    "wechatLoginEgress": "api.weixin.qq.com:443"
+  }
+}

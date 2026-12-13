@@ -1,0 +1,21 @@
+services:
+  init:
+    image: mi-phase-a-28f8e42e-b-local-api:latest
+  api:
+    image: mi-phase-a-28f8e42e-b-local-api:latest
+    ports: !reset []
+  tls:
+    image: node:24-bookworm-slim
+    command: ["sleep", "infinity"]
+    volumes:
+      - type: bind
+        source: ${PHASE_B_SCRIPT_PATH:?required}
+        target: /probe.mjs
+        read_only: true
+    ports:
+      - "127.0.0.1:54443:54443"
+    networks: [default, edge]
+networks:
+  default:
+    internal: true
+  edge: {}

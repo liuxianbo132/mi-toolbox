@@ -1,0 +1,1 @@
+本目录名原写作 390，实际采集时运行时为 375×812（wx.getWindowInfo 实测）。正式交付副本见 states-rc6d-375b-item4。

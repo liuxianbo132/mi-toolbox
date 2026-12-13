@@ -1,0 +1,18 @@
+# G01 整改后独立回归（终版）
+start=2026-12-13T22:48:50+08:00
+branch=feat/backend-migration head=b479e09
+
+## npm test
+PASS: 底部导航毛玻璃能力检测、保守降级与最差对比度全部达标（9 组场景 + 结构断言 + 13 组对比度）
+PASS: P3 五项自检（长名称两行截断/toast 反馈口径/批次排序纯函数/未登录引导一致/组件一致性清单）
+PASS: P4 motion (180/180/240/240/200ms + 步进 240ms, reduced-motion 双保险)
+
+## npm run verify
+SUMMARY 48/48 PASS
+CSV_SELFTEST=OK cases=47
+CSV_CASES=csv_header:OK,csv_comma:OK,csv_newline:OK,csv_quote:OK,unclosed_quote:OK,quote_mid_field:OK,quote_after_chars:OK,quote_legal:OK,int_ok:OK,int_bad:OK,empty_null:OK,json_ok:OK,json_bad:OK,flatten:OK,flatten_obj:OK,date_bad:OK,bool_true:OK,bool_false:OK,bool_bad:OK,sql_bool:OK,sql_numeric_bare:OK,dup_pk:OK,orphan_household:OK,missing_id:OK,invalid_id:OK,dup_id_unique:OK,cross_household:OK,dup_composite_pk:OK,unsafe_key:OK,setval_bigint:OK,setval_multi_max:OK,missing_file_error:OK,empty_header:OK,dup_header:OK,same_household_ok:OK,override:OK,setval:OK,members_valid_ok:OK,historical_members_kept:OK,missing_owner:OK,duplicate_owner:OK,owner_mismatch:OK,invalid_role:OK,multiple_active_membership:OK,left_owner:OK,missing_members_left_at:OK,missing_members_role:OK
+SUMMARY 6/6 PASS
+
+## 集成回归（双栈升级/恢复/邀请轮换）
+PASS: 12 项全部通过，见 docs/evidence/2026-12-13/integration/01c9b766
+end=2026-12-13T22:49:03+08:00

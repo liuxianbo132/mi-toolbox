@@ -1,0 +1,36 @@
+=== read-back field-by-field comparison (before vs after restart) ===
+capturedLocal=2026-12-04T04:22:15.546Z
+source: before = %TEMP%/mi-criterion3-5be5e49d/evidence/snapshot-before.json (copied into this dir)
+source: after  = GET http://127.0.0.1:3000/data/{items,batches,medication_plans} via synthetic account A
+
+[item] id=25
+item.household_id: MATCH before="1" after="1"
+item.name: MATCH before="Criterion3-5be5e49d" after="Criterion3-5be5e49d"
+item.category: MATCH before="medicine" after="medicine"
+item.unit: MATCH before="box" after="box"
+item.is_deleted: MATCH before=false after=false
+item.created_at: MATCH before="2026-12-03T13:57:03.533185+08:00" after="2026-12-03T13:57:03.533185+08:00"
+[batch] id=26
+batch.item_id: MATCH before="25" after="25"
+batch.household_id: MATCH before="1" after="1"
+batch.quantity: MATCH before=7 after=7
+batch.unit: MATCH before="box" after="box"
+batch.expiry_date: MATCH before="2030-06-30" after="2030-06-30"
+batch.status: MATCH before="active" after="active"
+batch.is_deleted: MATCH before=false after=false
+batch.created_at: MATCH before="2026-12-03T13:57:03.533185+08:00" after="2026-12-03T13:57:03.533185+08:00"
+[plan] id=13
+plan.item_id: MATCH before="25" after="25"
+plan.household_id: MATCH before="1" after="1"
+plan.member_id: MATCH before="1" after="1"
+plan.times: MATCH before=["08:15"] after=["08:15"]
+plan.freq: MATCH before="daily" after="daily"
+plan.start_date: MATCH before="2026-12-03" after="2026-12-03"
+plan.end_date: MATCH before="2026-12-09" after="2026-12-09"
+plan.status: MATCH before="active" after="active"
+plan.miss_threshold_minutes: MATCH before=30 after=30
+plan.created_at: MATCH before="2026-12-03T13:57:09.428969+08:00" after="2026-12-03T13:57:09.428969+08:00"
+
+IDs: item=25 batch=26 plan=13
+DIFF COUNT=0
+RESULT=ALL FIELDS MATCH

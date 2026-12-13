@@ -1,0 +1,8 @@
+backup-encrypted: OK
+dir=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/backups/family-test-enc-20261213T144827Z-a65c00
+encrypted_sha256=5e5062b4a2fcca77cbb6d3a72d05d44c3d00de29a12f4e57cb98c24cc51b25c8
+plaintext_sha256=2ac198b9ce7fc1f724894725e70d000fee681be4823bd39932d164b9a2b574ac
+record_id=1
+manifest=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/backups/family-test-enc-20261213T144827Z-a65c00/manifest.txt
+probe_volume=tmpfs
+probe_container=mi-family-wechat-verify-01c9b766-upgrade-probe-enc-20261213T144827Z-a65c00

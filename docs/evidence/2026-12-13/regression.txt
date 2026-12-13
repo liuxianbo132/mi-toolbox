@@ -1,0 +1,152 @@
+RC6 续接回归复跑 (2026-12-13)
+time=2026-12-13T22:20:22+08:00
+branch=feat/backend-migration head=b479e09
+node=v24.18.0 npm=11.16.0
+--- npm test ---
+
+> xiaomi-toolbox@3.0.0 test
+> node scripts/verify-static.js && node scripts/verify-product-assets.js && node scripts/verify-v3-session.js && node scripts/verify-inventory.js && node scripts/verify-medication.js && node scripts/verify-v3-home-profile.js && node scripts/verify-theme.js && node scripts/verify-tab-material.js && node scripts/verify-v31-p3.js && node scripts/verify-v31-p4.js
+
+PASS 153 / FAIL 0
+PASS: 17 product assets, specific matches, aliases, category fallbacks and PNG payloads
+PASS: session deduplication, transient refresh, retries, account switch and sign-out
+PASS: update download failure continues current session, restart requires confirmation
+库存回归通过：家庭加载、过期响应、待补货入口、开封日期、混合单位、扫码兜底、拍照识别回填与退路、批次条件写入与原子录入重试
+PASS 6 / FAIL 0 (allergy matching, medication, plan save, local schedule, chart access, adherence)
+PASS 首页风险排序、缺少日期、混合单位与补货共用批次查询
+PASS 首页同批任务统计今日总量、已服与漏服
+PASS 四个页面遇到会话错误时保留重试状态
+PASS CSV 只读取物品且保留条码字符，超限不产出不完整导出
+PASS JSON 导出兼容旧版过敏档案，权限错误仍阻止导出
+PASS 数据导出检查身份和对应家庭成员资格
+PASS 记录筛选后按日期分组保留原有排序
+PASS 回收站恢复调用原子接口，取消确认不执行彻底删除
+PASS: 三态主题解析、持久化、系统事件与手动模式锁定
+PASS: 13 个页面根节点与 onShow、custom-tab-bar、app.wxss 深色作用域挂载
+PASS: state-view 空态按钮对比度令牌与设置页可读屏分段控件
+底部导航材质对比度（WCAG AA 正文 4.5:1）
+  浅色玻璃 文字 #5e5652 / 玻璃底压纯黑                            5.00:1
+  浅色玻璃 图标(brightness .62) / 玻璃底压纯黑                    4.94:1
+  浅色实底 文字 #5e5652 / 实底压纯黑                             5.92:1
+  浅色实底 图标(brightness .62) / 实底压纯黑                     5.85:1
+  浅色选中 文字+图标 #307041 / 选中芯片                           4.94:1
+  浅色扫码 白字 / 渐变最浅端                                     4.73:1
+  深色玻璃 文字 #d6c9be / 玻璃底压纯白                            6.16:1
+  深色玻璃 图标(brightness 1.7) / 玻璃底压纯白                    8.89:1
+  深色实底 文字 #d6c9be / 实底压纯白                             8.33:1
+  深色实底 图标(brightness 1.7) / 实底压纯白                     12.02:1
+  深色选中 文字 #91ca8c / 选中芯片                              6.31:1
+  深色选中 图标(brightness 2.5) / 选中芯片                      9.52:1
+  深色扫码 白字 / 渐变最浅端                                     5.30:1
+PASS: 底部导航毛玻璃能力检测、保守降级与最差对比度全部达标（9 组场景 + 结构断言 + 13 组对比度）
+PASS: P3 五项自检（长名称两行截断/toast 反馈口径/批次排序纯函数/未登录引导一致/组件一致性清单）
+PASS: P4 motion (180/180/240/240/200ms + 步进 240ms, reduced-motion 双保险)
+--- npm run verify ---
+
+> xiaomi-toolbox@3.0.0 verify
+> npm test && npm --prefix server run build && node scripts/verify-route-matrix.mjs && node scripts/verify-family-frontend-wiring.js && node scripts/verify-renewal.mjs && node scripts/migrate-workbuddy-csv.mjs --selftest && node scripts/verify-crypto-roundtrip.mjs
+
+
+> xiaomi-toolbox@3.0.0 test
+> node scripts/verify-static.js && node scripts/verify-product-assets.js && node scripts/verify-v3-session.js && node scripts/verify-inventory.js && node scripts/verify-medication.js && node scripts/verify-v3-home-profile.js && node scripts/verify-theme.js && node scripts/verify-tab-material.js && node scripts/verify-v31-p3.js && node scripts/verify-v31-p4.js
+
+PASS 153 / FAIL 0
+PASS: 17 product assets, specific matches, aliases, category fallbacks and PNG payloads
+PASS: session deduplication, transient refresh, retries, account switch and sign-out
+PASS: update download failure continues current session, restart requires confirmation
+库存回归通过：家庭加载、过期响应、待补货入口、开封日期、混合单位、扫码兜底、拍照识别回填与退路、批次条件写入与原子录入重试
+PASS 6 / FAIL 0 (allergy matching, medication, plan save, local schedule, chart access, adherence)
+PASS 首页风险排序、缺少日期、混合单位与补货共用批次查询
+PASS 首页同批任务统计今日总量、已服与漏服
+PASS 四个页面遇到会话错误时保留重试状态
+PASS CSV 只读取物品且保留条码字符，超限不产出不完整导出
+PASS JSON 导出兼容旧版过敏档案，权限错误仍阻止导出
+PASS 数据导出检查身份和对应家庭成员资格
+PASS 记录筛选后按日期分组保留原有排序
+PASS 回收站恢复调用原子接口，取消确认不执行彻底删除
+PASS: 三态主题解析、持久化、系统事件与手动模式锁定
+PASS: 13 个页面根节点与 onShow、custom-tab-bar、app.wxss 深色作用域挂载
+PASS: state-view 空态按钮对比度令牌与设置页可读屏分段控件
+底部导航材质对比度（WCAG AA 正文 4.5:1）
+  浅色玻璃 文字 #5e5652 / 玻璃底压纯黑                            5.00:1
+  浅色玻璃 图标(brightness .62) / 玻璃底压纯黑                    4.94:1
+  浅色实底 文字 #5e5652 / 实底压纯黑                             5.92:1
+  浅色实底 图标(brightness .62) / 实底压纯黑                     5.85:1
+  浅色选中 文字+图标 #307041 / 选中芯片                           4.94:1
+  浅色扫码 白字 / 渐变最浅端                                     4.73:1
+  深色玻璃 文字 #d6c9be / 玻璃底压纯白                            6.16:1
+  深色玻璃 图标(brightness 1.7) / 玻璃底压纯白                    8.89:1
+  深色实底 文字 #d6c9be / 实底压纯白                             8.33:1
+  深色实底 图标(brightness 1.7) / 实底压纯白                     12.02:1
+  深色选中 文字 #91ca8c / 选中芯片                              6.31:1
+  深色选中 图标(brightness 2.5) / 选中芯片                      9.52:1
+  深色扫码 白字 / 渐变最浅端                                     5.30:1
+PASS: 底部导航毛玻璃能力检测、保守降级与最差对比度全部达标（9 组场景 + 结构断言 + 13 组对比度）
+PASS: P3 五项自检（长名称两行截断/toast 反馈口径/批次排序纯函数/未登录引导一致/组件一致性清单）
+PASS: P4 motion (180/180/240/240/200ms + 步进 240ms, reduced-motion 双保险)
+
+> build
+> tsc
+
+13 个路由，6 个组件，211 处事件绑定。
+PASS origin_https_default_ok :: normalized
+PASS origin_https_443_normalized :: 443 → default
+PASS origin_https_abnormal_port_rejected :: 8443 rejected
+PASS origin_loopback_http_ok :: loopback with explicit port
+PASS origin_loopback_http_no_port_rejected :: explicit port required
+PASS origin_http_port80_rejected :: port 80 rejected
+PASS origin_nonloopback_http_rejected :: non-loopback http rejected
+PASS origin_credentials_rejected :: credentials rejected
+PASS origin_path_rejected :: path rejected
+PASS origin_query_rejected :: query rejected
+PASS origin_fragment_rejected :: fragment rejected
+PASS origin_bad_appid_rejected :: appid format enforced
+PASS invalid_config_rejected :: rejected=FAMILY_CONFIG_INVALID
+PASS appid_mismatch_rejected :: rejected=FAMILY_ENV_UNRECOGNIZED
+PASS missing_account_rejected :: rejected=FAMILY_ENV_UNRECOGNIZED
+PASS family_trial_http_rejected :: trial requires https
+PASS family_develop_needs_devtools :: develop requires devtools
+PASS family_release_unrecognized :: rejected=FAMILY_ENV_UNRECOGNIZED
+PASS family_trial_https_selected :: binding={"appId":"wxfa4e5e5e00000001","origin":"https://family-trial.example"}
+PASS family_develop_loopback_selected :: origin=http://127.0.0.1:45540
+PASS disabled_normal_develop_unchanged :: provider=local
+PASS disabled_trial_release_unchanged :: baseline local-empty behavior
+PASS disabled_unconfigured_no_old_cloud :: other=family familyAppid=family
+PASS explicit_legacy_rollback :: explicit only
+PASS no_staging_marker_in_release_path :: no marker/mock strings
+PASS family_config_has_no_runtime_switch :: no env/test hook in config
+PASS family_client_selected :: wechat=function dev=undefined
+PASS wx_login_called :: count=1
+PASS auth_wechat_once_code_only_no_auth_header :: keys=["code"]
+PASS mock_login_success :: id=wx-fam-1
+PASS family_session_bound :: binding={"appId":"wxfa4e5e5e00000001","origin":"http://127.0.0.1:45540"}
+PASS dev_session_not_used :: dev/staging keys absent
+PASS session_readback :: getSession ok
+PASS malformed_success_not_cached :: error=INVALID_LOGIN_RESPONSE cached=false
+PASS expired_session_cleared :: data=null cleared=true
+PASS rebound_appid_no_old_token :: binding change → no token
+PASS rebound_session_cleared :: stale entry cleared on getSession
+PASS rebound_login_success_no_stale_token :: auth=null id=wx-fam-1
+PASS rebound_session_rebound_to_new_binding :: binding={"appId":"wxotherapp00000001","origin":"https://family-b.example"}
+PASS rejected_zero_old_session_reads :: reads=0 (before 0)
+PASS rejected_zero_network :: no /auth/wechat request in rejected state
+[Auth] wx.login failed {"stage":"wx.login","message":"login:fail:cancel"}
+PASS wx_login_cancel_handled :: error=微信登录失败，请重试
+PASS reject_401_handled :: status=401 message=微信登录失败，请重试
+PASS reject_403_handled :: status=403 message=微信身份未获授权
+PASS reject_400_handled :: status=400 message=微信登录失败，请重试
+PASS reject_429_handled :: status=429
+PASS dev_auth_cannot_read_family_session :: dev sees null
+PASS family_signout_scoped :: only family key cleared
+SUMMARY 48/48 PASS
+PASS single-flight renewal, logout, late 401, offline, cancellation and changed identity
+CSV_SELFTEST=OK cases=37
+CSV_CASES=csv_header:OK,csv_comma:OK,csv_newline:OK,csv_quote:OK,unclosed_quote:OK,quote_mid_field:OK,quote_after_chars:OK,quote_legal:OK,int_ok:OK,int_bad:OK,empty_null:OK,json_ok:OK,json_bad:OK,flatten:OK,flatten_obj:OK,date_bad:OK,bool_true:OK,bool_false:OK,bool_bad:OK,sql_bool:OK,sql_numeric_bare:OK,dup_pk:OK,orphan_household:OK,missing_id:OK,invalid_id:OK,dup_id_unique:OK,cross_household:OK,dup_composite_pk:OK,unsafe_key:OK,setval_bigint:OK,setval_multi_max:OK,missing_file_error:OK,empty_header:OK,dup_header:OK,same_household_ok:OK,override:OK,setval:OK
+PASS encrypt_large :: exit=0 size=3145735
+PASS decrypt_large_byte_exact :: bytes=3145735 shaMatch=true
+PASS wrong_digest_no_output :: exit=1 stdout=0
+PASS small_sample_roundtrip :: bytes=97
+PASS bad_tag_rejected :: exit=1
+PASS over_cap_rejected :: exit=1
+SUMMARY 6/6 PASS
+exit_chain=PASS

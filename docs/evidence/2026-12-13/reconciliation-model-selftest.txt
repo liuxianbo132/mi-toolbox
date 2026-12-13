@@ -1,0 +1,9 @@
+PASS stable-order-independent
+PASS reject-account-swap
+PASS reject-role-swap
+PASS reject-household-swap
+PASS reject-household-owner-swap
+PASS accept-identical
+PASS sql-field-order-matches-model
+PASS sql-requires-attestation
+RECONCILIATION_MODEL=OK pass=8 fail=0

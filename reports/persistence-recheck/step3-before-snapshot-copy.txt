@@ -1,0 +1,8 @@
+﻿=== before snapshot copy (source retained) ===
+source=C:\Users\Cl\AppData\Local\Temp\mi-criterion3-5be5e49d\evidence\snapshot-before.json
+source SHA256=F893AF2B4AFF4DF70BDC8FF0D9FB4184A8CF02AF06DE9286F383AEB066E08D7C
+copy=d:\Code\Project\mi-toolbox\reports\persistence-recheck\snapshot-before.json
+copy SHA256=F893AF2B4AFF4DF70BDC8FF0D9FB4184A8CF02AF06DE9286F383AEB066E08D7C
+identical=True
+copiedAtLocal=2026-12-04T11:39:44.6723623+08:00
+source still exists=True

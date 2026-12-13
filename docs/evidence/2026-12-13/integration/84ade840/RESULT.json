@@ -1,0 +1,24 @@
+{
+  "runId": "84ade840",
+  "projects": [
+    "mi-family-wechat-verify-84ade840-upgrade",
+    "mi-family-wechat-verify-84ade840-fresh"
+  ],
+  "ports": [
+    58135
+  ],
+  "images": {
+    "baseline": {
+      "tag": "mi-family-wechat-integration:b479e09-task-9f5bc8a4",
+      "id": "sha256:b0dd3ce82eb7e006a6e9f28a89ff1019c01b593442ec9f56471a90dbf29b81e4"
+    },
+    "candidate": {
+      "tag": "mi-codex:rc6",
+      "id": "sha256:f4d2b5fe32ae64d4e6dbe2ca406ec1b86e3cccb2948c3fbe4901df1c08adc8da"
+    }
+  },
+  "checks": [],
+  "failure": "docker failed:  Volume mi-family-wechat-verify-84ade840-fresh_pgdata Creating \n Network mi-family-wechat-verify-84ade840-fresh_internal Creating \n Network mi-family-wechat-verify-84ade840-fresh_edge Creating \n Volume mi-family-wechat-verify-84ade840-fresh_pgdata Created \n Network mi-family-wechat-verify-84ade840-fresh_edge failed to create network mi-family-wechat-verify-84ade840-fresh_edge: Error response from daemon: all predefined address pools have been fully subnetted \n Network mi-family-wechat-verify-84ade840-fresh_internal failed to create network mi-family-wechat-verify-84ade840-fresh_internal: Error response from daemon: all predefined address pools have been fully subnetted \nfailed to create network mi-family-wechat-verify-84ade840-fresh_edge: Error response from daemon: all predefined address pools have been fully subnetted\n",
+  "resourcesRetained": true,
+  "stoppedContainers": []
+}

@@ -1,0 +1,251 @@
+{
+  "generated_at": "2026-12-13T16:04:09.735Z",
+  "scope": "injected wx fixture + local contract server (test process only); family backend contract per accepted item 62",
+  "contract_base": "http://127.0.0.1:45540",
+  "summary": {
+    "total": 48,
+    "passed": 48
+  },
+  "results": [
+    {
+      "name": "origin_https_default_ok",
+      "pass": true,
+      "detail": "normalized"
+    },
+    {
+      "name": "origin_https_443_normalized",
+      "pass": true,
+      "detail": "443 → default"
+    },
+    {
+      "name": "origin_https_abnormal_port_rejected",
+      "pass": true,
+      "detail": "8443 rejected"
+    },
+    {
+      "name": "origin_loopback_http_ok",
+      "pass": true,
+      "detail": "loopback with explicit port"
+    },
+    {
+      "name": "origin_loopback_http_no_port_rejected",
+      "pass": true,
+      "detail": "explicit port required"
+    },
+    {
+      "name": "origin_http_port80_rejected",
+      "pass": true,
+      "detail": "port 80 rejected"
+    },
+    {
+      "name": "origin_nonloopback_http_rejected",
+      "pass": true,
+      "detail": "non-loopback http rejected"
+    },
+    {
+      "name": "origin_credentials_rejected",
+      "pass": true,
+      "detail": "credentials rejected"
+    },
+    {
+      "name": "origin_path_rejected",
+      "pass": true,
+      "detail": "path rejected"
+    },
+    {
+      "name": "origin_query_rejected",
+      "pass": true,
+      "detail": "query rejected"
+    },
+    {
+      "name": "origin_fragment_rejected",
+      "pass": true,
+      "detail": "fragment rejected"
+    },
+    {
+      "name": "origin_bad_appid_rejected",
+      "pass": true,
+      "detail": "appid format enforced"
+    },
+    {
+      "name": "invalid_config_rejected",
+      "pass": true,
+      "detail": "rejected=FAMILY_CONFIG_INVALID"
+    },
+    {
+      "name": "appid_mismatch_rejected",
+      "pass": true,
+      "detail": "rejected=FAMILY_ENV_UNRECOGNIZED"
+    },
+    {
+      "name": "missing_account_rejected",
+      "pass": true,
+      "detail": "rejected=FAMILY_ENV_UNRECOGNIZED"
+    },
+    {
+      "name": "family_trial_http_rejected",
+      "pass": true,
+      "detail": "trial requires https"
+    },
+    {
+      "name": "family_develop_needs_devtools",
+      "pass": true,
+      "detail": "develop requires devtools"
+    },
+    {
+      "name": "family_release_unrecognized",
+      "pass": true,
+      "detail": "rejected=FAMILY_ENV_UNRECOGNIZED"
+    },
+    {
+      "name": "family_trial_https_selected",
+      "pass": true,
+      "detail": "binding={\"appId\":\"wxfa4e5e5e00000001\",\"origin\":\"https://family-trial.example\"}"
+    },
+    {
+      "name": "family_develop_loopback_selected",
+      "pass": true,
+      "detail": "origin=http://127.0.0.1:45540"
+    },
+    {
+      "name": "disabled_normal_develop_unchanged",
+      "pass": true,
+      "detail": "provider=local"
+    },
+    {
+      "name": "disabled_trial_release_unchanged",
+      "pass": true,
+      "detail": "baseline local-empty behavior"
+    },
+    {
+      "name": "disabled_unconfigured_no_old_cloud",
+      "pass": true,
+      "detail": "other=family familyAppid=family"
+    },
+    {
+      "name": "explicit_legacy_rollback",
+      "pass": true,
+      "detail": "explicit only"
+    },
+    {
+      "name": "no_staging_marker_in_release_path",
+      "pass": true,
+      "detail": "no marker/mock strings"
+    },
+    {
+      "name": "family_config_has_no_runtime_switch",
+      "pass": true,
+      "detail": "no env/test hook in config"
+    },
+    {
+      "name": "family_client_selected",
+      "pass": true,
+      "detail": "wechat=function dev=undefined"
+    },
+    {
+      "name": "wx_login_called",
+      "pass": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "auth_wechat_once_code_only_no_auth_header",
+      "pass": true,
+      "detail": "keys=[\"code\"]"
+    },
+    {
+      "name": "mock_login_success",
+      "pass": true,
+      "detail": "id=wx-fam-1"
+    },
+    {
+      "name": "family_session_bound",
+      "pass": true,
+      "detail": "binding={\"appId\":\"wxfa4e5e5e00000001\",\"origin\":\"http://127.0.0.1:45540\"}"
+    },
+    {
+      "name": "dev_session_not_used",
+      "pass": true,
+      "detail": "dev/staging keys absent"
+    },
+    {
+      "name": "session_readback",
+      "pass": true,
+      "detail": "getSession ok"
+    },
+    {
+      "name": "malformed_success_not_cached",
+      "pass": true,
+      "detail": "error=INVALID_LOGIN_RESPONSE cached=false"
+    },
+    {
+      "name": "expired_session_cleared",
+      "pass": true,
+      "detail": "data=null cleared=true"
+    },
+    {
+      "name": "rebound_appid_no_old_token",
+      "pass": true,
+      "detail": "binding change → no token"
+    },
+    {
+      "name": "rebound_session_cleared",
+      "pass": true,
+      "detail": "stale entry cleared on getSession"
+    },
+    {
+      "name": "rebound_login_success_no_stale_token",
+      "pass": true,
+      "detail": "auth=null id=wx-fam-1"
+    },
+    {
+      "name": "rebound_session_rebound_to_new_binding",
+      "pass": true,
+      "detail": "binding={\"appId\":\"wxotherapp00000001\",\"origin\":\"https://family-b.example\"}"
+    },
+    {
+      "name": "rejected_zero_old_session_reads",
+      "pass": true,
+      "detail": "reads=0 (before 0)"
+    },
+    {
+      "name": "rejected_zero_network",
+      "pass": true,
+      "detail": "no /auth/wechat request in rejected state"
+    },
+    {
+      "name": "wx_login_cancel_handled",
+      "pass": true,
+      "detail": "error=微信登录失败，请重试"
+    },
+    {
+      "name": "reject_401_handled",
+      "pass": true,
+      "detail": "status=401 message=微信登录失败，请重试"
+    },
+    {
+      "name": "reject_403_handled",
+      "pass": true,
+      "detail": "status=403 message=微信身份未获授权"
+    },
+    {
+      "name": "reject_400_handled",
+      "pass": true,
+      "detail": "status=400 message=微信登录失败，请重试"
+    },
+    {
+      "name": "reject_429_handled",
+      "pass": true,
+      "detail": "status=429"
+    },
+    {
+      "name": "dev_auth_cannot_read_family_session",
+      "pass": true,
+      "detail": "dev sees null"
+    },
+    {
+      "name": "family_signout_scoped",
+      "pass": true,
+      "detail": "only family key cleared"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Source: functions.exec / tools.exec_command response for the first authorized attempt to restore the existing synthetic stack.
+Observed after authorization, following the read-only check at 2026-12-04T11:51:21.7949307+08:00. The tool did not return a wall-clock timestamp for the rejection.
+
+Script failed
+Wall time 0.0 seconds
+Script error:
+exec_command failed: CreateProcess { message: "Rejected(\"`\\\"C:\\\\\\\\WINDOWS\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\\\" -Command '$ErrorActionPreference = '\\\"'Stop'\\n\\\"'$proof = '\\\"'D:\\\\\\\\Code\\\\\\\\Project\\\\\\\\mi-toolbox\\\\\\\\reports\\\\\\\\persistence-recheck\\\\\\\\controlled-restart-b-20261204-114327'\\n\\\"'$logs = Join-Path $proof '\\\"'authorized-baseline'\\n\\\"'$null = New-Item -It…6022 chars truncated…t -LiteralPath (Join-Path \\\"'$logs '\\\"'preflight-passed.txt')\\n\\\"'$listeners | Format-Table LocalAddress,LocalPort,OwningProcess\\nGet-Content -LiteralPath (Join-Path \\\"'$logs '\\\"'api-readback.log') | Select-Object -Last 3\\\"` rejected: blocked by policy\")" }
+
+The tool truncated the command preview. This entry preserves the visible error including the tool's truncation marker.

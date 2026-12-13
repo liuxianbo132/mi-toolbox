@@ -1,0 +1,1 @@
+First launch failed before Docker startup because Windows PowerShell prefixed the certificate input with a UTF-8 BOM. Inactive fixture key omitted. See the subsequent run.

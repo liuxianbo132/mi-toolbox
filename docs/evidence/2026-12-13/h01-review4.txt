@@ -1,0 +1,26 @@
+H01 最小补正（2026-12-13 第四轮）
+
+一、230540 包内 SQL 核实
+tar 列表含 ./sql/18-invite-rotation.sql、./sql/drills/2026-12-13-restore-hardening.sql、./sql/migrations.json；19 号在其后的 rc6-h01c/h01d 中补入，最新包已同时含 19 与加固脚本（逐项 grep 为 2 命中）。
+
+二、回退记录改为单文件一次原子替换
+- ft_save_previous_image 现在只写一个文件 previous-image（第一行标签、第二行不可变 ID），tmp 写完后一次 mv 替换，不再有“两个 mv 之间被打断”的窗口。
+- ft_load_previous_image 默认路径与显式参数共用同一读取函数；文件只有一行（旧格式）时直接拒绝，并打印迁移命令（用 image inspect 生成两行记录，且要求与升级前实际运行镜像一致）。
+
+三、切换前统一复核 ID
+ft_switch_api_image 在 export MI_FT_API_IMAGE 与 compose 重建之前调用 ft_require_image_id（无显式 ID 时取标签当前 ID 比对），不一致立即返回，不触发任何 compose 调用；切换完成后仍用 expected_id 校验容器实际镜像。
+
+四、离线替身的入口级测试（不碰真实 Docker，不含任何删除）
+scripts/test-image-identity.sh 已重写：
+- 无 trap rm、无 rm -f，临时目录全部保留（结束时打印位置）；
+- 用假 docker/curl 直接调用 scripts/rollback.sh 入口，三种夹具互不共用文件：
+  A 旧格式记录只有标签 → exit 2，COMPOSE 调用 0 次；
+  B 记录为旧 ID、标签被同名重标为新 ID → exit 3，COMPOSE 调用 0 次；
+  C 记录与标签一致 → exit 0，COMPOSE 调用 1 次，容器镜像 ID 等于记录值。
+结果：IDENTITY_ENTRY_SELFTEST=OK pass=7 fail=0，输出 docs/evidence/2026-12-13/h01-identity-entry-selftest.txt。
+
+五、包
+最新包 D:/Code/mi-releases/rc6-h01d-232018，RELEASE b479e099dfba-rc6-c264b535a711，tgz sha256 a4c92a0da4b4e72118399fa0b97ef1e17c140264b04bc58c479ce312c65db2fd，含 19 号迁移与加固脚本。
+
+六、边界
+未执行任何 Docker 命令；未删除、未清理任何文件或资源（替身测试目录保留）；Docker 未重启。

@@ -1,0 +1,21 @@
+﻿2026-12-04T11:44:06.8264449+08:00
+LISTENER_COUNT=0
+
+pg_ctl: no server running
+PG_CTL_STATUS_EXIT=3
+http://127.0.0.1:3000/health
+curl: (28) Connection timed out after 2009 milliseconds
+ HTTP 000
+CURL_EXIT=28
+http://127.0.0.1:45434/ready
+curl: (28) Connection timed out after 2011 milliseconds
+ HTTP 000
+CURL_EXIT=28
+
+
+Algorithm : SHA256
+Hash      : F893AF2B4AFF4DF70BDC8FF0D9FB4184A8CF02AF06DE9286F383AEB066E08D7C
+Path      : D:\Code\Project\mi-toolbox\reports\persistence-recheck\controlled-restart-b-20261204-114327\before\snapshot-before.json
+
+
+

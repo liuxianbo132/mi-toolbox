@@ -1,0 +1,24 @@
+Verified 2026-12-04T14:18:48.2420565+08:00
+Branch feat/backend-migration
+HEAD b479e099dfbae7a5eb1a0391e42cfd9c951b7dbb
+Docker context desktop-linux
+Tracked changes:
+Staged changes:
+Worktree status:
+?? docs/migration/10-devtools-persistence.md
+?? reports/
+Stage B containers:
+mi-phase-b-e4f9a7a9-c5b3b2d6-api-1 Exited (0) 2 minutes ago
+mi-phase-b-e4f9a7a9-c5b3b2d6-rest-1 Exited (0) 2 minutes ago
+mi-phase-b-e4f9a7a9-c5b3b2d6-init-1 Exited (0) 2 minutes ago
+mi-phase-b-e4f9a7a9-c5b3b2d6-tls-1 Exited (137) 2 minutes ago
+mi-phase-b-e4f9a7a9-c5b3b2d6-db-1 Exited (0) 2 minutes ago
+mi-phase-b-e4f9a7a9-e9e5f2d5-api-1 Exited (0) 2 minutes ago
+mi-phase-b-e4f9a7a9-e9e5f2d5-rest-1 Exited (0) 2 minutes ago
+mi-phase-b-e4f9a7a9-e9e5f2d5-init-1 Exited (0) 2 minutes ago
+mi-phase-b-e4f9a7a9-e9e5f2d5-db-1 Exited (0) 2 minutes ago
+mi-phase-b-e4f9a7a9-e9e5f2d5-tls-1 Exited (137) 2 minutes ago
+Retained Stage B volumes:
+mi-phase-b-e4f9a7a9-c5b3b2d6_pgdata
+mi-phase-b-e4f9a7a9-e9e5f2d5_pgdata
+TLS port listeners:

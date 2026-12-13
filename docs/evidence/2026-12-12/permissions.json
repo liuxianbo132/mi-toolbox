@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-12-12T04:37:35.787Z",
+  "base": "http://127.0.0.1:62217",
+  "environment": "LOCAL-loopback-family-test (synthetic households mi-local-a/b)",
+  "git_head": "b479e099dfbae7a5eb1a0391e42cfd9c951b7dbb",
+  "summary": {
+    "total": 13,
+    "passed": 13
+  },
+  "results": [
+    {
+      "name": "health_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "dev_login_disabled",
+      "pass": true,
+      "detail": "status=404"
+    },
+    {
+      "name": "no_token_rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "bad_signature_rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "expired_jwt_rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "wrong_audience_rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "valid_jwt_read",
+      "pass": true,
+      "detail": "A_households=1"
+    },
+    {
+      "name": "distinct_households",
+      "pass": true,
+      "detail": "A/B household ids disjoint"
+    },
+    {
+      "name": "business_write_item",
+      "pass": true,
+      "detail": "status=200 ok=true item_id=1"
+    },
+    {
+      "name": "business_write_batch",
+      "pass": true,
+      "detail": "status=200 batch_id=1"
+    },
+    {
+      "name": "owner_readback",
+      "pass": true,
+      "detail": "status=200 rows=1"
+    },
+    {
+      "name": "cross_household_read_denied",
+      "pass": true,
+      "detail": "status=200 rows=0"
+    },
+    {
+      "name": "cross_household_write_denied",
+      "pass": true,
+      "detail": "status=200 ok=false error=invalid_household"
+    }
+  ]
+}

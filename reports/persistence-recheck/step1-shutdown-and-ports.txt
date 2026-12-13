@@ -1,0 +1,25 @@
+﻿=== STEP 1: shutdown & port ownership (read-only) ===
+UTC/CapturedLocal: 2026-12-04T11:39:24.7521711+08:00
+
+--- Listening sockets on 3000/45432/45433/45434 (Get-NetTCPConnection -State Listen) ---
+NONE - all four ports free
+
+--- netstat -ano filtered on four ports ---
+NONE
+
+--- Backend-related processes (node/postgres/postgrest/fastify) ---
+pid=19848 name=node.exe cmd="C:\Program Files (x86)\Adobe\Adobe Creative Cloud Experience\libs\node.exe" "C:\Program Files (x86)\Adobe\Adobe Creative Cloud Experience\js\main.js"
+pid=24388 name=node.exe cmd="C:\Users\Cl\.workbuddy\binaries\node\versions\22.23.4-6\node.exe"  "C:\Users\Cl\.local\npm-global\node_modules\@tencent-ai\codebuddy-code\bin\codebuddy" "--acp"
+pid=20624 name=node.exe cmd="C:\Users\Cl\.workbuddy\binaries\node\versions\22.23.4-6\node.exe"  "C:\Users\Cl\.local\npm-global\node_modules\@tencent-ai\codebuddy-code\bin\codebuddy" "--acp"
+
+--- node processes running server/dist/index.js (Fastify API) ---
+NONE
+
+--- State dir ---
+State=C:\Users\Cl\AppData\Local\mi-toolbox-local-backend-20261202 exists=True
+data/postmaster.pid exists=False
+local-settings.json SHA256=C54D56DB83178AEC4C11D2369A7D511A016AB67E9562EE49BD39DA64A94323ED
+
+--- Runtime binaries ---
+True C:\Users\Cl\AppData\Local\Temp\mi-backend-runtime\package\native\bin\pg_ctl.exe
+True C:\Users\Cl\AppData\Local\Temp\mi-backend-runtime\postgrest\postgrest.exe

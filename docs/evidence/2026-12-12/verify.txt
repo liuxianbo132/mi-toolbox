@@ -1,0 +1,16 @@
+PASS 153 / FAIL 0
+PASS: 17 product assets, specific matches, aliases, category fallbacks and PNG payloads
+PASS: session deduplication, transient refresh, retries, account switch and sign-out
+PASS: update download failure continues current session, restart requires confirmation
+PASS 6 / FAIL 0 (allergy matching, medication, plan save, local schedule, chart access, adherence)
+PASS: 三态主题解析、持久化、系统事件与手动模式锁定
+PASS: 13 个页面根节点与 onShow、custom-tab-bar、app.wxss 深色作用域挂载
+PASS: state-view 空态按钮对比度令牌与设置页可读屏分段控件
+PASS: 底部导航毛玻璃能力检测、保守降级与最差对比度全部达标（9 组场景 + 结构断言 + 13 组对比度）
+PASS: P3 五项自检（长名称两行截断/toast 反馈口径/批次排序纯函数/未登录引导一致/组件一致性清单）
+PASS: P4 motion (180/180/240/240/200ms + 步进 240ms, reduced-motion 双保险)
+13 个路由，6 个组件，211 处事件绑定。
+SUMMARY 48/48 PASS
+PASS single-flight renewal, logout, late 401, offline, cancellation and changed identity
+CSV_SELFTEST=OK cases=37
+SUMMARY 6/6 PASS

@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-13T15:10:38.285Z",
+  "theme": "dark",
+  "size": "large",
+  "item": "9",
+  "results": [
+    {
+      "name": "item-bottom",
+      "ok": true
+    },
+    {
+      "name": "plan-form-bottom",
+      "ok": true
+    },
+    {
+      "name": "profile-bottom",
+      "ok": true
+    },
+    {
+      "name": "item-form-bottom",
+      "ok": true
+    },
+    {
+      "name": "inventory-filters",
+      "ok": true
+    },
+    {
+      "name": "trash-nonempty",
+      "ok": true
+    },
+    {
+      "name": "trash-error",
+      "ok": true
+    },
+    {
+      "name": "login-panel",
+      "ok": true
+    }
+  ]
+}

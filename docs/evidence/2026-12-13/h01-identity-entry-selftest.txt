@@ -1,0 +1,10 @@
+PASS legacy-exit2
+PASS legacy-no-rebuild
+PASS legacy-no-image-inspect
+PASS retag-exit3
+PASS retag-no-rebuild
+PASS success-exit0
+PASS success-one-rebuild
+PASS success-container-id
+IDENTITY_ENTRY_SELFTEST=OK pass=8 fail=0
+artifacts kept at /tmp/tmp.sVrmPQ52Sj

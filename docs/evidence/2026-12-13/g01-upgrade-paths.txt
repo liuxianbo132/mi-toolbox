@@ -1,0 +1,30 @@
+G01 迁移入口双路径实测（2026-12-13）
+候选镜像：mi-codex:g01-candidate（当前代码构建，含 sql/18-invite-rotation.sql 与 init.ts 清单变更）
+
+一、全新库初始化入口（无 mi_local.initialized）
+方法：建空 postgres:17（库 mi_toolbox，用户 mi_admin），以同一镜像执行 node dist/init.js。
+命令要点：
+  docker run -d --name g01-proof-db --network mi-g01-proof --network-alias db \
+    -e POSTGRES_DB=mi_toolbox -e POSTGRES_USER=mi_admin -e POSTGRES_PASSWORD=<redacted> postgres:17
+  docker run --rm --network mi-g01-proof \
+    -e MI_ADMIN_URL='postgres://mi_admin:<redacted>@db:5432/mi_toolbox' \
+    -e MI_REST_PASSWORD=<64 hex> -e MI_JOBS_PASSWORD=<64 hex> -e MI_SKIP_TEST_SEED=1 -e MI_SQL_DIR=/app/sql \
+    mi-codex:g01-candidate node dist/init.js
+输出：Local database ready
+查询结果：
+  mi_local.initialized -> 1,14,15,16,17,18
+  pg_proc.rotate_invite_code -> 存在
+  public.households -> 0（MI_SKIP_TEST_SEED=1）
+
+二、已有库升级入口（基线 v17 → 候选）
+来自双栈集成回归的项目 mi-family-wechat-verify-01c9b766-upgrade（基线镜像 mi-family-wechat-integration:b479e09-task-9f5bc8a4 建库，再用候选镜像执行 init 升级）。
+查询结果：
+  mi_local.initialized -> 1,14,15,16,17,18
+  pg_proc.rotate_invite_code -> 存在
+同一项目在该轮集成里完成「移除成员 → 旧码 not_found → 取新码加入」的端到端断言，说明升级库上的 18 不只是记录在案，而是实际生效。
+
+三、关于 sql/13-cron-reduce-frequency.sql
+该文件首行即标注为历史应急预案「当前不建议执行」，仅在用户重新授权后作为备用扳机，因此 init 清单不包含它是既定意图，不属于遗漏。本轮未执行、未纳入迁移清单。
+
+四、结论
+18-invite-rotation.sql 已同时接入「全新初始化」与「已有库升级」两条实际执行路径，两条路径均在真实数据库上验证到 initialized 记录与函数对象，未只改枚举而未执行。

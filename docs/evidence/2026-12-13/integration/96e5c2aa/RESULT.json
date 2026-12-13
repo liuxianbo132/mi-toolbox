@@ -1,0 +1,24 @@
+{
+  "runId": "96e5c2aa",
+  "projects": [
+    "mi-family-wechat-verify-96e5c2aa-upgrade",
+    "mi-family-wechat-verify-96e5c2aa-fresh"
+  ],
+  "ports": [
+    58342
+  ],
+  "images": {
+    "baseline": {
+      "tag": "mi-family-wechat-integration:b479e09-task-9f5bc8a4",
+      "id": "sha256:b0dd3ce82eb7e006a6e9f28a89ff1019c01b593442ec9f56471a90dbf29b81e4"
+    },
+    "candidate": {
+      "tag": "mi-codex:g01-candidate",
+      "id": "sha256:e52a8ca902f5d29aa4106ce92619b02e33dd08b0230f0edec6ad208fb4fcc4af"
+    }
+  },
+  "checks": [],
+  "failure": "docker failed:  Network mi-family-wechat-verify-96e5c2aa-fresh_edge Creating \n Volume mi-family-wechat-verify-96e5c2aa-fresh_pgdata Creating \n Network mi-family-wechat-verify-96e5c2aa-fresh_internal Creating \n Network mi-family-wechat-verify-96e5c2aa-fresh_edge failed to create network mi-family-wechat-verify-96e5c2aa-fresh_edge: Error response from daemon: invalid pool request: Pool overlaps with other one on this address space \nfailed to create network mi-family-wechat-verify-96e5c2aa-fresh_edge: Error response from daemon: invalid pool request: Pool overlaps with other one on this address space\n",
+  "resourcesRetained": true,
+  "stoppedContainers": []
+}

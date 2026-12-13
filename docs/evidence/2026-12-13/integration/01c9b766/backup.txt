@@ -1,0 +1,18 @@
+backup: OK
+timestamp_utc=20261213T144756Z-92dd00
+dir=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/backups/family-test-20261213T144756Z-92dd00
+dump_sha256=cc09d99d93e946c7eebe0992a805702367ab21daae39f2bde3da953a72fc2fe2
+record_id=1
+record_fingerprint=1b7524bc86b0e2e13a93696b7d1986f44ae12f34fc43fa0cdfcd35d359383d21
+manifest=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/backups/family-test-20261213T144756Z-92dd00/manifest.txt
+probe_volume=mi-family-wechat-verify-01c9b766-upgrade-probe-20261213T144756Z-92dd00_pgdata
+probe_container=mi-family-wechat-verify-01c9b766-upgrade-probe-20261213T144756Z-92dd00
+backup: OK
+timestamp_utc=20261213T144820Z-760ec8
+dir=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/backups/family-test-20261213T144820Z-760ec8
+dump_sha256=6da256d579a2ca51a6edf43be8bf3bf58758b1812daeb6f10f2365148cc9bc38
+record_id=1
+record_fingerprint=1b7524bc86b0e2e13a93696b7d1986f44ae12f34fc43fa0cdfcd35d359383d21
+manifest=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/backups/family-test-20261213T144820Z-760ec8/manifest.txt
+probe_volume=mi-family-wechat-verify-01c9b766-upgrade-probe-20261213T144820Z-760ec8_pgdata
+probe_container=mi-family-wechat-verify-01c9b766-upgrade-probe-20261213T144820Z-760ec8

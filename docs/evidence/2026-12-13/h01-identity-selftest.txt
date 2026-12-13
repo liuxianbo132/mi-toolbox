@@ -1,0 +1,9 @@
+PASS same-name-retag
+PASS retag-touches-state
+PASS retag-keeps-running
+PASS same-id-pass
+PASS previous-record-pair
+PASS previous-record-load
+PASS legacy-record-rejected
+PASS missing-tag-rejected
+IDENTITY_SELFTEST=OK pass=8 fail=0

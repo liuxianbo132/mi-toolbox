@@ -1,0 +1,23 @@
+data/
+data/base/
+data/global/
+data/pg_commit_ts/
+data/pg_dynshmem/
+data/pg_hba.conf
+data/pg_ident.conf
+
+FullName                                                                         Length
+--------                                                                         ------
+C:\Users\Cl\AppData\Local\mi-phase-a-task-28f8e42e7b7e\native-offline-data.tar 43321344
+
+
+
+
+
+Algorithm : SHA256
+Hash      : E61962B0983F1478A7A31BCF618AEDFCFC5F0D30315431FCFF921C78835CE049
+Path      : C:\Users\Cl\AppData\Local\mi-phase-a-task-28f8e42e7b7e\native-offline-data.tar
+
+
+
+

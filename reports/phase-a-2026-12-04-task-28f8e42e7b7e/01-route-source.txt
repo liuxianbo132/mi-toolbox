@@ -1,0 +1,48 @@
+Relevant preview file hashes (repository then pre-existing preview)
+
+
+Algorithm : SHA256
+Hash      : D97B49B503E6EA813EF75C110DCE080756D9715ED4865A726B29B1FFCFE5FCA4
+Path      : D:\Code\Project\mi-toolbox\utils\backend-environment.js
+
+Algorithm : SHA256
+Hash      : 71D8B94D1545CF1FBCBD6B814366BBFE2A57641681057D3EAFD3393D7577D963
+Path      : D:\Code\Project\mi-toolbox\utils\data-access.js
+
+Algorithm : SHA256
+Hash      : DCBA458A0790BFFBE20C696F71E5FEF569EB6BBC72CC0AACD0351D2F30375353
+Path      : D:\Code\Project\mi-toolbox\utils\local-api-client.js
+
+Algorithm : SHA256
+Hash      : D97B49B503E6EA813EF75C110DCE080756D9715ED4865A726B29B1FFCFE5FCA4
+Path      : D:\Code\Project\mi-toolbox-local-backend\utils\backend-environment.js
+
+Algorithm : SHA256
+Hash      : 1175A6D6F456D8C503C18BF29657B8AA923E4AF2B4B406EE00564DB18C2E3344
+Path      : D:\Code\Project\mi-toolbox-local-backend\utils\data-access.js
+
+Algorithm : SHA256
+Hash      : E5483968D1EFBAD2DA35ACF1946FF1F4B8270EFB0414677E6692B29A8565B44F
+Path      : D:\Code\Project\mi-toolbox-local-backend\utils\local-api-client.js
+
+
+
+
+Application routes per current HEAD
+pages/home/home
+pages/inventory/inventory
+pages/profile/profile
+pages/scan/scan
+pages/item/item
+pages/item-form/item-form
+pages/medication/medication
+pages/plan-form/plan-form
+pages/adherence/adherence
+pages/trash/trash
+pages/allergy/allergy
+pages/locations/locations
+pages/records/records
+docs/collaboration: False
+docs/migration: True
+docs/testing: False
+AGENTS.md: False

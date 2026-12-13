@@ -1,0 +1,4 @@
+PASS stock intake/retry, read/write household isolation, edit, batch consumption/CAS, activity, trash and restore
+PASS medication plan/retry, dose confirmation/retry and plan cancellation
+PASS overdue dose transitioned by the scheduled worker
+Fixture item retained with ID 1

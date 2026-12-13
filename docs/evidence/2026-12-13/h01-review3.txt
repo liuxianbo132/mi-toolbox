@@ -1,0 +1,39 @@
+H01-2 第二轮整改（2026-12-13）
+
+一、归档缺加固 SQL
+- 大内总管核的 225445 包建于加入演练脚本之前，确实缺 sql/drills/2026-12-13-restore-hardening.sql。
+- 现包已补齐并验证在归档内：`tar -tzf rc6-h01-230540.tgz` 可见 ./sql/drills/2026-12-13-restore-hardening.sql 与 ./sql/migrations.json，SHA256SUMS 共 64 项。
+- 现包：D:/Code/mi-releases/rc6-h01-230540，RELEASE b479e099dfba-rc6-16e6cb5daa0e，tgz sha256 f0af07a5acf391122f4697af953cd23364ad166e5b1d194b10550f86c4fbe19f。
+- 旧包 D:/Code/Project/mi-recovery-20261212/delivery 仅只读查看，未改动。
+
+二、回退记录与同名重标
+- family-test-lib.sh 新增：
+  - ft_save_previous_image <tag> <id>：成对原子写入 previous-image 与 previous-image.id（先写 .$$.tmp 再 mv）。
+  - ft_load_previous_image：缺 ID 的旧记录直接拒绝，并打印迁移命令（用 image inspect 生成 previous-image.id，且要求该 ID 与升级前实际运行镜像一致）。
+  - ft_require_image_id <tag> <id>：切换前比对标签当前解析 ID 与记录 ID，不一致即拒绝；只读，不动运行实例。
+  - ft_assert_api_image / ft_switch_api_image 增加可选 expected_id，切换后用该 ID 校验容器实际镜像，而不是重新信任标签。
+- update.sh：升级前记录 old_image_id 与 old_container_id；成功后用 ft_save_previous_image 成对落盘；切换与自动回退都带 expected_id。
+- rollback.sh：无参时读成对记录；显式 <tag> 必须在记录内同名同 ID，否则要求 `rollback.sh <tag> <image-id>`；切换前 ft_require_image_id 失败即退出 3，运行实例不动。
+
+三、离线替身验证（不接触真实 Docker）
+scripts/test-image-identity.sh 用本地 shim 模拟 docker image/inspect，结果 8/8 PASS：
+PASS same-name-retag（记录旧 ID、标签被重标为新 ID → 拒绝）
+PASS retag-touches-state（拒绝时不写 current-image）
+PASS retag-keeps-running（运行容器镜像 ID 保持旧值）
+PASS same-id-pass（同 ID 放行）
+PASS previous-record-pair / previous-record-load（成对写入与读取）
+PASS legacy-record-rejected（旧记录缺 ID 被拒并给出迁移提示）
+PASS missing-tag-rejected
+IDENTITY_SELFTEST=OK pass=8 fail=0
+输出留存：docs/evidence/2026-12-13/h01-identity-selftest.txt
+
+四、同 ID 空操作与同名重标的区别
+- 同 ID：update.sh 在构建后取 new_image_id，等于 old_image_id 时判定“空操作”并拒绝更新，不触碰运行实例。
+- 同名不同 ID：即使标签相同，ft_require_image_id 在切换前就拒绝，且不写切换记录、不动容器；替身测试里的 retag-keeps-running 覆盖了这一条。
+
+五、冻结延续
+- 未执行任何删除、清理、重建、覆盖或自动清理脚本，未重启 Docker。
+- 卷清理原始输出仍不可得：命令被重定向到 /dev/null，退出码未捕获，前置清单未保存；已在 docs/evidence/2026-12-13/prune-incident.txt 记录并上报，无法找回。
+
+六、待办
+- 390 截图仍等设备档切换，之后在 mi-shots-iso 上出四套。

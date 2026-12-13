@@ -1,0 +1,43 @@
+G01/H01 复审退回项整改与实测（2026-12-13 第二轮）
+
+一、恢复包缺依赖（已修）
+- scripts/package-server.mjs 白名单显式加入 sql/drills/2026-12-13-restore-hardening.sql；新包 64 个文件，含该脚本。
+- 从新包目录独立执行恢复：recover-new.sh 完整跑通，输出
+  PASS reconciliation-provided / invite-unique / owners-present / owners-single / owners-consistent /
+  single-active-membership / reconciliation-count / reconciliation-digest / revoked-sessions-table，
+  末尾 "Recovery stack verified on 127.0.0.1:45654. No traffic switched."
+- 演练过程中修正了包内脚本的两处缺陷：recover-new.sh 用了 compose run 不支持的 --no-build；psql 变量被 compose 吞掉，改为 --set 传递；并新增 MI_FT_RECOVERY_IMAGE 以便用候选镜像补迁移。
+
+二、owners-consistent 由“存在性”升级为“每户恰一且匹配”
+拆成三条独立断言：
+- PASS owners-present：每户至少一个在册 owner 且 owner_id 与 households.owner_id 一致；
+- PASS owners-single：不存在同一户多个在册 owner；
+- PASS owners-consistent：不存在 owner_id 不匹配的户。
+recover-new.sh 要求九条 PASS 全部出现，任一缺失或出现 FAIL 即 exit 3 拒绝切流。
+
+三、撤销表与会话失效
+- mi_local.revoked_sessions 缺失时由 INFO 改为 FAIL revoked-sessions-table-missing，切流被拒。
+- 明确边界：恢复旧快照会丢失快照之后的撤销记录，仅轮换邀请码或 JWT 都无法证明快照后被移除者不能重新登录；因此脚本强制要求可信对账口径（在册人数 + 在册 owner_id 列表 sha256，--set active_count/active_digest），缺失即 FAIL reconciliation-missing。
+- 负向实测：对已恢复库用错误口径（active_count=99、digest=deadbeef）重跑 →
+  FAIL reconciliation-count、FAIL reconciliation-digest，recover-new 会据此拒绝切流。
+- 快照更旧（含已被移除成员）时，其中人数/摘要必然与最新口径不同，同样被这两条拦住；在补齐对账前维持隔离。未改任何真实密钥。
+
+四、SQL18 新码与旧码不同 + 前端刷新
+- rotate_invite_code 增加 `WHERE id = ... AND invite_code <> v_code`，撞出同码时重试。
+- 实测连续两次轮换：HBC393FP → HB4OK47T → HBDTGBKO，互不相同。
+- 前端：profile.js 的 changeMembership 成功后调用 restore()，而 restore() 每次都按 `members ... households(id,name,invite_code)` 重新查询，不读缓存；移除成员后户主页面会直接显示新码。
+
+五、CSV 错误报告脱敏
+- invalid_role / left_owner 改为报 row id 与 role，不再输出 owner_id；multiple_active_membership 只报“存在多份在册身份 + 数量”；owner_mismatch 只报 household id，不输出两侧账号。
+- 自测 47/47 通过（相关用例断言同步改为前缀匹配）。
+
+六、交付包（H01 状态）
+- 路径 D:/Code/mi-releases/rc6-g01e-230300
+- RELEASE b479e099dfba-rc6-b575183d6b4c
+- tgz sha256 65b44fb792407b17da82ddf1d3fc0e89f88b291bfd59f8f16ee2113841831505
+- 64 个文件，含 sql/18-invite-rotation.sql、sql/migrations.json、sql/drills/2026-12-13-restore-hardening.sql
+- 敏感扫描（wbpk_ / PRIVATE KEY / Bearer eyJ / MI_*_PASSWORD=<hex>）无命中
+
+七、未完成与说明
+- CSV 导入的异常回滚实测本轮未重跑；此前 verify-csv-restore.mjs 在隔离库验证过 12 表重放、异常回滚与漂移拒绝（docs/evidence/2026-12-12），需要我按新规则重跑请指明目标库。
+- 演练清理：为腾出地址池，删除了本次集成回归遗留的 10 个空网络（无运行容器，数据卷未动）；mi-recovered-h01/h01b 两个失败尝试留下的空卷未删，等你指示。

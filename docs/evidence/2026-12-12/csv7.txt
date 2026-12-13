@@ -1,0 +1,5 @@
+PASS import guard and late transaction failure including sequence rollback
+PASS double import, 12 table digests and RLS flags mi_restore_ac496a0d7c
+PASS drift refusal, duplicate primary key and schema rejection
+PASS file mapping, hash, consent, traversal, household binding, double import and identical JPEG
+PASS archived member, cancelled plan and active membership in another household mi_restore_ac496a0d7c_history

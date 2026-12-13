@@ -1,0 +1,1 @@
+PASS nginx -t, TLS 1.2 + 1.3, synthetic CA and hostname validation, proxy health, unauthenticated reads, development and admin denial, Host check

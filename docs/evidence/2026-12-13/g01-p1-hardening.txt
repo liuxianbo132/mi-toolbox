@@ -1,0 +1,39 @@
+SET
+DO
+     ?column?      
+-------------------
+ INFO households=3
+(1 row)
+
+    ?column?    
+----------------
+ INFO members=4
+(1 row)
+
+DO
+        case        
+--------------------
+ PASS invite-unique
+(1 row)
+
+          case          
+------------------------
+ PASS owners-consistent
+(1 row)
+
+             case              
+-------------------------------
+ PASS single-active-membership
+(1 row)
+
+      ?column?       
+---------------------
+ INFO left-members=0
+(1 row)
+
+DO
+                                                         note                                                          
+-----------------------------------------------------------------------------------------------------------------------
+ INFO session-note=restored snapshot loses revocations made after it; rotate JWT secret at cutover with owner approval
+(1 row)
+

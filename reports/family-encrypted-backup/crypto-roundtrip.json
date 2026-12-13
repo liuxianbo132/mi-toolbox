@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-12-13T16:04:10.569Z",
+  "summary": {
+    "total": 6,
+    "passed": 6
+  },
+  "results": [
+    {
+      "name": "encrypt_large",
+      "pass": true,
+      "detail": "exit=0 size=3145735"
+    },
+    {
+      "name": "decrypt_large_byte_exact",
+      "pass": true,
+      "detail": "bytes=3145735 shaMatch=true"
+    },
+    {
+      "name": "wrong_digest_no_output",
+      "pass": true,
+      "detail": "exit=1 stdout=0"
+    },
+    {
+      "name": "small_sample_roundtrip",
+      "pass": true,
+      "detail": "bytes=97"
+    },
+    {
+      "name": "bad_tag_rejected",
+      "pass": true,
+      "detail": "exit=1"
+    },
+    {
+      "name": "over_cap_rejected",
+      "pass": true,
+      "detail": "exit=1"
+    }
+  ]
+}

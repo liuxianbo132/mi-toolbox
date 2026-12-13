@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-13T15:25:02.952Z",
+  "width": 375,
+  "height": 812,
+  "item": 4,
+  "itemName": "感冒灵颗粒",
+  "shots": [
+    "item-bottom-light",
+    "item-bottom-dark-large"
+  ],
+  "note": "运行时实测 375x812；仅补 item 底部操作区，未覆盖旧证据"
+}

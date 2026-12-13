@@ -1,0 +1,20 @@
+restore-encrypted: OK
+timestamp_utc=20261213T144836Z-8fa03f
+run_dir=D:\Code\Project\mi-toolbox\docs\evidence\2026-12-13\integration\01c9b766/restore-enc-20261213T144836Z-a394df
+ciphertext=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/backups/family-test-enc-20261213T144827Z-a65c00/db.dump.enc
+cipher_sha256=5e5062b4a2fcca77cbb6d3a72d05d44c3d00de29a12f4e57cb98c24cc51b25c8
+manifest=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/backups/family-test-enc-20261213T144827Z-a65c00/manifest.txt
+baseline_counts=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/backups/family-test-enc-20261213T144827Z-a65c00/counts-from-backup.txt
+target_volume=mi-family-wechat-verify-01c9b766-upgrade-probe-restore-20261213T144836Z-8fa03f_pgdata (new independent volume; live project pgdata untouched)
+target_container=mi-family-wechat-verify-01c9b766-upgrade-probe-restore-20261213T144836Z-8fa03f
+manifest_record_id=1
+manifest_identity_sha256=af381798a9c41a0454d6dc35685a5f5febcb603f8d0c94d261b1a2cdc99ca6c9
+roles_check=PASS
+role_permission_check=PASS (mi_local_wechat: bind execute only; PUBLIC: none)
+record_fingerprint_check=PASS
+identity_fingerprint_check=PASS
+count_match=PASS
+digest_check=PASS
+plaintext_files=none
+head=b479e099dfbae7a5eb1a0391e42cfd9c951b7dbb
+pointer=C:\Users\Cl\AppData\Local\Temp\mi-family-integration-bhOpP6/restore-encrypted-latest.txt

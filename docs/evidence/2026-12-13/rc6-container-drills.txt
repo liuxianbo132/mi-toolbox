@@ -1,0 +1,20 @@
+# RC6 Container Drills (P0-1 Init Rollback + P0-2 Attestation & Hardening)
+at=2026-12-13T16:00:46.216Z
+image=mi-codex:rc6-verify
+
+## Drill A: P0-1 Init Transaction Rollback (18 succeeds, 19 fails -> both rolled back)
+PASS drillA_baseline_at_17 :: initialized={1,14,15,16,17}
+PASS drillA_atomic_rollback :: division_by_zero_in_19 rolled back 18 and 19 (initialized={1,14,15,16,17}, rotate_invite_code=NULL, restore_attestation=NULL)
+PASS drillA_upgrade_after_rollback :: initialized={1,14,15,16,17,18,19}
+
+## Drill B: Clean Stack mi-codex-rc6v (45660) + P0-2 Run-Bound Attestation & Hardening
+PASS drillB_clean_stack_health :: 127.0.0.1:45660/health={"ready":true}
+PASS drillB_init_idempotent :: initialized={1,14,15,16,17,18,19}
+PASS drillB_synthetic_seed :: mi-local-a & mi-local-b households + item/batch seeded
+PASS drillB_structural_digest :: active_count=2 digest=08ec5c75babf93ee...
+PASS drillB_neg1_no_attestation :: hardening refused with FAIL run-bound-attestation + FAIL run-record-present
+PASS drillB_neg2_stale_history_rejected :: historical run_id row did NOT pass current run_id
+PASS drillB_neg3_accepted_token_refused :: restore-probe exited 3 and wrote 0 rows
+PASS drillB_neg4_method_allowlist :: unsafe --method rejected before SQL
+PASS drillB_pos_probe_attested :: status=401 run_id=rc6-verify-run-0001
+PASS drillB_pos_hardening_all_13_checks :: 13/13 required PASS lines present, 0 FAIL

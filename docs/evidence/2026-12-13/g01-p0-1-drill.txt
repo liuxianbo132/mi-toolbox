@@ -1,0 +1,74 @@
+SET
+BEGIN
+INSERT 0 1
+INSERT 0 1
+ photo_rows 
+------------
+          1
+(1 row)
+
+SET
+        case        
+--------------------
+ PASS remove-member
+(1 row)
+
+RESET
+SET
+           case            
+---------------------------
+ PASS removed-no-household
+(1 row)
+
+         case          
+-----------------------
+ PASS removed-no-items
+(1 row)
+
+         case          
+-----------------------
+ PASS removed-no-photo
+(1 row)
+
+          case          
+------------------------
+ PASS old-code-rejected
+(1 row)
+
+         case         
+----------------------
+ PASS new-code-joined
+(1 row)
+
+              case              
+--------------------------------
+ PASS new-member-sees-household
+(1 row)
+
+            case             
+-----------------------------
+ PASS new-member-reads-photo
+(1 row)
+
+     case      
+---------------
+ PASS leave-ok
+(1 row)
+
+          case          
+------------------------
+ PASS left-no-household
+(1 row)
+
+        case        
+--------------------
+ PASS left-no-photo
+(1 row)
+
+RESET
+         case          
+-----------------------
+ PASS leave-keeps-code
+(1 row)
+
+ROLLBACK

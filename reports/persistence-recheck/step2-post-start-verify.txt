@@ -1,0 +1,47 @@
+﻿=== STEP 2 post-start verification ===
+capturedLocal=2026-12-04T11:40:05.4942756+08:00
+State=C:\Users\Cl\AppData\Local\mi-toolbox-local-backend-20261202
+--- data/postmaster.pid ---
+9264
+C:/Users/Cl/AppData/Local/mi-toolbox-local-backend-20261202/data
+1796355595
+45432
+
+127.0.0.1
+
+ready   
+--- local-settings.json SHA256 ---
+C54D56DB83178AEC4C11D2369A7D511A016AB67E9562EE49BD39DA64A94323ED
+--- listeners ---
+127.0.0.1:45434 pid=5748
+127.0.0.1:45433 pid=5748
+127.0.0.1:45432 pid=9264
+127.0.0.1:3000 pid=27368
+--- /health ---
+status=200 body={"ready":true}
+--- 45434/ready ---
+status=200 body=
+--- startup logs tail ---
+[postgres.log]
+2026-12-04 11:39:55.340 CST [17848] LOG:  database system was interrupted; last known up at 2026-12-03 14:01:40 CST
+2026-12-04 11:39:57.983 CST [17848] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-04 11:39:57.986 CST [17848] LOG:  redo starts at 0/17D35C8
+2026-12-04 11:39:57.988 CST [17848] LOG:  invalid record length at 0/17D6A60: expected at least 24, got 0
+2026-12-04 11:39:57.988 CST [17848] LOG:  redo done at 0/17D6A28 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-04 11:39:57.990 CST [26316] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-04 11:39:58.000 CST [26316] LOG:  checkpoint complete: wrote 8 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.004 s, total=0.011 s; sync files=7, longest=0.001 s, average=0.001 s; distance=13 kB, estimate=13 kB; lsn=0/17D6A60, redo lsn=0/17D6A60
+2026-12-04 11:39:58.105 CST [9264] LOG:  database system is ready to accept connections
+[postgrest.log]
+04/Dec/2026:11:39:59 +0800: Listener connected to PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit on "127.0.0.1:45432" and listening for database notifications on the "pgrst" channel
+04/Dec/2026:11:39:59 +0800: Successfully connected to PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+04/Dec/2026:11:39:59 +0800: Connection Pool initialized with a maximum size of 10 connections
+04/Dec/2026:11:39:59 +0800: Config reloaded
+04/Dec/2026:11:40:00 +0800: API server listening on 127.0.0.1:45433
+04/Dec/2026:11:40:00 +0800: Schema cache queried in 70.0 milliseconds 
+04/Dec/2026:11:40:00 +0800: Schema cache loaded 12 Relations, 9 Relationships, 20 RPCs, 0 Domain Representations, 4 Media Type Handlers
+04/Dec/2026:11:40:00 +0800: Schema cache loaded in 0.4 milliseconds
+[api.log]
+{"level":30,"time":1796355600455,"pid":27368,"hostname":"DESKTOP-B65HV5J","msg":"Server listening at http://127.0.0.1:3000"}
+[api-error.log]
+(node:27368) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
