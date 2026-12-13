@@ -27,6 +27,8 @@ Page({
     visibleAllergens: [],
     categoryReady: false,
     newAllergen: '',
+    editingId: null,
+    editName: '',
     saving: false,
   },
 
@@ -143,11 +145,44 @@ Page({
     this.setData({ newAllergen: e.detail.value })
   },
 
+  editAllergen(e) {
+    if (this.data.saving || this.data.loadState !== 'ready') return
+    const row = this.data.allergens.find(a => a.id === e.currentTarget.dataset.id)
+    if (row) this.setData({ editingId: row.id, editName: row.allergen })
+  },
+  onEditInput(e) {
+    this.setData({ editName: e.detail.value })
+  },
+  cancelEdit() {
+    this.setData({ editingId: null, editName: '' })
+  },
+  async saveEdit() {
+    const { editingId, editName, allergens, saving, loadState } = this.data
+    if (saving || loadState !== 'ready' || !allergens.some(a => a.id === editingId)) return
+    const name = editName.trim()
+    if (!name || name.length > 20 || allergens.some(a => a.id !== editingId && a.allergen.trim() === name)) {
+      wx.showToast({ title: '请输入未重复的过敏原名称', icon: 'none' })
+      return
+    }
+    this.setData({ saving: true })
+    try {
+      const result = await allergiesAccess.update(editingId, { allergen: name })
+      if (result.error || !result.data) throw new Error()
+      this.cancelEdit()
+    } catch (_) {
+      wx.showToast({ title: '名称保存结果暂未确认，请核对记录', icon: 'none' })
+    } finally {
+      await this.loadAllergens()
+      this.setData({ saving: false })
+    }
+  },
+
   onCategoryChange(e) {
     this.setData({ categoryIndex: Number(e.detail.value) })
   },
 
   onCategoryFilter(e) {
+    this.cancelEdit()
     this.setData({ categoryFilter: e.currentTarget.dataset.category }, () => this.applyCategoryFilter())
   },
 

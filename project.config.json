@@ -7,7 +7,7 @@
     "es6": true,
     "enhance": true,
     "minified": true,
-    "urlCheck": false,
+    "urlCheck": true,
     "packNpmManually": true,
     "packNpmRelationList": [
       {
@@ -24,6 +24,11 @@
   "condition": {},
   "packOptions": {
     "ignore": [
+      { "value": "reports", "type": "folder" },
+      { "value": "ops", "type": "folder" },
+      { "value": "compose.family-test.yaml", "type": "file" },
+      { "value": "compose.staging-local.yaml", "type": "file" },
+      { "value": "mi-toolbox-Codex-Master-Directive.md", "type": "file" },
       { "value": "server", "type": "folder" },
       { "value": "compose.yaml", "type": "file" },
       { "value": ".dockerignore", "type": "file" },

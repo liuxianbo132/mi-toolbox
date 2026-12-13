@@ -9,7 +9,7 @@
   <view class="card detail-card">
     <view wx:if="{{!editing}}">
       <view class="detail-head v3-hero">
-        <image class="detail-illu" src="{{item.itemIllu}}" mode="aspectFit" />
+        <image class="detail-illu" src="{{photo || item.itemIllu}}" mode="aspectFit" />
         <view class="detail-copy">
           <view class="detail-name">{{item.name}}</view>
           <view class="detail-meta">
@@ -37,6 +37,11 @@
     </view>
     <view wx:else>
       <view class="card-title">编辑物品</view>
+        <view wx:if="{{photosEnabled}}" class="form-row">
+          <image class="detail-illu" src="{{photo || item.itemIllu}}" mode="aspectFit" />
+          <button class="btn-ghost" loading="{{photoBusy}}" disabled="{{photoBusy || editSaving}}" bindtap="choosePhoto">{{photo ? '替换家庭照片' : '添加家庭照片'}}</button>
+        </view>
+        <view wx:if="{{photoError}}" class="detail-condition" role="alert">{{photoError}}</view>
       <view class="form-row">
         <text class="f-label">名称</text>
         <input class="ipt" value="{{editName}}" bindinput="onEditName" />

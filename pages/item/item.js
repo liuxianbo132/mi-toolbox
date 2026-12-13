@@ -16,6 +16,10 @@ const RECORD_LABEL = { create: '入库', open: '开封', use: '使用', use_up: 
 
 Page({
   data: {
+    photosEnabled: !!cloud.photos,
+    photo: '',
+    photoBusy: false,
+    photoError: '',
     largeText: false,
     loading: true,
     loadState: 'loading', // loading | ready | not-found | error
@@ -96,8 +100,56 @@ Page({
 
   retryload() { this.retryLoad() },
 
+  async readPhoto() {
+    if (!cloud.photos || this.data.photoBusy) return
+    const version = this.photoVersion = (this.photoVersion || 0) + 1
+    const result = await cloud.photos.read(this.data.itemId)
+    if (version !== this.photoVersion) return
+    const image = result.data && result.data.image
+    this.setData({
+      photo: image ? 'data:image/jpeg;base64,' + image : '',
+      photoError: result.error && result.error.status !== 404 ? '照片暂时无法读取' : '',
+    })
+  },
+
+  async choosePhoto() {
+    if (!cloud.photos || this.data.photoBusy || !this.data.item) return
+    const version = this.photoVersion = (this.photoVersion || 0) + 1
+    const token = cloud.auth.accessToken()
+    this.setData({ photoBusy: true, photoError: '' })
+    try {
+      const answer = await new Promise((resolve, reject) => wx.showModal({
+        title: this.data.photo ? '替换家庭照片' : '添加家庭照片',
+        content: '照片将保存到家庭服务器，家庭成员可见。请避开人脸和个人信息。' + (this.data.photo ? '原照片将被替换。' : ''),
+        confirmText: '选择照片', success: resolve, fail: reject,
+      }))
+      if (!answer.confirm) return
+      const picked = await new Promise((resolve, reject) => wx.chooseMedia({
+        count: 1, mediaType: ['image'], sizeType: ['compressed'], sourceType: ['album','camera'], success: resolve, fail: reject,
+      }))
+      const file = picked.tempFiles[0]
+      if (file.size > 2097152) return this.setData({ photoError: '照片超过 2 MB，请选择较小的图片' })
+      const image = await new Promise((resolve, reject) => wx.getFileSystemManager().readFile({
+        filePath: file.tempFilePath, encoding: 'base64', success: r => resolve(r.data), fail: reject,
+      }))
+      if (version !== this.photoVersion || !token || cloud.auth.accessToken() !== token) return
+      const result = await cloud.photos.save(this.data.itemId, image)
+      if (result.error || !result.data || !result.data.saved) {
+        this.setData({ photoError: result.error && result.error.status === 422 ? '请使用 JPG 或 PNG 图片' : '照片未保存，请检查网络和家庭权限' })
+        return
+      }
+      this.setData({ photoBusy: false })
+      await this.readPhoto()
+    } catch (error) {
+      if (!/cancel/i.test(error && error.errMsg || '')) this.setData({ photoError: '无法读取照片，请检查相机或相册权限' })
+    } finally {
+      if (version === this.photoVersion) this.setData({ photoBusy: false })
+    }
+  },
+
   async loadAll() {
-    this.setData({ loading: true, loadState: 'loading', batchState: 'loading', loadError: '', batchError: '' })
+    if (!this.data.photoBusy) this.photoVersion = (this.photoVersion || 0) + 1
+    this.setData({ loading: true, loadState: 'loading', batchState: 'loading', loadError: '', batchError: '', photo: '', photoError: '' })
     try {
       await this.loadItemDetails()
     } catch (error) {
@@ -134,6 +186,7 @@ Page({
       return
     }
     this.itemSnapshot = row
+    this.readPhoto().catch(() => this.setData({ photoError: '照片暂时无法读取' }))
     const [batchRes, locRes] = await Promise.all([
       cloud.database.from('batches')
         .select('id, item_id, expiry_date, opened_at, quantity, unit, status, location_id')

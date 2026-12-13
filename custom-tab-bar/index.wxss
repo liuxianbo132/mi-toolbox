@@ -138,13 +138,13 @@
   border: 2rpx solid #fff8e7;
   border-radius: 50% 50% 46% 46%;
   color: white;
-  background: linear-gradient(145deg, #4d7f47, #366a43);
+  background: linear-gradient(145deg, #45743f, #2f5c39);
   box-shadow: 0 5rpx 11rpx rgba(53, 77, 34, .23);
   font-size: 25rpx;
   font-weight: 700;
 }
-.scan-icon { position: relative; width: 35rpx; height: 30rpx; }
-.scan-corner { position: absolute; box-sizing: border-box; width: 11rpx; height: 11rpx; border: 3rpx solid #fff; }
+.scan-icon { position: relative; width: 36rpx; height: 31rpx; }
+.scan-corner { position: absolute; box-sizing: border-box; width: 12rpx; height: 12rpx; border: 4rpx solid #fff; }
 .corner-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 5rpx; }
 .corner-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 5rpx; }
 .corner-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 5rpx; }

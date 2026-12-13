@@ -62,7 +62,7 @@ Page({
   },
 
   onShow() {
-    theme.applyPage(this, { customNav: true })
+    theme.applyPage(this)
     const hour = new Date().getHours()
     const greeting = hour < 6 || hour >= 19 ? "晚上好！" : hour < 11 ? "早上好！" : hour < 14 ? "中午好！" : "下午好！"
     this.setData({ largeText: getApp().globalData.largeText, greeting })

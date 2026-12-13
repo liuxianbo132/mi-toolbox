@@ -85,7 +85,14 @@
 }
 .chart-heading { font-weight: 600; margin-bottom: var(--space-2); }
 .chart-scroll { width: 100%; white-space: nowrap; }
-.chart-bars { display: flex; align-items: flex-end; min-width: 100%; }
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  min-width: 100%;
+  box-sizing: border-box;
+  /* 左右留出装订线，首尾柱与日期不再贴边或被卡片边界裁切 */
+  padding: 0 var(--space-1);
+}
 .bar-cell {
   flex: 1;
   min-width: 72rpx;
@@ -146,7 +153,7 @@
 .large-text .bar-label,
 .large-text .bar-value,
 .large-text .missed-when { font-size: 28rpx; }
-.large-text .bar-cell { min-width: 104rpx; }
+.large-text .bar-cell { min-width: 92rpx; }
 .large-text .missed-name { font-size: 34rpx; }
 
 /* V3.1 P4 轻量动效关键帧：只动 opacity/transform，时长均 ≤300ms */

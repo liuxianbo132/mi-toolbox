@@ -1,5 +1,6 @@
 .ipt-flex { flex: 1; min-width: 0; }
 .entry-form { padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); }
+.entry-form > .recognize-hint { margin: var(--space-3) var(--space-4); }
 .entry-card { margin-inline: var(--space-4); }
 .entry-card.photo-task {
   display: flex;
@@ -31,6 +32,11 @@
   font-size: var(--font-sm);
   line-height: 1.45;
   margin: 8rpx 0 16rpx;
+}
+/* 降级提示位于卡片之外，需要自己的水平内边距，否则会贴到屏幕最左 */
+.entry-hint {
+  margin: var(--space-2) 0 var(--space-3);
+  padding-inline: var(--space-4);
 }
 .entry-save-error, .location-error { color: var(--color-red); line-height: 1.5; margin-bottom: 16rpx; }
 .entry-save-error { margin: 16rpx 0 0; }

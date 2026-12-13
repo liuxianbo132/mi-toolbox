@@ -5,7 +5,11 @@
   min-width: 0;
 }
 
-.page { padding: 8rpx 8rpx 40rpx; }
+/* 底部安全区：留出 Home Indicator 高度，避免「新建计划」与删除区被遮压 */
+.page {
+  padding: 8rpx 8rpx calc(40rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
 
 .detail-head {
   display: flex;
@@ -20,6 +24,7 @@
   min-width: 0;
   font-size: var(--font-xl);
   font-weight: 600;
+  line-height: 1.25;
   overflow-wrap: break-word;
 }
 
@@ -267,11 +272,13 @@
 }
 
 /* Unslop 精修：详情头图与可编辑批次提示 */
+/* 图稿底板固定为浅暖色：深色主题下也保持浅底，避免头像出现黑底方块/棋盘格 */
 .detail-illu {
   width: 96rpx;
   height: 96rpx;
   border-radius: 24rpx;
-  background: var(--color-bg);
+  background: #f6ece0;
+  border: 1rpx solid rgba(111, 68, 35, 0.08);
   flex-shrink: 0;
 }
 .detail-copy { flex: 1; min-width: 0; }
@@ -280,6 +287,9 @@
 .delete-card { margin-top: var(--space-4); }
 .delete-card .card-title { font-size: var(--font-md); color: var(--color-text-2); }
 .large-text .detail-condition { font-size: 28rpx; }
+/* 大字模式下详情名用更紧凑字号与行高：既保留完整名称（P3 已定：详情不截断），
+   又不让超长名称在首屏撑到 7-8 行 */
+.large-text .detail-name { font-size: 36rpx; line-height: 1.28; }
 .large-text .detail-card .form-row { align-items: stretch; flex-direction: column; gap: 8rpx; }
 .large-text .detail-card .f-label { text-align: left; width: auto; }
 

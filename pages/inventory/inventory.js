@@ -88,7 +88,7 @@ Page({
   },
 
   onShow() {
-    theme.applyPage(this, { customNav: true })
+    theme.applyPage(this)
     this.setData({ largeText: getApp().globalData.largeText })
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync('inventory')

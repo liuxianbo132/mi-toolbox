@@ -1,6 +1,6 @@
 const { createLocalAuth } = require('./local-auth')
 
-function createLocalClient(wx, baseUrl) {
+function createLocalClient(wx, baseUrl, staging = false) {
   function request(method, path, data, token) {
     if (!baseUrl) return Promise.resolve({ data: null, error: { message: '请在微信开发者工具中打开本地开发项目' } })
     const header = token ? { Authorization: 'Bearer ' + token } : {}
@@ -15,16 +15,28 @@ function createLocalClient(wx, baseUrl) {
           resolve({ data: res.data === '' ? null : res.data, error: null })
         } else {
           const body = res.data && typeof res.data === 'object' ? res.data : {}
-          resolve({ data: null, error: { ...body, status: res.statusCode, message: body.message || '本地接口请求失败' } })
+          resolve({ data: null, error: { ...body, status: res.statusCode, message: body.message || '请求失败，请稍后重试' } })
         }
       },
       fail() {
-        resolve({ data: null, error: { code: 'LOCAL_API_UNAVAILABLE', message: '无法连接本地 API，请检查服务是否已启动' } })
+        resolve({ data: null, error: { code: 'LOCAL_API_UNAVAILABLE', message: '暂时连不上服务，请检查网络后重试' } })
       },
     }))
   }
-  const auth = createLocalAuth(wx, request)
-  const privilegedRequest = (method, path, data) => request(method, path, data, auth.accessToken())
+  const auth = typeof staging === 'function' ? staging(wx, request) : createLocalAuth(wx, request, staging, baseUrl)
+  async function privilegedRequest(method, path, data) {
+    const token = auth.accessToken()
+    if (!token) {
+      await auth.getSession()
+      return { data: null, error: { status: 401, code: 'AUTH_REQUIRED', message: '请重新登录' } }
+    }
+    const response = await request(method, path, data, token)
+    if (auth.accessToken() !== token) {
+      return { data: null, error: { code: 'SESSION_CHANGED', message: '登录状态已变化，请刷新' } }
+    }
+    if (response.error && response.error.status === 401) await auth.signOut()
+    return response
+  }
 
   function from(table) {
     let method = 'GET'
@@ -68,6 +80,11 @@ function createLocalClient(wx, baseUrl) {
 
   return {
     auth,
+    visionEnabled: false,
+    photos: {
+      read: id => privilegedRequest('GET', '/photos/' + encodeURIComponent(id)),
+      save: (id, image) => privilegedRequest('PUT', '/photos/' + encodeURIComponent(id), { image }),
+    },
     database: {
       from,
       rpc: (name, args) => privilegedRequest('POST', '/data/rpc/' + encodeURIComponent(name), args || {}),

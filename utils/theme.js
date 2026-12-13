@@ -76,11 +76,11 @@ function palette(theme) {
   return theme === 'dark' ? THEME_PALETTE.dark : THEME_PALETTE.light
 }
 
-function applyNativeChrome(theme, options) {
+function applyNativeChrome(theme) {
   const wxApi = api()
   const colors = palette(theme)
-  const customNav = !!(options && options.customNav)
-  if (wxApi && typeof wxApi.setNavigationBarColor === 'function' && !customNav) {
+  // Even with a custom navigation area, WeChat owns the status bar and capsule.
+  if (wxApi && typeof wxApi.setNavigationBarColor === 'function') {
     wxApi.setNavigationBarColor({
       frontColor: colors.navigationBarFront,
       backgroundColor: colors.navigationBarBackground,
@@ -99,7 +99,7 @@ function applyNativeChrome(theme, options) {
 }
 
 // 每个页面 onShow 调用：写入根节点 class、原生导航栏颜色、窗口底色与底部 tab。
-function applyPage(page, options) {
+function applyPage(page) {
   let app = null
   try {
     if (typeof getApp === 'function') app = getApp()
@@ -110,7 +110,7 @@ function applyPage(page, options) {
   if (page && typeof page.setData === 'function' && page.data && page.data.themeClass !== palette(theme).className) {
     page.setData({ themeClass: palette(theme).className })
   }
-  applyNativeChrome(theme, options)
+  applyNativeChrome(theme)
   if (page && typeof page.getTabBar === 'function') {
     const tabBar = page.getTabBar()
     if (tabBar && typeof tabBar.syncTheme === 'function') tabBar.syncTheme(theme)

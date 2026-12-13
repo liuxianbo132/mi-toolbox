@@ -44,6 +44,7 @@ Page({
     barcode: '',
     // 视觉录入进行中
     recognizing: false,
+    visionEnabled: cloud.visionEnabled !== false,
   },
 
   onShow() {
@@ -158,6 +159,7 @@ Page({
 
   // 视觉录入：拍照/相册 → 云服务视觉模型 → 回填名称/品类/批次（失败保留手动输入）
   async onRecognize() {
+    if (!this.data.visionEnabled) return
     if (this.data.recognizing || this.data.saving || this.data.saveUnknown || this.data.saveComplete) return
     this.setData({ recognizing: true })
     wx.showLoading({ title: '识别中…', mask: true })

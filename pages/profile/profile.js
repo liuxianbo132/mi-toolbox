@@ -410,6 +410,7 @@ Page({
     try {
       const res = await cloud.auth.signOut()
       if (res && res.error) throw res.error
+      if (res && res.localOnly) wx.showToast({ title: '本机已退出，服务端会话将在到期后失效', icon: 'none', duration: 3500 })
       this.profileRequest = (this.profileRequest || 0) + 1
       this.profileContext = null
       this.lastExport = null

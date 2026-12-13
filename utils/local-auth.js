@@ -1,11 +1,12 @@
 const SESSION_KEY = 'mi_local_session_v1'
 
-function createLocalAuth(wx, request) {
+function createLocalAuth(wx, request, staging = false, origin = '') {
+  const storageKey = (staging ? 'mi_staging_local_session_v1' : SESSION_KEY) + (origin ? ':' + origin : '')
   const listeners = new Set()
   const ok = data => ({ data, error: null })
 
   function session() {
-    const saved = wx.getStorageSync(SESSION_KEY)
+    const saved = wx.getStorageSync(storageKey)
     return saved && saved.accessToken && saved.user && saved.expiresAt > Date.now() ? saved : null
   }
 
@@ -14,6 +15,16 @@ function createLocalAuth(wx, request) {
   }
 
   let revision = 0
+  async function signIn(path, body) {
+    const attempt = ++revision
+    const result = await request('POST', path, body)
+    if (attempt !== revision) return ok(null)
+    if (!result.error && result.data && result.data.user && result.data.accessToken) {
+      wx.setStorageSync(storageKey, result.data)
+      publish('SIGNED_IN', result.data)
+    }
+    return result
+  }
   return {
     accessToken() {
       const saved = session()
@@ -21,7 +32,7 @@ function createLocalAuth(wx, request) {
     },
     async getSession() {
       const current = session()
-      if (!current && wx.getStorageSync(SESSION_KEY)) await this.signOut()
+      if (!current && wx.getStorageSync(storageKey)) await this.signOut()
       return ok(current)
     },
     onAuthStateChange(fn) {
@@ -29,19 +40,12 @@ function createLocalAuth(wx, request) {
       fn('INITIAL_SESSION', session())
       return () => listeners.delete(fn)
     },
-    async signInDevelopment(account = 'a') {
-      const attempt = ++revision
-      const result = await request('POST', '/auth/development', { account })
-      if (attempt !== revision) return ok(null)
-      if (!result.error && result.data && result.data.user && result.data.accessToken) {
-        wx.setStorageSync(SESSION_KEY, result.data)
-        publish('SIGNED_IN', result.data)
-      }
-      return result
-    },
+    ...(staging
+      ? { signInWithWechat: (code, appid) => signIn('/auth/wechat', { code, appid }) }
+      : { signInDevelopment: (account = 'a') => signIn('/auth/development', { account }) }),
     async signOut() {
       revision += 1
-      wx.removeStorageSync(SESSION_KEY)
+      wx.removeStorageSync(storageKey)
       publish('SIGNED_OUT', null)
       return ok(null)
     },

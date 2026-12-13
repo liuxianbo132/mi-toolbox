@@ -57,6 +57,19 @@
   line-height: 1.35;
 }
 .nickname-row > button { flex-shrink: 0; align-self: flex-end; }
+/* 禁用态仍要可读：深色下统一禁用态的 0.45 透明度会把文字压成灰雾，
+   这里给昵称保存按钮保留实底与达标对比度（不改变「不可点」的视觉暗示） */
+.theme-dark .nickname-save.is-idle {
+  opacity: 1;
+  filter: none;
+  background: #332e28;
+  color: #c9bdb1;
+  border: 1rpx solid #4a423a;
+}
+.theme-dark .nickname-save.is-armed {
+  opacity: 1;
+  filter: none;
+}
 .preference-row { justify-content: space-between; }
 .preference-title { font-size: var(--font-md); font-weight: 500; }
 .preference-hint, .member-meta { margin-top: 4rpx; color: var(--color-text-2); font-size: var(--font-sm); line-height: 1.45; }

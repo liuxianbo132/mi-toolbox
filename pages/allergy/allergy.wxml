@@ -30,12 +30,20 @@
         </view>
         <view wx:if="{{visibleAllergens.length === 0}}" class="allergy-status">当前分类暂无记录</view>
         <view wx:for="{{visibleAllergens}}" wx:for-item="a" wx:key="id" class="allergen-row">
-          <text class="allergen-name">{{a.allergen}}</text>
+          <block wx:if="{{editingId === a.id}}">
+            <input class="ipt allergy-edit" focus="{{true}}" aria-label="过敏原名称" maxlength="20" value="{{editName}}" bindinput="onEditInput" disabled="{{saving}}" />
+            <view class="form-hint allergy-warning">改名会影响用药提醒，请同时核对药品关联的过敏原。</view>
+            <button class="btn-ghost allergy-action" disabled="{{saving}}" bindtap="cancelEdit">取消</button>
+            <button class="btn-primary allergy-action allergy-save" disabled="{{saving}}" bindtap="saveEdit">保存</button>
+          </block>
+          <block wx:else>
+          <button class="allergen-name" disabled="{{saving}}" data-id="{{a.id}}" bindtap="editAllergen" aria-label="编辑过敏原 {{a.allergen}}">{{a.allergen}} <text class="allergy-edit-label">编辑</text></button>
           <picker wx:if="{{categoryReady}}" range="{{categories}}" range-key="label" data-id="{{a.id}}" disabled="{{saving}}" bindchange="classifyAllergen" aria-label="修改 {{a.allergen}} 的分类">
             <view class="allergy-category">{{a.categoryLabel}} ›</view>
           </picker>
           <text wx:else>{{a.categoryLabel}}</text>
           <button class="btn-danger allergy-action" disabled="{{saving}}" data-id="{{a.id}}" data-allergen="{{a.allergen}}" bindtap="removeAllergen" aria-label="移除过敏原 {{a.allergen}}">移除</button>
+          </block>
         </view>
       </block>
     </view>

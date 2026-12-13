@@ -75,7 +75,7 @@
   font-size: var(--font-sm);
   line-height: 1.5;
 }
-.save-btn { width: 100%; margin: 0 !important; }
+.plan-save-area .save-btn { width: 100% !important; margin: 0 !important; }
 
 .large-text .plan-form-title { font-size: 52rpx; }
 .large-text .plan-form .form-row { flex-wrap: wrap; }

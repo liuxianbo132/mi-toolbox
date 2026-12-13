@@ -58,7 +58,7 @@
             <view class="setting-title">家庭昵称</view>
             <input class="ipt nickname-input" value="{{nicknameInput}}" aria-label="家庭昵称" bindinput="onnicknameinput" maxlength="12" placeholder="设置家庭内昵称" disabled="{{nicknameBusy}}" />
           </view>
-          <button size="mini" class="btn-ghost" loading="{{nicknameBusy}}" disabled="{{nicknameBusy || !nicknameDirty}}" bindtap="savenickname">保存</button>
+          <button size="mini" class="btn-ghost nickname-save {{nicknameDirty ? 'is-armed' : 'is-idle'}}" loading="{{nicknameBusy}}" disabled="{{nicknameBusy || !nicknameDirty}}" bindtap="savenickname">保存</button>
         </view>
         <button wx:if="{{household.invite_code}}" class="setting-row setting-button" hover-class="row-hover" bindtap="copyinvitecode">
           <text class="setting-title">复制邀请码</text>

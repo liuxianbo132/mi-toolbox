@@ -15,8 +15,10 @@ function createWorkBuddyClient() {
 }
 
 const environment = backendEnvironment(wx)
-const cloud = environment.provider === 'local'
-  ? require('./local-api-client').createLocalClient(wx, environment.baseUrl)
-  : createWorkBuddyClient()
+const cloud = environment.provider === 'family'
+  ? require('./family-api-client').createFamilyClient(wx, environment)
+  : environment.provider === 'local'
+    ? require('./local-api-client').createLocalClient(wx, environment.baseUrl)
+    : createWorkBuddyClient()
 
 module.exports = { cloud, publicConfig }
