@@ -1,0 +1,7 @@
+# The deploy script supplies fresh, process-scoped random values for each of:
+# MI_STAGE_DB_PASSWORD
+# MI_STAGE_REST_PASSWORD
+# MI_STAGE_JOBS_PASSWORD
+# MI_STAGE_IDENTITY_PASSWORD
+# MI_STAGE_JWT_SECRET
+# No values are needed in this file.
