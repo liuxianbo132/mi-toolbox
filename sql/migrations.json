@@ -1,0 +1,36 @@
+{
+  "note": "唯一的迁移登记表。server/src/init.ts 与 scripts/package-server.mjs 都从这里取，任何 sql/NN-*.sql 未出现在 base、late 或 excluded 中都视为错误，打包与启动都会失败。版本行缺失但对象已存在属于结构漂移，启动会明确拒绝并要求从备份恢复或离线对账，不做自动认领。 drift 字段只用于识别漂移并拒绝，不用于认领。",
+  "base": [
+    "02-base-schema",
+    "01-rpc-household",
+    "03-m2-schema",
+    "05-security-hardening",
+    "06-soft-delete",
+    "07-medication-safety",
+    "08-medication-transactions",
+    "09-household-stock-integrity",
+    "10-membership-history",
+    "11-stock-intake-transaction",
+    "12-allergy-category"
+  ],
+  "late": [
+    "14-wechat-identity",
+    "15-item-photos",
+    "16-write-boundaries",
+    "17-session-revocation",
+    "18-invite-rotation",
+    "19-restore-attestation"
+  ],
+  "excluded": {
+    "00-extensions": "pg_cron 等扩展只在具备条件的宿主安装，不进入自动迁移",
+    "04-cron-jobs": "依赖 pg_cron，按部署环境单独启用",
+    "13-cron-reduce-frequency": "历史应急预案，文件头标注当前不建议执行，需用户重新授权"
+  },
+  "drift": {
+    "15-item-photos": "to_regclass('mi_local.item_photos') IS NOT NULL",
+    "16-write-boundaries": "EXISTS (SELECT 1 FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='records' AND p.polname='record_author')",
+    "17-session-revocation": "to_regclass('mi_local.revoked_sessions') IS NOT NULL",
+    "18-invite-rotation": "to_regprocedure('public.rotate_invite_code(bigint)') IS NOT NULL",
+    "19-restore-attestation": "to_regclass('mi_local.restore_attestation') IS NOT NULL"
+  }
+}
