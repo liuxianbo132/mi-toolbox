@@ -10,7 +10,8 @@
   "dependencies": {
     "@fastify/jwt": "^10.2.9",
     "fastify": "^5.12.8",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -22,6 +22,7 @@ services:
       MI_ADMIN_URL: postgres://mi_admin:${MI_DB_PASSWORD:?required}@db:5432/mi_toolbox
       MI_REST_PASSWORD: ${MI_REST_PASSWORD:?required}
       MI_JOBS_PASSWORD: ${MI_JOBS_PASSWORD:?required}
+      MI_WECHAT_DB_PASSWORD: ${MI_WECHAT_DB_PASSWORD:-}
       MI_SQL_DIR: /app/sql
     depends_on:
       db:
@@ -49,6 +50,13 @@ services:
       MI_POSTGREST_READY: http://rest:3001/ready
       MI_JWT_SECRET: ${MI_JWT_SECRET:?required}
       MI_JOB_URL: postgres://mi_local_job:${MI_JOBS_PASSWORD:?required}@db:5432/mi_toolbox
+      MI_WECHAT_LOGIN_ENABLED: "${MI_WECHAT_LOGIN_ENABLED:-0}"
+      MI_WECHAT_APP_ID: ${MI_WECHAT_APP_ID:-}
+      MI_WECHAT_APP_SECRET: ${MI_WECHAT_APP_SECRET:-}
+      MI_WECHAT_IDENTITY_HMAC_KEY: ${MI_WECHAT_IDENTITY_HMAC_KEY:-}
+      MI_WECHAT_TIMEOUT_MS: ${MI_WECHAT_TIMEOUT_MS:-}
+      MI_WECHAT_VERIFY_SUBSTITUTE: "${MI_WECHAT_VERIFY_SUBSTITUTE:-}"
+      MI_WECHAT_DB_URL: postgres://mi_local_wechat:${MI_WECHAT_DB_PASSWORD:-}@db:5432/mi_toolbox
     ports:
       - "127.0.0.1:${MI_COMPOSE_API_PORT:-3000}:3000"
     depends_on:

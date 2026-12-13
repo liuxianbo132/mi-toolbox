@@ -1,0 +1,87 @@
+name: mi-staging-local
+services:
+  db:
+    image: postgres:17
+    pull_policy: never
+    environment:
+      POSTGRES_DB: mi_toolbox_staging_local
+      POSTGRES_USER: mi_admin
+      POSTGRES_PASSWORD: ${MI_STAGE_DB_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "mi_admin", "-d", "mi_toolbox_staging_local"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  init:
+    image: mi-toolbox-staging-local-api
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      MI_BACKEND_PROFILE: staging-local
+      MI_ADMIN_URL: postgres://mi_admin:${MI_STAGE_DB_PASSWORD:?required}@db:5432/mi_toolbox_staging_local
+      MI_REST_PASSWORD: ${MI_STAGE_REST_PASSWORD:?required}
+      MI_JOBS_PASSWORD: ${MI_STAGE_JOBS_PASSWORD:?required}
+      MI_IDENTITY_PASSWORD: ${MI_STAGE_IDENTITY_PASSWORD:?required}
+      MI_SQL_DIR: /app/sql
+    command: ["node", "dist/init.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  rest:
+    image: postgrest/postgrest:v16.6
+    pull_policy: never
+    environment:
+      PGRST_DB_URI: postgres://mi_local_rest:${MI_STAGE_REST_PASSWORD:?required}@db:5432/mi_toolbox_staging_local
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_PRE_REQUEST: mi_stage.check_claims
+      PGRST_JWT_SECRET: ${MI_STAGE_JWT_SECRET:?required}
+      PGRST_JWT_AUD: mi-toolbox-staging-local
+      PGRST_ADMIN_SERVER_PORT: 3001
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  mock-wechat:
+    image: mi-toolbox-staging-local-api
+    pull_policy: never
+    command: ["node", "dist/mock-wechat.js"]
+    environment:
+      MI_BACKEND_PROFILE: staging-local
+
+  api:
+    image: mi-toolbox-staging-local-api
+    pull_policy: never
+    environment:
+      NODE_ENV: production
+      MI_BACKEND_PROFILE: staging-local
+      MI_ENABLE_DEV_LOGIN: "0"
+      MI_API_HOST: 0.0.0.0
+      MI_POSTGREST_URL: http://rest:3000
+      MI_POSTGREST_READY: http://rest:3001/ready
+      MI_JWT_SECRET: ${MI_STAGE_JWT_SECRET:?required}
+      MI_JOB_URL: postgres://mi_local_job:${MI_STAGE_JOBS_PASSWORD:?required}@db:5432/mi_toolbox_staging_local
+      MI_STAGING_IDENTITY_URL: postgres://mi_stage_identity:${MI_STAGE_IDENTITY_PASSWORD:?required}@db:5432/mi_toolbox_staging_local
+    ports:
+      - "127.0.0.1:45500:3000"
+    depends_on:
+      rest:
+        condition: service_started
+      mock-wechat:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+
+networks:
+  default:
+    internal: true
+volumes:
+  pgdata:

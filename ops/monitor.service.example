@@ -1,0 +1,13 @@
+[Unit]
+Description=Mi family candidate continuous observation
+After=docker.service
+Requires=docker.service
+[Service]
+User=mi-operator
+WorkingDirectory=/srv/mi-current
+Environment=MI_FT_STATE_DIR=/srv/mi-private
+UMask=0077
+ExecStart=/bin/bash scripts/ops.sh observe 259200 60
+Restart=no
+[Install]
+WantedBy=multi-user.target

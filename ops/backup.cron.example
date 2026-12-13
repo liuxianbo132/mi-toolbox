@@ -1,0 +1,5 @@
+# Operator example for a dedicated Linux user. Set the three paths before installing.
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+MI_FT_STATE_DIR=/srv/mi-private
+15 2 * * * (cd /srv/mi-current && flock -n /srv/mi-private/backup.lock bash scripts/ops.sh backup-encrypted) >> /srv/mi-private/backup.log 2>&1 || echo "backup failed $(date -Is)" >> /srv/mi-private/alerts.log
