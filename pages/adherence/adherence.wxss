@@ -95,7 +95,9 @@
 }
 .bar-cell {
   flex: 1;
-  min-width: 72rpx;
+  min-width: 92rpx;
+  padding: 0 4rpx;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;

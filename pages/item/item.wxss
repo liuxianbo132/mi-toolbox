@@ -179,6 +179,12 @@
 
 .link-kind-value {
   flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+  padding: 0 20rpx;
   text-align: center;
 }
 

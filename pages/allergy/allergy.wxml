@@ -1,4 +1,4 @@
-<view class="page-root {{authState === 'signed-out' || (authState === 'ready' && loadState === 'ready' && !allergens.length) ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
+<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在加载成员档案…</view>
 
   <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
@@ -13,7 +13,7 @@
     <button class="btn-ghost" bindtap="restore">重新加载</button>
   </view>
 
-  <view wx:else class="allergy-page {{loadState === 'ready' && !allergens.length ? 'allergy-empty-page viewport-center' : ''}}">
+  <view wx:else class="allergy-page {{loadState === 'ready' && !allergens.length ? 'allergy-empty-page' : ''}}">
     <view class="allergy-member">{{memberName}}</view>
 
     <view class="card allergy-group" wx:if="{{loadState !== 'ready' || allergens.length}}">

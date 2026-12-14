@@ -562,7 +562,7 @@ Page({
         timesText: (p.times || []).join(' / '),
         freqLabel: FREQ[p.freq] || p.freq,
         memberName: nameMap[p.member_id] || '成员',
-        courseText: p.start_date + ' ~ ' + p.end_date,
+        courseText: p.start_date + ' 至 ' + (p.end_date || '未设结束日期'),
         status: p.status,
         statusLabel: STATUS[p.status] || p.status,
       }
