@@ -62,3 +62,20 @@
 
 - 真实 `wx.scanCode` 扫码、相机/相册权限弹窗、真实 `wx.login` 与订阅消息授权弹窗。
 - 真机软键盘弹出对表单输入框的遮挡、真机 iOS/Android 底部安全区与 `backdrop-filter` 毛玻璃实际渲染。
+
+---
+
+## 五、`375×812` 独立库补图与双尺寸闭环复审（2026-12-14）
+
+- **隔离环境**：独立 Compose 项目 `mi-shots-375b`（端口 `127.0.0.1:45641`，终版镜像 `mi-codex:rc6-20261214`，`wechat_identity` 0 行，合成种子 `seed-shots.sql`）；通过无 BOM UTF-8 工具栏配置将微信开发者工具实测切至 `iPhone 12/13 mini`（`wx.getWindowInfo()` 实测 `375×812`）。
+- **初轮 `375×812` 发现并修复的 5 项界面细节**（先拍于 `docs/evidence/2026-12-14/rc6d-375b-*` 与 `states-rc6d-375b-*` 留档对照）：
+  1. `pages/item/item.js`：`用药计划` 无结束日期时原拼出 `~ null`，已统一为与 `medication.js` 一致的 `至 未设结束日期`。
+  2. `pages/item/item.wxss`：`过敏关联` 中「禁用」选择器 `.link-kind-value` 复用 `.ipt` 缺 `box-sizing: border-box` 与 `flex` 居中导致高度拉伸近两倍，已收口为 `min-height: 88rpx; display: flex; align-items: center; justify-content: center`。
+  3. `pages/item-form/item-form.wxss`：`.entry-card .f-label` 拓宽至 `164rpx`，消除小屏下「开封后有效期」末字折行。
+  4. `pages/allergy/allergy.wxml`：移除空态主区域的 `viewport-center`，消除顶部约 100px 多余留白（未登录态仍保留居中）。
+  5. `pages/adherence/adherence.wxss`：`.bar-cell` 最小宽度统一至 `92rpx` 并增加水平内边距，消除 7–9 日「无数据」标签在小屏贴边碰撞。
+- **修后 v2 终验复审（43/43 全量签署通过）**：
+  - `docs/evidence/2026-12-14/rc6d-375b-v2-light/`：13/13 `ok: true`，`initial.width=375, height=812`，5 项修复全部验证闭环。
+  - `docs/evidence/2026-12-14/rc6d-375b-v2-dark-large/`：13/13 `ok: true`，`initial.width=375, height=812`，`large=true`，`theme=theme-dark`。
+  - `docs/evidence/2026-12-14/states-rc6d-375b-v2-light/`（8/8）与 `states-rc6d-375b-v2-dark-large/`（9/9，含 `item8-longname-top.png` 4 行换行与暖底图标）：全部通过；仅记录非阻塞微调观察（大字模式 `adherence` 相邻「无数据」间距偏紧但清晰可辨，错态提示与重试按钮间距偏紧凑）。
+- **结论**：`375×812` + `390×844` 双尺寸独立库全量 UI 视觉终验 **正式签署通过**。

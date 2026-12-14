@@ -89,3 +89,16 @@ npm run verify
 | 凭据与工作区泄露审计 | `node scripts/audit-workspace.mjs` | **CLEAN**：扫描 13 个根/工作树、1268 个 Git 历史对象、4692 个文件，`findings=[]` | — |
 | 独立库 390×844 视觉与状态实拍 | `mi-shots-iso` (`rc6d-390-*`、`states-rc6d-390-*`、`states-rc6d-390-item4`) | **PASS**：13/13 路由 + 有效 `plan-form` 滚底 + `trash` 非空 + `inventory-filters` 抽屉 + 在库 `item4` 底部安全区全通过；旧 `rc6c-375-*` 已作废仅留审计 | `docs/orca/GEMINI-UI-REVIEW.md` |
 | 终版服务器交付包 | `node scripts/package-server.mjs D:/Code/mi-releases/rc6-final-20261214`（兼容 Windows bsdtar 与 GNU tar） | **PASS**：`version=b479e099dfba-rc6-ac2bad201be2`，66 文件，`tgz` 含 `sql/19`、加固脚本与 `restore-probe.mjs`，`sha256=2a07d838e701609c622f2c757ecf6ed2b66cf533afeb1688e2f4206b4d00f43e` | `D:/Code/mi-releases/rc6-final-20261214.sha256` |
+
+## 8. 2026-12-14 全权接管工程收尾与双尺寸实测
+
+使用当前工作区构建统一终版候选镜像 `mi-codex:rc6-20261214`（不可变 ID `sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973`）完成全部本地阻塞项闭环：
+
+| 项 | 命令 / 环境 | 结果 | 证据 |
+| --- | --- | --- | --- |
+| 统一镜像双栈全链路集成（含 SQL 19） | `MI_TEST_CANDIDATE_IMAGE=mi-codex:rc6-20261214 MI_TEST_SUBNET_PREFIX=10.253.40 node scripts/verify-family-wechat-integration.mjs docs/evidence/2026-12-14/integration` | **PASS**：11/11 全绿，全新建库与基线 `b479e09` 升级均达到 `{1,14,15,16,17,18,19}`，跨家庭读写拒、加密恢复 16 计数、成员移除轮换与重启后登出保持全部通过 | `docs/evidence/2026-12-14/integration/bdfa9a36/RESULT.json` |
+| `recover-new` + `restore-probe` + `--resume` 端到端演练 | 隔离状态目录 + `mi-codex:rc6-20261214`（7 步闭环） | **PASS**：缺证明拒绝（exit 3 + 两步续验提示）→ 有效旧令牌被 `restore-probe` 拒绝（exit 3，0 写入）→ 失效令牌 401 写入证明后 `--resume` 13/13 `PASS`（RTO 43.9s，单次轮换），物品与衍生照片 SHA-256 字节回读一致 | `docs/evidence/2026-12-14/i01-recover-resume-drill.txt` |
+| 历史联调库只读边界核查 | `mi-family-trial-db-1`（只读查询，零写入） | **DONE**：核实 `initialized={1,14}` 与 SQL 15/18 对象漂移、4 合成成员、2 条 `devtools-*` 身份绑定、3 个轮换邀请码，永久冻结为只读审计卷 | `docs/evidence/2026-12-14/mi-family-trial-boundary-verification.txt` |
+| 镜像身份回滚自测 | `bash scripts/test-image-identity.sh` | **PASS**：8/8 | — |
+| 独立库 `375×812` 全量实拍与 5 项 UI 修复复审 | `mi-shots-375b`（`127.0.0.1:45641`，DevTools 无 BOM 切至 `iPhone 12/13 mini` 375×812） | **PASS**：修前发现 5 项细节（`~ null`、`禁用` 高度拉伸、`开封后有效期` 折行、空态顶部留白、图表拥挤）；修后 `rc6d-375b-v2-*` 与 `states-rc6d-375b-v2-*` 43/43 全通过 | `docs/orca/GEMINI-UI-REVIEW.md` |
+| 终版交付包 r3 重建与校验 | `node scripts/package-server.mjs D:/Code/mi-releases/rc6-final-20261214-r3` | **PASS**：`RELEASE=bbdf1b9816b8-rc6-0a8328b53d9a`，66 文件，`sha256=064c34d385f67607736ded0df26802aa0481b224b5a4c3ef9fb888323787a135` | `D:/Code/mi-releases/rc6-final-20261214-r3.sha256` |

@@ -1,27 +1,27 @@
 # 小咪工具箱（mi-toolbox）RC6 分层交付验收报告
 
-- **日期**：2026-12-13 / 2026-12-14
-- **仓库与基线**：`D:/Code/Project/mi-toolbox`，分支 `feat/backend-migration`，基线提交 `b479e099`（工作区增量修改未提交/未推送，留待最终 Git 审核提交；已建安全快照 `D:/Code/_snapshots/mi-toolbox-rc6-20261213-221413`）
-- **终版服务器交付包**：`D:/Code/mi-releases/rc6-final-20261214.tgz`
-  - `RELEASE`：`b479e099dfba-rc6-ac2bad201be2`（66 文件）
-  - `SHA256`：`2a07d838e701609c622f2c757ecf6ed2b66cf533afeb1688e2f4206b4d00f43e`
+- **日期**：2026-12-14（全权接管收尾更新）
+- **仓库与基线**：`D:/Code/Project/mi-toolbox`，分支 `feat/backend-migration`，统一候选镜像 `mi-codex:rc6-20261214`（`sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973`）
+- **终版服务器交付包**：`D:/Code/mi-releases/rc6-final-20261214-r3.tgz`（112701 字节，保留前版归档包）
+  - `RELEASE`：`bbdf1b9816b8-rc6-0a8328b53d9a`（66 文件，`SHA256SUMS` 逐项匹配）
+  - `SHA256`：`064c34d385f67607736ded0df26802aa0481b224b5a4c3ef9fb888323787a135`
 - **执行与验收说明**：由大内总管（Codex）、二傻子（CodeBuddy）、内务长卿（Gemini / Antigravity）三方接续推进；大内总管与二傻子先后触发限额后，由老板授权内务长卿完成最后阶段容器实跑、正式脚本回归、安全补丁、终版打包及文档收口。
 
 ---
 
 ## 一、分层验收结论（严格区分 A / B，不得混淆）
 
-### A. 本机开发交付验收：**可执行项已全部完成并实测通过（待大内总管恢复或老板拍板做 Git 逻辑提交）**
+### A. 本机开发交付验收：**16/16 本地开发与工程任务已全部 VERIFIED（可签收）**
 
 | 维度 | 状态 | 实测证据 |
 |---|---|---|
-| **A01 恢复点与保护** | **VERIFIED** | `D:/Code/_snapshots/mi-toolbox-rc6-20261213-221413` 9 项哈希校验通过 |
-| **B01/H01 独立后端与迁移原子性** | **VERIFIED** | `docs/evidence/2026-12-13/rc6-container-drills.txt`（Drill A：19 失败回滚 18+19 零残留；Drill B：干净建库 1–19、幂等复跑、`/health={"ready":true}`） |
-| **B02 合成数据与附件迁移回归** | **VERIFIED** | `docs/evidence/2026-12-13/b02-verify-csv-restore.txt`（`verify-csv-restore.mjs` 12 表双次一致、漂移拒绝、`sharp` JPEG 字节级回读、错绑/冲突拒绝、历史成员计划保留全通过）；生产数据未迁移（见 B03） |
-| **G01 安全、撤权与运行级恢复证明** | **VERIFIED** | `docs/evidence/2026-12-13/g01-p0-1-drill.txt`（12/12）、`g01-p0-1-concurrency.txt`、`rc6-container-drills.txt`（无证明拒/历史 `run_id` 拒/有效旧令牌退出码 3/失效令牌 401 写入后加固 13/13 `PASS`）、`audit-workspace.mjs`（0 凭据泄露） |
-| **H01 回滚身份与交付包** | **VERIFIED** | `h01-identity-entry-selftest.txt`（7/7）、`D:/Code/mi-releases/rc6-final-20261214.tgz`（66 文件，含 `sql/19`、加固脚本、`restore-probe.mjs`） |
-| **E01 UI / 视觉与小咪 IP** | **VERIFIED（390×844）** | `docs/orca/GEMINI-UI-REVIEW.md`（独立库 `mi-shots-iso` `rc6d-390-*`、`states-rc6d-390-*`、`states-rc6d-390-item4` 13 页 + TabBar 全部签署通过；旧 `rc6c-375-*` 已作废仅留审计；375×812 修后对照列非阻塞可选） |
-| **J01 全量静态与单元回归** | **VERIFIED** | `docs/evidence/2026-12-13/final-verify.txt`（153/153 静态与素材、前端接线 48/48、CSV 47 例、加密 6/6、`server` 构建、初始化事务 6/6、结构摘要模型 12/12 全绿） |
+| **A01/A02 恢复点与清点** | **VERIFIED** | `D:/Code/_snapshots/mi-toolbox-rc6-20261213-221413` 9 项哈希校验通过；路由矩阵 13 页 / 6 组件 / 211 绑定 |
+| **F01/G01 Docker 恢复与边界核查** | **VERIFIED** | Docker Desktop 29.10.1 恢复就绪；`docs/evidence/2026-12-14/docker-inventory.txt`；`mi-family-trial-boundary-verification.txt` 只读核查确认 `initialized={1,14}` 与 SQL 15/18 漂移及 2 条 `devtools-*` 身份并永久冻结 |
+| **B01/H01/J01 统一镜像与全链路集成（含 SQL 19）** | **VERIFIED** | `mi-codex:rc6-20261214` 跑通 `verify-family-wechat-integration.mjs` 11/11 全绿（`docs/evidence/2026-12-14/integration/bdfa9a36/RESULT.json`，新库与升级均 `{1,14,15,16,17,18,19}`）+ `test-image-identity.sh` 8/8 + `rc6-container-drills.txt`（19 失败原子回滚） |
+| **I01 `recover-new --resume` 续验闭环** | **VERIFIED** | `docs/evidence/2026-12-14/i01-recover-resume-drill.txt`：缺证明拒（exit 3 + 指引）→ 有效令牌拒（exit 3，0 行）→ 失效令牌 401 写入 + `--resume` 13/13 PASS（RTO 43.9s，单次轮换）+ 照片 SHA-256 字节回读一致 |
+| **B02 合成数据与附件迁移回归** | **VERIFIED** | `docs/evidence/2026-12-13/b02-verify-csv-restore.txt`（`verify-csv-restore.mjs` 全通过）+ CSV 47/47；生产数据未迁移（见 B03） |
+| **E01 UI / 视觉双尺寸闭环** | **VERIFIED（390×844 + 375×812）** | `docs/orca/GEMINI-UI-REVIEW.md`（`mi-shots-iso` `390×844` + `mi-shots-375b` `375×812` v2 43/43 全通过，修闭 5 项界面细节） |
+| **服务器选型评估** | **VERIFIED** | `docs/SERVER-EVALUATION.md`（GCE vs VMware vs 国内 2C4G 轻量云全面对比） |
 
 ### B. 真实环境家庭试用放行：**未放行（受真实外部条件阻塞，均已收口至 `docs/MANUAL-HANDOFF.md`）**
 

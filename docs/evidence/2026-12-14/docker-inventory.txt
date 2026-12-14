@@ -1,0 +1,236 @@
+﻿=== PS -A ===
+NAMES                          IMAGE                                   STATUS                            PORTS
+mi-family-trial-api-1          mi-family-test-api:local                Up 6 seconds (healthy)            127.0.0.1:45592->3000/tcp
+workbuddy2api                  ghcr.io/ithtelab/workbuddy2api:latest   Up 6 seconds (health: starting)   7863/tcp
+workbuddy-manager              workbuddy-manager:v2.12.3               Up 6 seconds (healthy)            127.0.0.1:7864->7864/tcp
+mi-family-trial-rest-1         postgrest/postgrest:v16.6               Up 6 seconds                      3000/tcp
+mi-family-trial-init-1         mi-family-test-api:local                Exited (0) 6 days ago             
+mi-family-trial-db-1           postgres:17                             Up 6 seconds (healthy)            5432/tcp
+mi-wechat-devtools-api-1       mi-family-test-api:local                Up 6 seconds (healthy)            127.0.0.1:45591->3000/tcp
+mi-wechat-devtools-init-1      mi-family-test-api:local                Exited (0) 8 days ago             
+mi-wechat-devtools-db-1        postgres:17                             Up 6 seconds (healthy)            5432/tcp
+mi-wechat-devtools-roleprobe   postgres:17                             Exited (0) 8 days ago             
+mi-wechat-devtools-rest-1      postgrest/postgrest:v16.6               Up 6 seconds                      3000/tcp
+
+=== IMAGES ===
+mi-codex:rc6-verify	sha256:63a08af449aa90d910487f4bfab63c4c8ff7cfd9ec2de4ede52a7a89bafd75dd	409MB
+mi-codex:h01-adopt	sha256:b6a41583919c52a39d1f7c3cd94ab86918c7ddbd18b0d05ddf1979798e0ca5ee	409MB
+mi-codex:g01-candidate	sha256:f8c69765827724d8fd4b0ebe9b8c3de04edcdb043e966dd1f0f725ee78c4424b	409MB
+mi-shots-iso-local-api:latest	sha256:f8c69765827724d8fd4b0ebe9b8c3de04edcdb043e966dd1f0f725ee78c4424b	409MB
+mi-codex:rc6-g01-test	sha256:80ef355ad93d92a76ddc665dfd8b8947accaac50dab642b14040179123455fdd	409MB
+mi-codex:rc6	sha256:f4d2b5fe32ae64d4e6dbe2ca406ec1b86e3cccb2948c3fbe4901df1c08adc8da	409MB
+mi-codex-1217-local-api:latest	sha256:af080f65d7f81ca2b983631b3ad27a3bc45ceaa3421491f5108ac2c484ca6f46	409MB
+mi-codex-restore-b2f8ea9e-local-api:latest	sha256:af080f65d7f81ca2b983631b3ad27a3bc45ceaa3421491f5108ac2c484ca6f46	409MB
+mi-codex:rc5	sha256:af080f65d7f81ca2b983631b3ad27a3bc45ceaa3421491f5108ac2c484ca6f46	409MB
+mi-codex:rc4	sha256:850d650aec33e383fa88d488bceea11917ce4750d891e07f4e7985ef42e88d9d	409MB
+mi-rehearsal:1216	sha256:641b65eff99d08ec8cf6735568f15ca6a2d232e1e0339118de79cf505446da41	409MB
+mi-codex-1213-local-api:latest	sha256:12060b9247edbe628668306bf1a014df3c828f702cbd9a665e6b876b8ee722fd	409MB
+mi-codex-restore-0cffbb7b-local-api:latest	sha256:12060b9247edbe628668306bf1a014df3c828f702cbd9a665e6b876b8ee722fd	409MB
+mi-codex:rc3	sha256:12060b9247edbe628668306bf1a014df3c828f702cbd9a665e6b876b8ee722fd	409MB
+mi-codex:rc2	sha256:d94e2094b205d7e39926ccb512e44975ab7c11587dbee356e230d64c3074443e	365MB
+mi-codex:rc2b	sha256:4cb6ce51f0aa48982094d2e96b0e091da235f0491b4c6fad2525f5a6baf78645	409MB
+mi-codex:build2	sha256:82e355403bf84d01483b3807bcd7c113c1e06aa42ddd6b55469bb7bd63785782	408MB
+mi-codex-1212-local-api:latest	sha256:a32a7016c7110e3bed874b56e286b95d47f75c5156ce19a89f3e6f322900a4e2	362MB
+mi-codex:rc1	sha256:a32a7016c7110e3bed874b56e286b95d47f75c5156ce19a89f3e6f322900a4e2	362MB
+workbuddy-manager:v2.12.3	sha256:1b27dd3a6b1475599a84e13c4c1a420db0ff1a8ab52880c8886e5e3c3f6160a2	331MB
+mi-family-script-rehearsal:e0f0d83340-bad-init	sha256:66c52588e716b7e7391f59043de2fad976a73472387e5a6d464d9dde29e83941	362MB
+mi-family-script-rehearsal:e0f0d83340-bad-api	sha256:0e5e74356d8b15dc4cab324c08c14cb464a736715a60b877e2d68bcdc8c2a1dc	362MB
+mi-family-script-rehearsal:08b1ce05f6-bad-init	sha256:cc3435c4706285c809aebb0f0aaace3d1582c4b98a9f9b2aef298f85a36e341f	362MB
+mi-family-script-rehearsal:08b1ce05f6-bad-api	sha256:37c12ccf1b67ea8c1028d87085a7317eb849f13fb886845db8568bc810ff71ae	362MB
+mi-wechat60-cee711f8-local-api:latest	sha256:1295f4570136b3d737309ea012799a292ebf13109f9bf6faaf0330f29fa0f921	362MB
+mi-family-test-api:local	sha256:b4aa21bfb10d2515600d02193bed6b726a1430620e60d6a36ff2d2fc3a473b13	362MB
+mi-family-wechat-integration:task-9f5bc8a4	sha256:83bb2bab3806f2f81df2baec5709507e4195da80fa50c492d779ab31a597366d	362MB
+mi-family-frontend-api:local	sha256:d4bf4e375056bfb3b36234837f1e936b728cf47dc2b7d62a6fa5b36c975c45a8	362MB
+mi-release-p0-api:rebuild	sha256:da97c824d35f1e0d94ad44fe81d21351809bc3ff157f44caa1ca4eed09a2e086	362MB
+mi-wechat60-3e70f094-local-api:latest	sha256:cdeb4e5e1e69f29a09b936f56c6246e12b8ffaee73234359c673c01dc25b56a7	362MB
+mi-wechat-build60-local-api:latest	sha256:005bef99f3a45234bebd095905936fe707734789b54e09ecd220974c91c37ae5	362MB
+mi-wechat60-4468a592-local-api:latest	sha256:6585c6ae6edacff08f8928d38682bfca6f11cb4a22870560dd767780746dc2b9	362MB
+mi-staging-verify-api:local	sha256:310569267156eeefa3a0ee436e08b584de67975f89aacad9b45af6274e4c5500	362MB
+mi-toolbox-staging-local-api:latest	sha256:1406b9b403d0927fc430ac2fe39636439f82ba61173ca34cd4b1bff6833c4c08	362MB
+ghcr.io/ithtelab/workbuddy-manager:latest	sha256:542b43ab7ea58ea445b50c07db78ab59568ae6c41748be495856c3861f43cc21	330MB
+ghcr.io/ithtelab/workbuddy2api:latest	sha256:9da9ba69b8334bf406c7ea9816b57937405b9b4f104553d4cc0d62bab3133933	140MB
+mi-qa005-0ab46cf7-local-api:latest	sha256:e06b49b2aefa948b679279c517de0f853a2f565359bf8cf349ca47948a7220c3	362MB
+mi-phase-a-28f8e42e-local-api:latest	sha256:5c6ab86ca41827f996079b1cbe9d58b25d45c2a7d6b7490027543ac066ad8e13	362MB
+mi-qa005-bc59f330-local-api:latest	sha256:a01c8913df1a932a62f6d503ac3eaa04ff1d0fb552fd10560a1d2c2037b0a5d4	362MB
+mi-phase-a-28f8e42e-b-local-api:latest	sha256:5827b1e23e21ea5bdce8bba6e3e412a2bef7fa6fe2c631651490d6b7fe0e5a6a	362MB
+mi-toolbox-local-api:latest	sha256:a5b2793f203a1323a981723db7d50d277ad573dd2e6a4a9e103aa46bca8f23bc	362MB
+mi-family-test-api:b479e09-20261204T092713Z	sha256:34ef64e1755b5c2a54799565a138c64f0588e43f81c73e07ecc49e914f41b881	362MB
+mi-family-test-api:rev2	sha256:a1ea5881550da27246cbd6b9b94368a123a2974f47313b610fac807d1c823382	362MB
+mi-family-wechat-integration:b479e09-task-9f5bc8a4	sha256:b0dd3ce82eb7e006a6e9f28a89ff1019c01b593442ec9f56471a90dbf29b81e4	362MB
+node:24-bookworm-slim	sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f	333MB
+mi-family-test-api:broken-test	sha256:a6fde7dd1650052715820e1fbaf851f0cc2a375894e78d8aec31abc09b213748	331MB
+postgres:17	sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9	671MB
+postgrest/postgrest:v16.6	sha256:5ce030c153500fe90ba157da4da8ba99ab51d3bc7b95e071bd0b544b67a632f7	41.1MB
+nginx:1.28-alpine	sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236	93.4MB
+hello-world:latest	sha256:1e4c05b897a751332ce85c7e9449da2d93514ea2dea6dbb0e2753c9e949b2bfa	25.9kB
+
+=== VOLUMES (count) ===
+total_volumes=160
+mi-candidate-verify2-probe-enc-20261204T112620Z-f3b552_pgdata
+mi-candidate-verify2-probe-restore-20261204T112627Z-c8e5f8_pgdata
+mi-candidate-verify2_pgdata
+mi-candidate-verify_pgdata
+mi-codex-1212_pgdata
+mi-codex-1213_pgdata
+mi-codex-1217_pgdata
+mi-codex-restore-0cffbb7b_pgdata
+mi-codex-restore-b2f8ea9e_pgdata
+mi-enc-backup-v2-probe-enc-20261204T105454Z-1ba391_pgdata
+mi-enc-backup-v2-probe-enc-20261204T110503Z-37c6e5_pgdata
+mi-enc-backup-v2-probe-restore-20261204T105507Z-8f3d01_pgdata
+mi-enc-backup-v2-probe-restore-20261204T105530Z-4c93ba_pgdata
+mi-enc-backup-v2-probe-restore-20261204T105556Z-b31853_pgdata
+mi-enc-backup-v2-probe-restore-20261204T110515Z-bfdfdb_pgdata
+mi-enc-backup-v2-probe-restore-20261204T110532Z-e9f738_pgdata
+mi-enc-backup-v2-probe-restore-20261204T110556Z-d79fc0_pgdata
+mi-enc-backup-v2-probe-restore-20261204T110603Z-1bb882_pgdata
+mi-enc-backup-v2-probe-restore-20261204T110609Z-f16d25_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111220Z-3c232d_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111235Z-2bdf68_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111324Z-f2d4ae_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111401Z-db6175_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111418Z-305e5a_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111424Z-444ce1_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111431Z-d6bd37_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111438Z-15665a_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111906Z-541aeb_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111914Z-e979a9_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111932Z-785ca2_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111939Z-906710_pgdata
+mi-enc-backup-v2-probe-restore-20261204T111945Z-84166a_pgdata
+mi-enc-backup-v2_pgdata
+mi-enc-backup-verify_pgdata
+mi-family-frontend-smoke_pgdata
+mi-family-script-rehearsal-08b1ce05f6_pgdata
+mi-family-script-rehearsal-e0f0d83340_pgdata
+mi-family-test-probe-20261204T092822Z-2eee4e_pgdata
+mi-family-test-probe-20261204T093201Z-310bb9_pgdata
+mi-family-test-probe-20261204T093208Z-65395d_pgdata
+mi-family-test-probe-enc-20261204T093705Z-b5c1e5_pgdata
+mi-family-test-probe-restore-20261204T092827Z-c8733a_pgdata
+mi-family-test-probe-restore-20261204T093218Z-27ca1b_pgdata
+mi-family-test-probe-restore-20261204T093234Z-4bb46d_pgdata
+mi-family-test-probe-restore-20261204T093712Z-39ae8e_pgdata
+mi-family-test-restore-20261204T092234Z_pgdata
+mi-family-test-restore-20261204T092250Z_pgdata
+mi-family-test-restore-20261204T092303Z_pgdata
+mi-family-test_pgdata
+mi-family-trial_pgdata
+mi-family-wechat-verify-1d62d2ec-fresh_pgdata
+mi-family-wechat-verify-01c9b766-fresh_pgdata
+mi-family-wechat-verify-01c9b766-upgrade-probe-20261213T144756Z-92dd00_pgdata
+mi-family-wechat-verify-01c9b766-upgrade-probe-20261213T144820Z-760ec8_pgdata
+mi-family-wechat-verify-01c9b766-upgrade-probe-restore-20261213T144811Z-3269c0_pgdata
+mi-family-wechat-verify-01c9b766-upgrade-probe-restore-20261213T144836Z-8fa03f_pgdata
+mi-family-wechat-verify-01c9b766-upgrade_pgdata
+mi-family-wechat-verify-5da7392f-fresh_pgdata
+mi-family-wechat-verify-5da7392f-upgrade-probe-20261212T040449Z-e7fe21_pgdata
+mi-family-wechat-verify-5da7392f-upgrade-probe-20261212T040510Z-6bad9d_pgdata
+mi-family-wechat-verify-5da7392f-upgrade-probe-restore-20261212T040502Z-517d0e_pgdata
+mi-family-wechat-verify-5da7392f-upgrade_pgdata
+mi-family-wechat-verify-56ea9c8b-fresh_pgdata
+mi-family-wechat-verify-56ea9c8b-upgrade-probe-20261212T043736Z-fbf777_pgdata
+mi-family-wechat-verify-56ea9c8b-upgrade-probe-20261212T043804Z-a18b13_pgdata
+mi-family-wechat-verify-56ea9c8b-upgrade-probe-enc-20261212T043815Z-a8f398_pgdata
+mi-family-wechat-verify-56ea9c8b-upgrade-probe-restore-20261212T043754Z-605b3c_pgdata
+mi-family-wechat-verify-56ea9c8b-upgrade-probe-restore-20261212T043828Z-9b3f95_pgdata
+mi-family-wechat-verify-56ea9c8b-upgrade_pgdata
+mi-family-wechat-verify-84ade840-fresh_pgdata
+mi-family-wechat-verify-96e5c2aa-fresh_pgdata
+mi-family-wechat-verify-265c19c3-fresh_pgdata
+mi-family-wechat-verify-265c19c3-upgrade-probe-20261212T041933Z-cd7457_pgdata
+mi-family-wechat-verify-265c19c3-upgrade-probe-20261212T041955Z-fb4f16_pgdata
+mi-family-wechat-verify-265c19c3-upgrade-probe-enc-20261212T042004Z-e87bf4_pgdata
+mi-family-wechat-verify-265c19c3-upgrade-probe-restore-20261212T041947Z-d19df6_pgdata
+mi-family-wechat-verify-265c19c3-upgrade-probe-restore-20261212T042013Z-1de8ae_pgdata
+mi-family-wechat-verify-265c19c3-upgrade_pgdata
+mi-family-wechat-verify-57878b3a-fresh_pgdata
+mi-family-wechat-verify-57878b3a-upgrade-probe-20261204T101601Z-5b3d88_pgdata
+mi-family-wechat-verify-57878b3a-upgrade-probe-20261204T101618Z-91597b_pgdata
+mi-family-wechat-verify-57878b3a-upgrade-probe-restore-20261204T101612Z-6ce7b1_pgdata
+mi-family-wechat-verify-57878b3a-upgrade_pgdata
+mi-family-wechat-verify-930292aa-fresh_pgdata
+mi-family-wechat-verify-930292aa-upgrade-probe-20261213T144554Z-6afd8f_pgdata
+mi-family-wechat-verify-930292aa-upgrade-probe-20261213T144618Z-dd2300_pgdata
+mi-family-wechat-verify-930292aa-upgrade-probe-restore-20261213T144610Z-4d168a_pgdata
+mi-family-wechat-verify-930292aa-upgrade-probe-restore-20261213T144635Z-7b5802_pgdata
+mi-family-wechat-verify-930292aa-upgrade_pgdata
+mi-family-wechat-verify-af67648e-fresh_pgdata
+mi-family-wechat-verify-af67648e-upgrade-probe-20261204T101442Z-e4d208_pgdata
+mi-family-wechat-verify-af67648e-upgrade-probe-restore-20261204T101453Z-3da596_pgdata
+mi-family-wechat-verify-af67648e-upgrade_pgdata
+mi-family-wechat-verify-b9ee0f75-fresh_pgdata
+mi-family-wechat-verify-b9ee0f75-upgrade-probe-20261212T042245Z-a9bcb5_pgdata
+mi-family-wechat-verify-b9ee0f75-upgrade-probe-20261212T042309Z-b520d1_pgdata
+mi-family-wechat-verify-b9ee0f75-upgrade-probe-enc-20261212T042319Z-6df2bf_pgdata
+mi-family-wechat-verify-b9ee0f75-upgrade-probe-restore-20261212T042301Z-cc6703_pgdata
+mi-family-wechat-verify-b9ee0f75-upgrade-probe-restore-20261212T042330Z-49be1e_pgdata
+mi-family-wechat-verify-b9ee0f75-upgrade_pgdata
+mi-family-wechat-verify-c0595ad5-fresh_pgdata
+mi-family-wechat-verify-c0595ad5-upgrade-probe-20261212T040700Z-226a48_pgdata
+mi-family-wechat-verify-c0595ad5-upgrade-probe-20261212T040722Z-e56d57_pgdata
+mi-family-wechat-verify-c0595ad5-upgrade-probe-enc-20261212T040730Z-40a5f4_pgdata
+mi-family-wechat-verify-c0595ad5-upgrade-probe-restore-20261212T040714Z-19d186_pgdata
+mi-family-wechat-verify-c0595ad5-upgrade-probe-restore-20261212T040739Z-2565b3_pgdata
+mi-family-wechat-verify-c0595ad5-upgrade_pgdata
+mi-family-wechat-verify-f3747e23-fresh_pgdata
+mi-family-wechat-verify-f3747e23-upgrade-probe-20261212T041125Z-feaf93_pgdata
+mi-family-wechat-verify-f3747e23-upgrade-probe-20261212T041147Z-fe7797_pgdata
+mi-family-wechat-verify-f3747e23-upgrade-probe-enc-20261212T041155Z-23832b_pgdata
+mi-family-wechat-verify-f3747e23-upgrade-probe-restore-20261212T041139Z-e2f27c_pgdata
+mi-family-wechat-verify-f3747e23-upgrade-probe-restore-20261212T041204Z-93a53e_pgdata
+mi-family-wechat-verify-f3747e23-upgrade_pgdata
+mi-phase-a-28f8e42e-b-restore_pgdata
+mi-phase-a-28f8e42e-b_pgdata
+mi-phase-a-28f8e42e_pgdata
+mi-phase-b-e4f9a7a9-c5b3b2d6_pgdata
+mi-phase-b-e4f9a7a9-e9e5f2d5_pgdata
+mi-qa005-0ab46cf7-restore_pgdata
+mi-qa005-0ab46cf7_pgdata
+mi-qa005-bc59f330_pgdata
+mi-recovered-1219-probe-restore-20261212T044025Z-7d0c13_pgdata
+mi-recovered-1219_pgdata
+mi-recovered-h01-probe-restore-20261213T150038Z-d12d0d_pgdata
+mi-recovered-h01_pgdata
+mi-recovered-h01b-probe-restore-20261213T150114Z-6a65d3_pgdata
+mi-recovered-h01b_pgdata
+mi-recovered-h01c-probe-restore-20261213T150136Z-d96792_pgdata
+mi-recovered-h01c_pgdata
+mi-recovered-h01d-probe-restore-20261213T150214Z-95d111_pgdata
+mi-recovered-h01d_pgdata
+mi-recovered-h01e-probe-restore-20261213T150307Z-b25d5a_pgdata
+mi-recovered-h01e_pgdata
+mi-rehearsal-1216-probe-enc-20261212T042106Z-25d60b_pgdata
+mi-rehearsal-1216-probe-restore-20261212T042116Z-b9f846_pgdata
+mi-rehearsal-1216_pgdata
+mi-rehearsal-1220-probe-restore-20261212T044902Z-c95fca_pgdata
+mi-rehearsal-1220_pgdata
+mi-release-p0_pgdata
+mi-shots-iso_pgdata
+mi-staging-local_pgdata
+mi-staging-verify-svprobe-20261204T094027Z-affd06_pgdata
+mi-staging-verify-svprobe-restore-20261204T094032Z-5cd6d6_pgdata
+mi-staging-verify_pgdata
+mi-wechat60-3e70f094-upgrade_pgdata
+mi-wechat60-3e70f094_pgdata
+mi-wechat60-4468a592_pgdata
+mi-wechat60-cee711f8-upgrade_pgdata
+mi-wechat60-cee711f8_pgdata
+mi-wechat-devtools_pgdata
+mi-wechat-sqlcheck-20261204T095633Z
+
+=== NETWORKS ===
+bridge	bridge
+host	host
+mi-family-trial_edge	bridge
+mi-family-trial_internal	bridge
+mi-wechat-devtools_edge	bridge
+mi-wechat-devtools_internal	bridge
+none	null
+workbuddy-manager-v2123_default	bridge
+
+=== USED SUBNETS (mi-*) ===
+mi-family-trial_edge -> 10.249.11.0/24 
+mi-family-trial_internal -> 10.249.10.0/24 
+mi-wechat-devtools_edge -> 10.249.9.0/24 
+mi-wechat-devtools_internal -> 10.249.8.0/24 

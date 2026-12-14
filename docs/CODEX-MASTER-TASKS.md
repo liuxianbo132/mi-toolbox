@@ -56,6 +56,14 @@
    - 已产出 `docs/FINAL-ACCEPTANCE.md` 并同步 `docs/TEST-REPORT.md`。
 5. **剩余项**：仅剩真实外部依赖（X01 真机、X02 目标机与 72h 观测、C02 域名、B03 旧云生产数据）及老板/大内总管确认后的最终 Git 提交与遗留历史容器清理。
 
+### 2026-12-14 全权接管收口实测记录（工程本地任务 16/16 闭环）
+
+1. **F01 / G01 边界恢复**：Docker Desktop `desktop-linux` 恢复并完成全量只读盘点（`docs/evidence/2026-12-14/docker-inventory.txt`）；`mi-family-trial` 完成只读核查并确认永久冻结（`mi-family-trial-boundary-verification.txt`）。
+2. **H01 / J01 统一终版镜像与 SQL 19 集成**：构建 `mi-codex:rc6-20261214`（`sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973`），修正 `verify-family-wechat-integration.mjs` 断言至 `1,14,15,16,17,18,19`（保留基线 `1` 断言），同一镜像实跑 11/11 全绿（`docs/evidence/2026-12-14/integration/bdfa9a36/RESULT.json`）；`test-image-identity.sh` 8/8 通过。
+3. **I01 恢复续验入口闭环**：`scripts/restore-probe.mjs` 补全 `--context` 支持与绑定验证，`scripts/recover-new.sh` 新增 `--resume` 续验模式与 `MI_FT_OLD_TOKEN_FILE` 支持并修正 v2 五字段口径提示；实测 7 步演练通过（`i01-recover-resume-drill.txt`，RTO 43.9s，单次轮换）。
+4. **E01 `375×812` 双尺寸闭环**：在独立栈 `mi-shots-375b` 补拍 `375×812` 并修复 5 项界面细节，v2 复审 43/43 全通过（`docs/orca/GEMINI-UI-REVIEW.md`）。
+5. **B03 / 服务器选型与交付包 r3**：输出 `docs/SERVER-EVALUATION.md`（否决 GCE 生产部署，推荐家庭 VMware 或国内 2C4G 轻量云），核实 WorkBuddy `2026-12-01` 暂停窗口与权限集 id=18 约束，重建交付包 `D:/Code/mi-releases/rc6-final-20261214-r3.tgz`（`RELEASE=bbdf1b9816b8-rc6-0a8328b53d9a`），收敛 `docs/MANUAL-HANDOFF.md` 为 4 项外部关卡。
+
 ## 2026-12-12 接管记录
 
 2026-12-12。主指令第 5–21 节适用。正式目录 D:/Code/Project/mi-toolbox，feat/backend-migration，b479e09，包 3.0.0，界面 V3.1。以下均为工作区改动，尚未提交或推送。开发交付与家庭试用均未放行。唯一人工入口见 MANUAL-HANDOFF.md。

@@ -1,0 +1,55 @@
+I01 独立恢复绑定复验 | 2026-12-14 | 本机合成环境
+本轮要求均实测符合预期。最后保留过期证明，目标处于拒绝切流状态。未切流。
+环境 desktop-linux，回环 127.0.0.1:55213，运行 binding-cc37363897fe
+候选 mi-codex:rc6-20261214，API 及两个 init 实例实际镜像相同
+sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973
+只读合成夹具 %TEMP%/mi-i01-drill-5IJYJM。密文实算与清单、调用输入及私有恢复副本一致。
+密文 SHA256 bdd8055a329b36263f4de0e0bfd1e78af797cd59ee980ed6d392426297644391
+仅在内存从合成会话推导单户主结构基准，并核对先前摘要前缀。未使用真实微信登录。
+
+资源保留在 %TEMP%/i01-bound-57a031a356 和新项目 mi-recovered-i01-cc37363897fe
+项目容器后缀 -db-1、-rest-1、-api-1、-init-1、-init-run-dd87b5317d25。两个 init 正常退出并保留。
+网络后缀 _internal、_edge。独立无网络探针 mi-recovered-i01-cc37363897fe-probe-restore-20261214T110423Z-b28521。
+新卷 mi-recovered-i01-cc37363897fe_pgdata 和 mi-recovered-i01-cc37363897fe-probe-restore-20261214T110423Z-b28521_pgdata。
+
+入口及差异
+私有目录依次运行 node drill.cjs、node verify.cjs、node expiry.cjs。实际调用 Git Bash scripts/recover-new.sh、node scripts/restore-probe.mjs 和 recover-new.sh --resume。
+私有副本将现有合成配置、备份指针和密钥路径只读指向夹具，其余状态与证据指向新目录。
+Compose up 增加 --no-recreate，run 去掉 --rm，无网络探针增加 --pull never。其余检查保持原样。
+副本不含 .git，日志采集 git rev-parse HEAD 提示非仓库，未影响门禁。版本以运行前后复核的文件哈希为准。
+
+实际退出码及 SQL 计数。负例出现非零退出符合预期，未进入 SQL 检查时 PASS=0。
+fresh exit=3 PASS=11 FAIL run-bound-attestation | FAIL run-record-present
+wrong-digest exit=2 PASS=0
+wrong-run exit=2 PASS=0
+wrong-port exit=2 PASS=0
+active exit=3 PASS=0
+still-unproven exit=3 PASS=11 FAIL run-bound-attestation | FAIL run-record-present
+revoked exit=0 PASS=0
+resume-one exit=0 PASS=13
+resume-two exit=0 PASS=13
+wrong-volume exit=2 PASS=0
+wrong-target exit=2 PASS=0
+repeat-probe exit=0 PASS=0
+stale exit=3 PASS=12 FAIL run-bound-attestation
+stale-probe exit=2 PASS=0
+
+无证明时仅缺运行绑定与记录两项。错误摘要、运行 ID、端口及活跃会话均未产生证明。
+错运行 ID 使用同一绑定副本改运行目录，错卷和目标使用独立副本变更绑定字段，未实际挂载其他卷或访问其他项目。
+首次邀请码与无网络备份探针不一致，正常探针后仅一条证明，两次续验均 13/13，邀请码与证明时间保持不变。
+照片 GET 返回 200，270 字节，回读与无网络备份探针、目标库 SHA256 三方一致。
+仅在新库将本轮证明时间调早 16 分钟，续验仅 run-bound-attestation 失败，再探测拒绝刷新，保留过期状态。未单独分离 15 分钟时限和早于本轮启动两条件。
+未测更早迁移版本备份、真实身份及生产环境、宿主机重启或长时稳定性。未改原栈、原卷或仓库脚本。
+
+SHA256  仓库输入 / 实际运行副本
+scripts/recover-new.sh ddc4611e0d32ab447bf168d9ae6ee1a8b15e10c1e6f870a122d4e662f31e3c11 / 2c73d4e58ca95496dcd75a0a1bd91fb3c298a930df187be04aa69b0a5940ddf2
+scripts/restore-probe.mjs b2a40f647a2f42594bc7ca3fe7f293020674a97167522ee9db9c2a9bcc97f292 / b2a40f647a2f42594bc7ca3fe7f293020674a97167522ee9db9c2a9bcc97f292
+scripts/family-test-lib.sh fd8d513ea4ff12805e83a46b2381913627ecf39dee544347ba4542df634a869b / 7fc3a2f50a6a9e9dd0a21459130f79f22c774befb96608509f76b3662d13da0d
+scripts/healthcheck.sh 8a5ec435c7469add89abc0c1fce69dbbaaef669ad55a8534e658369094d1fbb4 / 8a5ec435c7469add89abc0c1fce69dbbaaef669ad55a8534e658369094d1fbb4
+scripts/restore-encrypted.sh 16ccfed3ea1d4b64333964634ff58e601e4e5fe727fe3bd7ddf1d407a1d65566 / 50bef82211a1aeefbc8097043dac181ba4eae92ef28115c32d033b24c4952e80
+scripts/family-test-crypto.mjs 75a5ddae0e2be3833e0550edeeee7e78d34c20229335393fb950a0e93056066d / 75a5ddae0e2be3833e0550edeeee7e78d34c20229335393fb950a0e93056066d
+sql/drills/2026-12-13-restore-hardening.sql ed3f1ceb90cc7dc21344159a2629e0a78f092bab9695de6c650582d458a51e7e / ed3f1ceb90cc7dc21344159a2629e0a78f092bab9695de6c650582d458a51e7e
+compose.family-test.yaml 3cf02f6d6b7ac90af2af511db48c74711a988e8f37f5cf622107d36bb6191bc2 / 3cf02f6d6b7ac90af2af511db48c74711a988e8f37f5cf622107d36bb6191bc2
+drill.cjs 1e12a8e9dbf31a00675f0d7ed344b06df22a2e85bfa5edc12c7756e20d92bcb0
+verify.cjs d10ab2c589c908d5f25fd16474a15f47d031b583146bfc6635f978f3613e3297
+expiry.cjs 697f04c75a27ea7e50b61279e680675408423e8f44c5482940f2f7fa4cdc9681

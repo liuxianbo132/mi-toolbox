@@ -10,7 +10,7 @@
 |域名证书|node scripts/check-origin.mjs https://实际域名|证书临近 14 天则安排续期。检查完整链、DNS、时间及小程序后台。|
 |更新|bash scripts/ops.sh update --image 已加载的新标签|先备份并异卷恢复。新旧镜像标签必须不同。先跑 init 再重建 API，校验镜像、状态与健康，失败尝试自动回退。无参数会构建新标签。|
 |应用回退|bash scripts/ops.sh rollback|按 previous-image 恢复旧镜像，或显式传入已验证的兼容标签。检查健康与登录，保留数据卷。|
-|加密恢复|见 BACKUP-RECOVERY.md|先独立核对，再决定切换。|
+|加密恢复|见 BACKUP-RECOVERY.md（`recover-new` + `restore-probe.mjs` + `recover-new --resume`）|先独立核对 13 项加固与旧令牌拒绝证明，再决定切换。|
 
 只允许向后兼容的数据库升级走镜像回退。不可逆更改先在新环境演练并取得批准。旧镜像缺少撤销或权限修复时，先关闭业务入口再回退，完成安全复核后才恢复访问。
 

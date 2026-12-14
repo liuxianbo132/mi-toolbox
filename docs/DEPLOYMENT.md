@@ -4,7 +4,7 @@
 
 ## 首次准备
 
-在交付目录校验离线镜像和服务包，核对独立渠道提供的摘要。镜像标签已存在时先核对 image-ids.txt，若不同先另选隔离宿主，避免覆盖其他项目的标签。以下命令仅用于获准的新环境。
+在交付目录校验离线镜像和服务包，核对独立渠道提供的摘要。镜像标签已存在时先核对 image-ids.txt，若不同先另选隔离宿主，避免覆盖其他项目的标签。以下命令仅用于获准的新环境（实际交付包请替换为最新的 `rc6-final-20261214-r3.tgz`，经统一复验的候选镜像为 `mi-codex:rc6-20261214`，不可变 ID `sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973`）。
 
 ```bash
 sha256sum -c mi-images-rc6.sha256
@@ -48,7 +48,7 @@ Windows PowerShell 下用 Docker Desktop 的 Linux 引擎。开发编排 compose
 迁移入口只有一个来源：`sql/migrations.json`。
 
 - `base`：仅在全新库执行（02–12，按数组顺序）。
-- `late`：全新库与已有库升级都执行，逐条以 `mi_local.initialized` 记版本，重复执行幂等空转（14–18）。
+- `late`：全新库与已有库升级都执行，逐条以 `mi_local.initialized` 记版本，重复执行幂等空转（14–19）。
 - `excluded`：每条写理由。`00-extensions`、`04-cron-jobs` 依赖 pg_cron 由宿主决定；`13-cron-reduce-frequency` 是文件头标注「当前不建议执行」的应急预案。
 
 `server/src/init.ts` 启动时会扫描 `MI_SQL_DIR` 下所有 `NN-*.sql`，发现未登记文件立即抛错并中止（在连接数据库之前）；`scripts/package-server.mjs` 用同一份登记表校验，存在未登记 SQL 时拒绝打包，并把 `sql/migrations.json` 一并打进交付包。新增迁移必须同时出现在登记表里，否则打包与启动都会失败。

@@ -1,6 +1,6 @@
 # 小咪工具箱 · UI 覆盖与修复记录
 
-更新：2026-12-13。截图执行：二傻子。审美初验：内务长卿（结论写入 `docs/orca/GEMINI-UI-REVIEW.md`）。最终裁定：大内总管。
+更新：2026-12-14。截图执行：二傻子（2026-12-13）与全权接管代理（2026-12-14 `375×812` 补拍及 5 项微修）。审美复审：`docs/orca/GEMINI-UI-REVIEW.md` 已签署 `390×844` 与 `375×812` 双尺寸终验通过。
 
 本文件只记录**覆盖范围、实际截图与已落地修正**，不代表审美验收结论。
 
@@ -13,7 +13,8 @@
 | 修后（有效终验，独立库 `mi-shots-iso`） | 390×844 深色 + 大字 | 13 | 13/13 ok，issues/errors 空 | `docs/evidence/2026-12-13/rc6d-390-dark-large/`（含同档 `rc6d-375-dark-large/`） |
 | 修后状态（独立库 `mi-shots-iso`） | 390×844 浅色 / 深色大字 | 滚动底部（含在库 `item4`）+ 筛选抽屉 + 回收站非空 + 错误态 + 未登录 | 全部实拍通过 | `states-rc6d-390-light/`、`states-rc6d-390-dark-large/`、`states-rc6d-390-item4/` |
 | 修后（历史联调库，**已作废仅留审计**） | 375×812 | 13 + 状态 | 因使用了历史联调库，已标作废不作终验依据 | `rc6c-375-*`、`states-375-*` |
-| 修后 375×812 独立库重拍 | 375×812 | — | 可选非阻塞待补（`rc6e-width-probe.txt` 显示窗口仍报 390，见 `MANUAL-HANDOFF.md` MH-A1） | — |
+| 修后初拍（独立库 `mi-shots-375b`） | 375×812 浅色 / 深色大字 | 13 + 状态 | 实拍发现 5 项细节缺陷（`~ null`、`禁用` 高度拉伸、标签折行、空态顶部留白、图表间距） | `docs/evidence/2026-12-14/rc6d-375b-*`、`states-rc6d-375b-*` |
+| **修后终验 v2（独立库 `mi-shots-375b`）** | **375×812 浅色 / 深色大字** | **13 + 状态（含 `item8-longname-top`）** | **43/43 全部实拍复验通过，5 项问题闭环** | `docs/evidence/2026-12-14/rc6d-375b-v2-*`、`states-rc6d-375b-v2-*` |
 
 页面：home、inventory、item、item-form、locations、records、trash、scan、medication、plan-form、adherence、allergy、profile。
 
@@ -39,7 +40,7 @@
 
 ## 4. 未覆盖与原因
 
-- 390 宽屏修后截图：设备档切换受限（CLI/automator 无接口）。
+- 390×844 与 375×812 双尺寸独立库均已实拍闭环（见 `docs/orca/GEMINI-UI-REVIEW.md`）。
 - 真机视觉与真实相机、订阅消息授权：需真实手机（`docs/MANUAL-HANDOFF.md` 组 B）。
 - 真实家庭健康数据不得进入截图；本轮全部为 household 1 合成样本。
 

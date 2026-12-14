@@ -1,0 +1,144 @@
+{
+  "at": "2026-12-14T10:54:22.993Z",
+  "initial": {
+    "test": true,
+    "width": 375,
+    "height": 812,
+    "theme": "system",
+    "large": false
+  },
+  "theme": "light",
+  "size": "normal",
+  "results": [
+    {
+      "route": "pages/home/home",
+      "actual": "pages/home/home",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/inventory/inventory",
+      "actual": "pages/inventory/inventory",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/profile/profile",
+      "actual": "pages/profile/profile",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/scan/scan",
+      "actual": "pages/scan/scan",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/item/item",
+      "actual": "pages/item/item",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/item-form/item-form",
+      "actual": "pages/item-form/item-form",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/medication/medication",
+      "actual": "pages/medication/medication",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/plan-form/plan-form",
+      "actual": "pages/plan-form/plan-form",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/adherence/adherence",
+      "actual": "pages/adherence/adherence",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/trash/trash",
+      "actual": "pages/trash/trash",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/allergy/allergy",
+      "actual": "pages/allergy/allergy",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/locations/locations",
+      "actual": "pages/locations/locations",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    },
+    {
+      "route": "pages/records/records",
+      "actual": "pages/records/records",
+      "issues": [],
+      "dimensions": 375,
+      "large": false,
+      "theme": "theme-light",
+      "errors": [],
+      "ok": true
+    }
+  ]
+}

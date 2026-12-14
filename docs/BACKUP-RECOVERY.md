@@ -59,8 +59,16 @@ FROM (
 探针用法（恢复栈起来后执行，可重复执行/续验）：
 
 ```bash
-node scripts/restore-probe.mjs --project <project> --port <port> \
+# 1) 独立运行恢复后旧令牌拒绝探针（需传入与恢复栈一致的 MI_FT_STATE_DIR 校验 binding.json）
+MI_FT_STATE_DIR=<state-dir> MI_FT_CONTEXT=desktop-linux node scripts/restore-probe.mjs \
+  --project <recovery-project> --port <recovery-port> \
   --run-id <run> --backup-sha256 <sha256> --token-file <旧令牌文件>
+
+# 2) 使用 --resume 续验入口重跑加固检查（校验原卷与容器存在、不覆盖数据、全部 13 项 PASS 后退出 0）
+MI_FT_RECOVERY_PROJECT=<recovery-project> MI_FT_RECOVERY_PORT=<recovery-port> \
+  MI_FT_STRUCTURAL_DIGEST=<digest-v2> MI_FT_ACTIVE_COUNT=<count> \
+  MI_FT_RUN_ID=<run> MI_FT_BACKUP_SHA256=<sha256> \
+  bash scripts/ops.sh recover-new --resume
 ```
 
-步骤固定为：先 `GET /health` 必须 `{"ready":true}`，再用旧令牌请求受保护接口必须 401/403；任一不满足即非零退出且不写记录。缺可信输入时加固脚本仍会 `FAIL run-bound-attestation`，`recover-new.sh` 拒绝切流并打印续验命令。
+若首次执行 `recover-new` 时即持有已失效旧令牌文件，也可传入 `MI_FT_OLD_TOKEN_FILE=<旧令牌文件>` 由脚本自动串联探针。步骤固定为：先 `GET /health` 必须 `{"ready":true}`，再用旧令牌请求受保护接口必须 401/403；任一不满足即非零退出且不写记录。缺可信输入时加固脚本仍会 `FAIL run-bound-attestation`，`recover-new.sh` 以退出码 3 拒绝切流并打印上述两步续验命令。完整演练实测见 `docs/evidence/2026-12-14/i01-recover-resume-drill.txt`（7/7 PASS，RTO 43.9s，含反向未失效令牌拒绝、正向 `--resume` 13/13 通过、单次轮换保证及照片 SHA-256 字节回读）。

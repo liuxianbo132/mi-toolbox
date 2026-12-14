@@ -1,0 +1,12 @@
+# I01 End-to-End Recovery & --resume Drill
+at_utc=2026-12-14T11:08:10.712Z
+image=mi-codex:rc6-20261214 image_id=sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973
+source_project=mi-i01src-52e324 source_port=55578
+recovery_project=mi-recovered-i01-52e324 recovery_port=55579 run_id=i01-drill-52e324
+PASS step1_deploy_source :: health OK
+PASS step2_seed_and_logout :: hh=1 item=1 photo_bytes=270 photo_sha=25f240e39e409ca8...
+PASS step3_encrypted_backup :: backup_sha256=c69dedf8da5a5963... active_count=1 digest=5dba863b2777a455...
+PASS step4_initial_recover_refused_without_attestation :: exit=3, printed --resume instructions
+PASS step5_active_token_probe_refused_and_resume_still_refused :: probe_exit=3 attestation_rows=0 resume_exit=3
+PASS step6_probe_and_resume_succeeded :: exit=0 all_13_PASS=true invite_single_rotation=true rto_seconds=43.9
+PASS step7_recovered_business_and_photo_readback :: item=1 photo_sha_match=true (270 bytes)

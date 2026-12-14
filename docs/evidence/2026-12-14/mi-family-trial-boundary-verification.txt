@@ -1,0 +1,22 @@
+﻿# mi-family-trial Read-Only Boundary Verification
+checked_at_utc=2026-12-14T10:37:45Z
+volume=mi-family-trial_pgdata
+
+initialized_versions=1,14
+has_sql15_item_photos=true has_sql16_policy=false has_sql17_revoked=false has_sql18_rotate=true has_sql19_attestation=false
+households=3
+members_total=4 members_active=4 members_synthetic_prefix=4 members_other_prefix=0
+wechat_identity_count=2 wechat_identity_synth=2 wechat_identity_nonsynth=0
+wechat_identity_mi_local=0 wechat_identity_devtools=2
+items=9 items_deleted=0
+batches=10 batches_deleted=0
+medication_plans=1
+medication_doses=13
+records=2
+locations=3
+allergies=0
+item_photos=0
+
+CONCLUSION:
+- mi-family-trial_pgdata contains structure drift (initialized={1,14} while SQL 15/18 objects exist without version rows; SQL 16/17/19 absent), mixed synthetic test items/batches/doses, 3 rotated invite codes, and 2 historical devtools-* WeChat identity bindings from prior dual-account DevTools integration.
+- Freeze mi-family-trial_pgdata as read-only audit artifact. Do NOT run init or auto-upgrade on it, and do NOT use it as a migration source or clean trial database.
