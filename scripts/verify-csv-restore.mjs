@@ -58,26 +58,29 @@ const original = readFileSync(f,'utf8')
 const assertTablesUnchanged = () => {
   for (const t of tables) assert.equal(createHash('sha256').update(copy(t, name)).digest('hex'), map[t], 'changed after refusal: ' + t)
 }
-// 1) 户主错误单独测：改 owner_id 在解析阶段就应命中 owner_mismatch，不落库、不产生漂移
-writeFileSync(f, original.replace('mi-local-a','mi-different'))
+// 只在新目标库的临时表构造样本。COPY 保留整条多行记录、NULL 和空串的区别。
+const selected = "SELECT min(id) FROM pg_temp.fixture WHERE owner_id = 'mi-local-a'"
+const householdCsv = mutation => sql(`BEGIN;
+  CREATE TEMP TABLE fixture AS SELECT * FROM public.households;
+  UPDATE pg_temp.fixture SET name = name || 'mi-local-a,"家庭"' || chr(10) || '第二行'
+    WHERE id = (${selected});
+  ${mutation}
+  COPY (SELECT * FROM pg_temp.fixture ORDER BY 1,2) TO STDOUT WITH (FORMAT CSV, HEADER);
+  ROLLBACK;`)
+const nameSuffix = 'mi-local-a,""家庭""\n第二行"'
+const drift = householdCsv('')
+assert.ok(drift.includes(nameSuffix))
+const wrongOwner = householdCsv(`UPDATE pg_temp.fixture SET owner_id = 'mi-different' WHERE id = (${selected});`)
+assert.ok(wrongOwner.includes(nameSuffix))
+writeFileSync(f, wrongOwner)
 assert.match(load(true), /owner_mismatch/)
-writeFileSync(f, original)
-// 2) 合法字段漂移：只改家庭名称（不破坏户主一致性），应命中 snapshot differs
-{
-  const rows = original.split('\n')
-  const cols = rows[0].split(',')
-  const nameIdx = cols.indexOf('name')
-  assert.ok(nameIdx >= 0, 'households.csv missing name column')
-  const first = rows[1].split(',')
-  first[nameIdx] = first[nameIdx] + '-改名'
-  rows[1] = first.join(',')
-  writeFileSync(f, rows.join('\n'))
-}
+writeFileSync(f, drift)
 assert.match(sql(ack + load(), name, true), /snapshot differs/)
 assertTablesUnchanged()
-writeFileSync(f, original)
-writeFileSync(f,original+original.split('\n')[1]+'\n')
-assert.match(load(true),/dup_pk/)
+const duplicate = householdCsv(`INSERT INTO pg_temp.fixture SELECT * FROM pg_temp.fixture WHERE id = (${selected});`)
+assert.ok(duplicate.lastIndexOf(nameSuffix) > duplicate.indexOf(nameSuffix))
+writeFileSync(f, duplicate)
+assert.match(load(true),/dup_pk:households/)
 writeFileSync(f,original)
 assert.match(load(true,'--schema','invalid.name'),/invalid_schema/)
 console.log('PASS drift refusal, duplicate primary key and schema rejection')

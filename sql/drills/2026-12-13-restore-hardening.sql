@@ -5,6 +5,7 @@
 -- 依赖：先应用 sql/18-invite-rotation.sql（提供 rotate_invite_code）。
 -- 必填参数（缺任一项即拒绝切流，不允许“没对账也放行”）：
 --   psql --set run_id=<本轮恢复标识> --set target=<项目/库标识> --set backup_sha256=<备份密文摘要>
+--        --set binding=<本轮上下文摘要> --set started=<恢复时间戳>
 --        --set structural_digest=<结构摘要> --set active_count=<在册人数>
 --   结构摘要口径（v2，纳入成员 id，逐行 jsonb 数组按 member_id 排序后拼接取 sha256）：
 --     jsonb_build_array(m.household_id, m.id, m.owner_id, m.role, h.owner_id)::text
@@ -32,15 +33,7 @@ SELECT CASE WHEN coalesce(nullif(:'run_id',''), '') = '' OR coalesce(nullif(:'ta
 SELECT 'INFO households=' || count(*) FROM public.households;
 SELECT 'INFO members=' || count(*) FROM public.members;
 
--- 2) 轮换全部家庭邀请码：旧快照里的邀请码在切流后一律失效
-DO $$
-DECLARE r record;
-BEGIN
-  FOR r IN SELECT id FROM public.households LOOP
-    PERFORM public.rotate_invite_code(r.id);
-  END LOOP;
-END $$;
-
+-- Rotation runs once on fresh recovery, before publishing the immutable binding.
 -- 3) 邀请码仍然唯一且非空
 SELECT CASE WHEN count(DISTINCT invite_code) = count(*) AND count(*) = count(invite_code)
   THEN 'PASS invite-unique' ELSE 'FAIL invite-unique' END
@@ -104,7 +97,10 @@ SELECT CASE WHEN to_regclass('mi_local.restore_attestation') IS NULL
 SELECT CASE WHEN EXISTS (
     SELECT 1 FROM mi_local.restore_attestation a
     WHERE a.run_id = :'run_id' AND a.target = :'target' AND a.backup_sha256 = :'backup_sha256'
-      AND a.service_ready IS TRUE AND a.rejected_probe_count >= 1 AND length(btrim(a.method)) >= 4
+      AND a.service_ready IS TRUE AND a.rejected_probe_count >= 1 AND a.checked_at >= to_timestamp(:'started'::bigint)
+      AND a.checked_at BETWEEN now() - interval '15 minutes' AND now()
+      AND a.session_fingerprint ~ '^[a-f0-9]{64}$'
+      AND a.method = 'http-probe:' || encode(digest(:'binding' || ':' || a.session_fingerprint, 'sha256'), 'hex')
   ) THEN 'PASS run-bound-attestation' ELSE 'FAIL run-bound-attestation' END;
 
 SELECT CASE WHEN to_regclass('mi_local.restore_attestation') IS NOT NULL AND EXISTS (

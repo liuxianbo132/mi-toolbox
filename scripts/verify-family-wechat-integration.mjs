@@ -8,6 +8,9 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const manifest = JSON.parse(readFileSync(join(root, 'sql/migrations.json'), 'utf8'))
+const expectedVersion = ['1', ...manifest.late.map(name => String(Number(name.slice(0, 2))))].join(',')
+assert.equal(expectedVersion, '1,14,15,16,17,18,19')
 const fixture = mkdtempSync(join(tmpdir(), 'mi-family-integration-'))
 const evidence = resolve(process.argv[2] ?? join(root, 'reports/family-wechat-integration'))
 mkdirSync(evidence, { recursive: true })
@@ -207,11 +210,11 @@ try {
   await ready(freshPort)
   assert.equal((await request(freshPort, '/auth/wechat', undefined, { code: 'off' })).status, 404)
   assert.equal((await request(freshPort, '/auth/development', undefined, {})).status, 404)
-  assert.equal(version(freshProject), '1,14,15,16,17,18')
+  assert.equal(version(freshProject), expectedVersion)
   assert.equal(sql(freshProject, 'SELECT count(*) FROM mi_stage.wechat_identity;'), '0')
   assert.equal(sql(freshProject, 'SELECT count(*) FROM public.households;'), '0')
   verifyBindings(freshProject, freshPort)
-  pass('fresh family-test startup with WeChat and development login disabled', { port: freshPort, version: '1,14,15,16,17,18' })
+  pass('fresh family-test startup with WeChat and development login disabled', { port: freshPort, version: expectedVersion })
 
   for (const [suffix, config, expected] of [
     ['missing', { MI_WECHAT_APP_SECRET: '' }, 'MI_WECHAT_APP_SECRET'],
@@ -266,7 +269,7 @@ try {
     compose(baselineProject, ['run', '-T', '--no-deps', '--pull', 'never', '--name', baselineProject + '-' + suffix, 'init'],
       { vars: upgradeVars })
   }
-  assert.equal(version(baselineProject), '1,14,15,16,17,18')
+  assert.equal(version(baselineProject), expectedVersion)
   assert.equal(dbVolume(baselineProject), sourceVolume)
   assert.equal(sql(baselineProject, 'SELECT count(*) FROM mi_stage.identity; SELECT count(*) FROM mi_stage.wechat_identity;'), '1\n0')
   const nextApi = baselineProject + '-upgraded-api'
@@ -278,7 +281,7 @@ try {
   assert.deepEqual(await (await request(newPort, itemPath, jwt('mi-local-a'))).json(), before)
   assert.deepEqual(await (await request(oldPort, itemPath, jwt('mi-local-a'))).json(), before)
   pass('same-volume upgrade and migration replay preserve the item on new and old API images', {
-    initialVersion: '1', upgradedVersion: '1,14,15,16,17,18', itemId, sourceVolume, newPort,
+    initialVersion: '1', upgradedVersion: expectedVersion, itemId, sourceVolume, newPort,
   })
 
   const directKey = createHmac('sha256', Buffer.from(auth.MI_WECHAT_IDENTITY_HMAC_KEY, 'hex'))
@@ -349,8 +352,8 @@ try {
   const restoredSchema = docker(['exec', restoredContainer, 'psql', '-XAtq', '-U', 'mi_admin', '-d', 'mi_toolbox',
     '-c', "SELECT version FROM mi_local.initialized; SELECT to_regclass('mi_stage.wechat_identity') IS NULL;"])
   assert.equal(restoredSchema.replaceAll('\r', ''), '1\nt')
-  assert.equal(version(baselineProject), '1,14,15,16,17,18')
-  pass('verified pre-upgrade recovery into a separate networkless volume while the source stays at version 18', {
+  assert.equal(version(baselineProject), expectedVersion)
+  pass('verified pre-upgrade recovery into a separate networkless volume while the source stays at version 19', {
     sourceVolume, restoredVolume, restoredContainer, restoredVersion: '1', itemId,
   })
 

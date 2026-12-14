@@ -1,62 +1,104 @@
 #!/usr/bin/env node
-// 恢复后的“本轮”会话失效探针（离线可续验入口）。
-// 步骤：1) 确认目标服务可用；2) 用一份“恢复到旧快照后本应失效”的旧令牌请求受保护接口，必须被拒；
-//      3) 只有前两步都成立，才写入本轮绑定记录（run_id + target + backup_sha256 + 会话指纹）。
-// 不满足任一条时只打印原因并以非零退出，绝不写“通过”。
+// Only a locally published recovery API and its pinned database may receive this probe.
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { parseArgs } from 'node:util'
+import { homedir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { parseArgs, isDeepStrictEqual } from 'node:util'
 
-const { values } = parseArgs({ options: {
-  project: { type: 'string' }, port: { type: 'string' }, 'run-id': { type: 'string' },
-  'backup-sha256': { type: 'string' }, 'token-file': { type: 'string' },
-  container: { type: 'string' }, method: { type: 'string', default: 'http-probe' },
-  resume: { type: 'boolean', default: false },
-} })
-const need = ['project', 'port', 'run-id', 'backup-sha256', 'token-file']
-for (const k of need) if (!values[k]) throw new Error('missing --' + k)
-if (!/^[a-z0-9-]{8,64}$/.test(values['run-id'])) throw new Error('run-id must match ^[a-z0-9-]{8,64}$')
-if (!/^[a-f0-9]{64}$/.test(values['backup-sha256'])) throw new Error('backup-sha256 must be 64 hex chars')
-if (!/^[a-z0-9][a-z0-9_-]{0,79}$/.test(values.project)) throw new Error('project must match ^[a-z0-9][a-z0-9_-]{0,79}$')
-if (!/^[a-zA-Z0-9._:/ -]{4,200}$/.test(values.method)) throw new Error('method must match ^[a-zA-Z0-9._:/ -]{4,200}$')
+const sha = value => createHash('sha256').update(value).digest('hex')
+const requireMatch = (ok, reason) => { if (!ok) throw new Error(reason) }
 
-const base = 'http://127.0.0.1:' + values.port
-const token = readFileSync(values['token-file'], 'utf8').trim()
-if (!token) throw new Error('empty token file')
-const fingerprint = createHash('sha256').update(token).digest('hex')
-
-async function main () {
-  // 1) 正向确认服务可用
-  const health = await fetch(base + '/health', { signal: AbortSignal.timeout(5000) })
-  const body = await health.text()
-  if (!health.ok || body.trim() !== '{"ready":true}') {
-    console.error('PROBE FAIL: service not ready (' + health.status + ' ' + body.slice(0, 80) + ')')
-    process.exitCode = 2
-    return
-  }
-  // 2) 旧令牌必须被拒（401/403 都算拒绝；200 说明旧会话仍可用，直接失败）
-  const probe = await fetch(base + '/data/households', {
-    headers: { authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(5000),
-  })
-  await probe.text().catch(() => {})
-  if (probe.status !== 401 && probe.status !== 403) {
-    console.error('PROBE FAIL: old session still accepted (status=' + probe.status + '); do not attest')
-    process.exitCode = 3
-    return
-  }
-  // 3) 写入本轮绑定记录
-  const container = values.container || values.project + '-db-1'
-  const sql = `INSERT INTO mi_local.restore_attestation
-    (run_id, target, backup_sha256, session_fingerprint, method, service_ready, rejected_probe_count)
-    VALUES ('${values['run-id']}', '${values.project}', '${values['backup-sha256']}', '${fingerprint}',
-            '${values.method}', true, 1)
-    ON CONFLICT (run_id) DO UPDATE SET checked_at = now(), service_ready = true, rejected_probe_count = 1,
-      session_fingerprint = EXCLUDED.session_fingerprint, method = EXCLUDED.method;`
-  execFileSync('docker', ['exec', '-i', container, 'psql', '-Xq', '-v', 'ON_ERROR_STOP=1', '-U', 'mi_admin',
-    '-d', 'mi_toolbox'], { input: sql, stdio: ['pipe', 'inherit', 'inherit'] })
-  console.log(JSON.stringify({ attested: true, run_id: values['run-id'], target: values.project,
-    backup_sha256: values['backup-sha256'], session_fingerprint: fingerprint, status: probe.status }))
+export function request(args, env) {
+  const { values: v } = parseArgs({ args, options: {
+    project: { type: 'string' }, port: { type: 'string' }, 'run-id': { type: 'string' },
+    'backup-sha256': { type: 'string' }, 'token-file': { type: 'string' },
+    bind: { type: 'boolean' }, check: { type: 'boolean' }
+  } })
+  const context = env.MI_FT_CONTEXT || env.DOCKER_CONTEXT || 'default'
+  requireMatch(/^[A-Za-z0-9_.-]{1,64}$/.test(context), 'invalid context')
+  requireMatch(/^mi-recovered-[a-z0-9-]{1,67}$/.test(v.project || ''), 'invalid recovery target')
+  requireMatch(/^[1-9][0-9]{0,4}$/.test(v.port || '') && Number(v.port) <= 65535, 'invalid port')
+  requireMatch(/^[a-z0-9-]{8,64}$/.test(v['run-id'] || ''), 'invalid run')
+  requireMatch(/^[a-f0-9]{64}$/.test(v['backup-sha256'] || ''), 'invalid backup digest')
+  requireMatch([v.bind, v.check, v['token-file']].filter(Boolean).length === 1, 'select one action')
+  const root = env.MI_FT_STATE_DIR || join(homedir(), '.mi-family-test')
+  return { ...v, context, file: join(root, 'recovery-' + v['run-id'], 'binding.json') }
 }
 
-main().catch((err) => { console.error('PROBE ERROR: ' + (err && err.message ? err.message : err)); process.exit(1) })
+function localDocker(context) {
+  return (args, input) => execFileSync('docker', ['--context', context, ...args],
+    { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim()
+}
+
+export function inspectTarget(v, docker) {
+  const host = docker(['context', 'inspect', v.context, '--format', '{{.Endpoints.docker.Host}}'])
+  requireMatch(/^(unix:\/\/\/|npipe:\/\/\/\/\.\/pipe\/)/.test(host), 'local Docker context required')
+  function service(role) {
+    const id = docker(['ps', '--no-trunc', '-q', '--filter', 'label=com.docker.compose.project=' + v.project,
+      '--filter', 'label=com.docker.compose.service=' + role])
+    requireMatch(/^[a-f0-9]{64}$/.test(id), 'expected one running ' + role)
+    return id
+  }
+  const db = service('db'), api = service('api')
+  const inspect = (id, field) => JSON.parse(docker(['inspect', '--format', '{{json .' + field + '}}', id]))
+  const mounts = inspect(db, 'Mounts').filter(m => m.Destination === '/var/lib/postgresql/data')
+  const volume = v.project + '_pgdata'
+  requireMatch(mounts.length === 1 && mounts[0].Type === 'volume' && mounts[0].Name === volume, 'wrong recovery volume')
+  const ports = inspect(api, 'NetworkSettings.Ports')
+  const bindings = Object.values(ports).flat().filter(Boolean)
+  requireMatch(bindings.length === 1 && ports['3000/tcp']?.[0]?.HostIp === '127.0.0.1' &&
+    ports['3000/tcp'][0].HostPort === v.port, 'wrong recovery port')
+  return { context: v.context, target: v.project, port: v.port, volume, db, api,
+    run: v['run-id'], backup: v['backup-sha256'] }
+}
+
+export async function run(v, docker = localDocker(v.context), http = fetch, read = readFileSync) {
+  const target = inspectTarget(v, docker)
+  const sql = input => docker(['exec', '-i', target.db, 'psql', '-XAtq', '-v', 'ON_ERROR_STOP=1',
+    '-U', 'mi_admin', '-d', 'mi_toolbox'], input)
+  if (v.bind) {
+    // Use the restored server's clock. Restored proofs may never be adopted as this run.
+    const started = sql("SELECT floor(extract(epoch FROM clock_timestamp()))::bigint WHERE NOT EXISTS " +
+      "(SELECT FROM mi_local.restore_attestation WHERE run_id='" + target.run + "');")
+    requireMatch(/^\d{10}$/.test(started), 'run already attested or missing server time')
+    return JSON.stringify({ target, started, nonce: randomBytes(32).toString('hex') })
+  }
+  const raw = read(v.file, 'utf8')
+  const saved = JSON.parse(raw)
+  requireMatch(isDeepStrictEqual(target, saved.target) && /^\d{10}$/.test(saved.started) &&
+    /^[a-f0-9]{64}$/.test(saved.nonce), 'recovery binding mismatch')
+  const binding = sha(raw)
+  if (v.check) return [binding, saved.started, target.db].join(' ')
+  const token = read(v['token-file'], 'utf8').trim()
+  requireMatch(token.length > 0, 'empty token file')
+  const base = 'http://127.0.0.1:' + target.port
+  const get = (path, headers) => http(base + path, { headers, redirect: 'error', signal: AbortSignal.timeout(5000) })
+  const health = await get('/health')
+  requireMatch(health.status === 200 && (await health.text()).trim() === '{"ready":true}', 'service not ready')
+  const probe = await get('/data/households', { authorization: 'Bearer ' + token })
+  await probe.text()
+  if (![401, 403].includes(probe.status)) throw Object.assign(new Error('session rejection not proven'), { exitCode: 3 })
+  requireMatch(isDeepStrictEqual(target, inspectTarget(v, docker)), 'target changed during probe')
+  const fingerprint = sha(token)
+  // A duplicate never refreshes checked_at. A different proof must fail, not amend the old row.
+  const method = 'http-probe:' + sha(binding + ':' + fingerprint)
+  const result = sql(`INSERT INTO mi_local.restore_attestation
+    (run_id,target,backup_sha256,session_fingerprint,method,service_ready,rejected_probe_count)
+    VALUES ('${target.run}','${target.target}','${target.backup}','${fingerprint}','${method}',true,1)
+    ON CONFLICT (run_id) DO NOTHING;
+    SELECT 'recorded' FROM mi_local.restore_attestation
+    WHERE run_id='${target.run}' AND target='${target.target}' AND backup_sha256='${target.backup}'
+      AND method='${method}' AND session_fingerprint='${fingerprint}' AND service_ready AND rejected_probe_count >= 1
+      AND checked_at >= to_timestamp(${saved.started}) AND checked_at BETWEEN now() - interval '15 minutes' AND now();`)
+  requireMatch(result === 'recorded', 'attestation not recorded')
+  return JSON.stringify({ attested: true, run_id: target.run, target: target.target, status: probe.status })
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try { console.log(await run(request(process.argv.slice(2), process.env))) }
+  catch (err) { console.error('PROBE FAIL:', err.status != null ? 'target inspection or proof conflict' : err.message)
+    process.exitCode = err.exitCode || 2 }
+}
