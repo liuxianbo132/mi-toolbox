@@ -2,7 +2,12 @@ const { cloud } = require('../../utils/cloud')
 const { indexAllergyMatches } = require('../../utils/allergy')
 const { toDateOnly } = require('../../utils/date')
 const { itemIllustration } = require('../../utils/constants')
-const { getMedicationReminderStatus, askMedicationSubscribe, addMedicationPlanToPhoneCalendar } = require('../../utils/subscribe')
+const {
+  getMedicationReminderStatus,
+  askMedicationSubscribe,
+  isMedicationReminderAlwaysAccepted,
+  addMedicationPlanToPhoneCalendar,
+} = require('../../utils/subscribe')
 const theme = require('../../utils/theme')
 
 const FREQ_LABEL = { daily: '每天', alternate_day: '隔天' }
@@ -248,6 +253,9 @@ Page({
       reminderSkippedNoQuota: skipped,
       reminderStatusLabel: configured ? this.buildReminderLabel(hasChannel, remaining, skipped) : '',
     })
+    this.reminderAlwaysAccepted = configured && hasChannel
+      ? await isMedicationReminderAlwaysAccepted(status.templateId)
+      : false
   },
 
   async subscribeMedicationReminder() {
@@ -267,6 +275,7 @@ Page({
           reminderRemaining: nextCount,
           reminderStatusLabel: this.buildReminderLabel(true, nextCount, this.data.reminderSkippedNoQuota),
         })
+        this.reminderAlwaysAccepted = await isMedicationReminderAlwaysAccepted(this.data.reminderTemplateId)
         wx.showToast({ title: '已续订 1 次提醒（余 ' + nextCount + ' 次）', icon: 'none' })
       } else if (result.asked) {
         wx.showToast({ title: '未开启本次提醒', icon: 'none' })
@@ -281,6 +290,17 @@ Page({
     if (this.data.loadState !== 'ready' || this.data.doseBusyId !== null) return
     const dose = this.data.timeline.find((d) => d.id === id)
     if (!dose || !dose.canConfirm) return
+    // 仅当用户已勾选微信“总是保持以上选择”时，打卡顺手无感续订 1 次，零弹窗打扰。
+    if (this.reminderAlwaysAccepted && this.data.reminderConfigured && this.data.reminderHasChannel && this.data.reminderTemplateId) {
+      askMedicationSubscribe(cloud, this.data.reminderTemplateId).then((res) => {
+        if (res && res.accepted && typeof res.remainingCount === 'number') {
+          this.setData({
+            reminderRemaining: res.remainingCount,
+            reminderStatusLabel: this.buildReminderLabel(true, res.remainingCount, this.data.reminderSkippedNoQuota),
+          })
+        }
+      })
+    }
     this.transitionDose(id, 'taken')
   },
 

@@ -27,6 +27,7 @@ async function main() {
     truncateWechatThing,
     formatWechatTime,
     buildSubscribePayload,
+    buildWebhookPayload,
     createMedicationReminderService,
     registerMedicationReminders,
   } = mod
@@ -395,9 +396,56 @@ async function main() {
   assert.deepEqual(calAdded, { ok: true, reason: 'added_repeat' })
   assert.match(calPayload.title, /降压药/)
   assert.equal(calPayload.repeatInterval, 'day')
+
+  // 5b. 打卡无感续订判定（仅当勾选总是允许且总开关开启时返回 true）
+  global.wx = {
+    getSetting({ success }) {
+      success({ subscriptionsSetting: { mainSwitch: true, itemSettings: { tmpl_med_01: 'accept' } } })
+    },
+  }
+  assert.equal(await subscribe.isMedicationReminderAlwaysAccepted('tmpl_med_01'), true)
+  global.wx = {
+    getSetting({ success }) {
+      success({ subscriptionsSetting: { mainSwitch: true, itemSettings: { tmpl_med_01: 'reject' } } })
+    },
+  }
+  assert.equal(await subscribe.isMedicationReminderAlwaysAccepted('tmpl_med_01'), false)
   delete global.wx
 
-  console.log('PASS medication-reminder verification (SQL21, AES-GCM, template 4471, cross-day TZ, 45009/43101/40001, concurrent idempotency, HTTP +1 guard, mini subscribe & calendar)')
+  // 6. 可选 Webhook 通道验证（默认关闭；启用时自动识别企业微信/PushPlus/通用 JSON，零微信额度仍送达且同场次幂等）
+  const wecomCfg = readMedicationReminderConfig({
+    MI_MED_REMINDER_ENABLED: '1',
+    MI_MED_REMINDER_OPENID_KEY: keyHex,
+    MI_MED_REMINDER_TEMPLATE_ID: 'mT1mT0nRUUCX37-Sl0N1cnlyOimtId7WkmGr1HH_Ltc',
+    MI_MED_REMINDER_API_BASE: 'http://127.0.0.1:3010',
+    MI_MED_REMINDER_WEBHOOK_URL: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=test-key',
+    MI_WECHAT_APP_ID: 'wx1234567890abcdef',
+    MI_WECHAT_APP_SECRET: '0123456789abcdef0123456789abcdef',
+  })
+  const wecomBody = buildWebhookPayload(dueRows[0], wecomCfg)
+  assert.equal(wecomBody.msgtype, 'markdown')
+  assert.match(String(wecomBody.markdown.content), /维生素D/)
+
+  const webhookHits = []
+  const webhookService = createMedicationReminderService(fakeDb, wecomCfg, {
+    fetchImpl: async (input, init) => {
+      const url = String(input)
+      if (url.includes('qyapi.weixin.qq.com')) {
+        webhookHits.push(JSON.parse(init.body))
+        return new Response(JSON.stringify({ errcode: 0 }), { status: 200 })
+      }
+      return fakeFetch(input, init)
+    },
+  })
+  // dueRows 中只有 205 (no-channel) 仍在待扫描列表，Webhook 应独立发送 1 次，再次运行不重发
+  const wh1 = await webhookService.dispatchDueReminders()
+  assert.equal(wh1.webhookSent, 1)
+  assert.equal(webhookHits.length, 1)
+  const wh2 = await webhookService.dispatchDueReminders()
+  assert.equal(wh2.webhookSent, 0)
+  assert.equal(webhookHits.length, 1)
+
+  console.log('PASS medication-reminder verification (SQL21, AES-GCM, template 4471, cross-day TZ, 45009/43101/40001, concurrent idempotency, HTTP +1 guard, mini subscribe, silent renewal, calendar & webhook)')
 }
 
 main().catch((error) => {

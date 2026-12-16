@@ -93,7 +93,7 @@
         <text>{{reminderStatusText}}</text>
       </view>
       <button class="btn-ghost plan-form-control" disabled="{{saving || reminderBusy || !reminderHasChannel}}" bindtap="onSubscribeReminder">{{reminderRemaining > 0 ? '再续订 1 次微信提醒' : '开启微信提醒（+1 次）'}}</button>
-      <view class="form-hint">微信一次性通知每次授权仅发送 1 条，拒绝不影响保存计划；长期规律服药建议同时设置手机日历或闹钟。</view>
+      <view class="form-hint">微信一次性通知每次授权仅发送 1 条，建议勾选「总是保持以上选择」，以后每次打卡将自动无感续订；拒绝不影响保存计划，长期规律服药可同时加入手机日历。</view>
     </view>
 
     <view class="plan-save-area">

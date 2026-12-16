@@ -23,6 +23,8 @@ export interface MedicationReminderConfig {
   page: string
   miniprogramState: 'developer' | 'trial' | 'formal'
   fieldMap: ReminderFieldMap
+  webhookUrl: string
+  webhookType: 'auto' | 'wecom' | 'pushplus' | 'generic'
 }
 
 export interface Queryable {
@@ -52,6 +54,7 @@ export interface DispatchSummary {
   skippedNoQuota: number
   skippedNoChannel: number
   failed: number
+  webhookSent?: number
 }
 
 const OFFICIAL_WECHAT_API_BASE = 'https://api.weixin.qq.com'
@@ -114,6 +117,59 @@ function parseFieldMap(raw: string | undefined): ReminderFieldMap {
   return next
 }
 
+function parseWebhookUrl(raw: string | undefined, env: NodeJS.ProcessEnv): string {
+  const trimmed = (raw || '').trim()
+  if (!trimmed) return ''
+  let parsed: URL
+  try {
+    parsed = new URL(trimmed)
+  } catch {
+    throw new Error('Invalid MI_MED_REMINDER_WEBHOOK_URL')
+  }
+  if (parsed.protocol === 'https:') return parsed.href
+  const isLocalTest = env.NODE_ENV !== 'production' && parsed.protocol === 'http:' &&
+    (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
+  if (!isLocalTest) throw new Error('Invalid MI_MED_REMINDER_WEBHOOK_URL')
+  return parsed.href
+}
+
+function parseWebhookType(raw: string | undefined): 'auto' | 'wecom' | 'pushplus' | 'generic' {
+  const value = (raw || 'auto').trim().toLowerCase()
+  if (value === 'auto' || value === 'wecom' || value === 'pushplus' || value === 'generic') return value
+  throw new Error('Invalid MI_MED_REMINDER_WEBHOOK_TYPE')
+}
+
+export function buildWebhookPayload(
+  row: DueReminderRow,
+  config: MedicationReminderConfig,
+): Record<string, unknown> {
+  const scheduledTime = formatWechatTime(row.scheduled_at, config.timeZone)
+  const itemName = truncateWechatThing(row.item_name, 20)
+  const patientName = truncateWechatThing(row.patient_name, 20)
+  const resolvedType = config.webhookType !== 'auto'
+    ? config.webhookType
+    : config.webhookUrl.includes('qyapi.weixin.qq.com')
+      ? 'wecom'
+      : config.webhookUrl.includes('pushplus.plus')
+        ? 'pushplus'
+        : 'generic'
+  const summaryText = `**用药提醒**\n> 药品：${itemName}\n> 服药人：${patientName}\n> 时间：${scheduledTime}\n> 提示：请按时服药并在小咪掌家记打卡`
+  if (resolvedType === 'wecom') {
+    return { msgtype: 'markdown', markdown: { content: summaryText } }
+  }
+  if (resolvedType === 'pushplus') {
+    return { title: `用药提醒：${itemName}`, content: summaryText, template: 'markdown' }
+  }
+  return {
+    event: 'medication_reminder',
+    doseId: row.dose_id,
+    itemName,
+    patientName,
+    scheduledTime,
+    tips: '请按时服药并在小咪掌家记打卡',
+  }
+}
+
 export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): MedicationReminderConfig {
   const flag = env.MI_MED_REMINDER_ENABLED
   if (!flag || flag === '0') {
@@ -132,6 +188,8 @@ export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): Medication
       page: 'pages/medication/medication',
       miniprogramState: 'formal',
       fieldMap: { ...DEFAULT_FIELD_MAP },
+      webhookUrl: '',
+      webhookType: 'auto',
     }
   }
   if (flag !== '1') throw new Error('Invalid MI_MED_REMINDER_ENABLED')
@@ -175,6 +233,8 @@ export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): Medication
     page,
     miniprogramState: stateRaw,
     fieldMap: parseFieldMap(env.MI_MED_REMINDER_FIELD_MAP),
+    webhookUrl: parseWebhookUrl(env.MI_MED_REMINDER_WEBHOOK_URL, env),
+    webhookType: parseWebhookType(env.MI_MED_REMINDER_WEBHOOK_TYPE),
   }
 }
 
@@ -356,8 +416,51 @@ export function createMedicationReminderService(
     return { ok: false, errcode: -1 }
   }
 
+  async function sendWebhook(row: DueReminderRow): Promise<boolean> {
+    if (!config.webhookUrl) return false
+    const claim = await db.query(
+      `INSERT INTO mi_local.medication_reminder_deliveries
+         (dose_id, recipient_user_id, recipient_role, template_id, status)
+       VALUES ($1, '__webhook__', 'admin', 'webhook', 'sending')
+       ON CONFLICT (dose_id, recipient_user_id) DO NOTHING
+       RETURNING id`,
+      [row.dose_id],
+    )
+    if (!claim.rows.length) return false
+    const deliveryId = claim.rows[0].id
+    try {
+      const response = await fetchImpl(config.webhookUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(buildWebhookPayload(row, config)),
+        redirect: 'error',
+        signal: AbortSignal.timeout(config.timeoutMs),
+      })
+      if (response.ok) {
+        await db.query(
+          "UPDATE mi_local.medication_reminder_deliveries SET status = 'sent', wechat_errcode = 0, sent_at = now() WHERE id = $1",
+          [deliveryId],
+        )
+        return true
+      }
+      await db.query(
+        "UPDATE mi_local.medication_reminder_deliveries SET status = 'failed', wechat_errcode = $2 WHERE id = $1",
+        [deliveryId, -response.status],
+      )
+      logWarn(`Medication reminder webhook failed dose=${row.dose_id} status=${response.status}`)
+      return false
+    } catch {
+      await db.query(
+        "UPDATE mi_local.medication_reminder_deliveries SET status = 'failed', wechat_errcode = -1 WHERE id = $1",
+        [deliveryId],
+      )
+      logWarn(`Medication reminder webhook error dose=${row.dose_id}`)
+      return false
+    }
+  }
+
   async function dispatchDueReminders(): Promise<DispatchSummary> {
-    const summary: DispatchSummary = { scanned: 0, sent: 0, skippedNoQuota: 0, skippedNoChannel: 0, failed: 0 }
+    const summary: DispatchSummary = { scanned: 0, sent: 0, skippedNoQuota: 0, skippedNoChannel: 0, failed: 0, webhookSent: 0 }
     if (!config.enabled || !config.configured || !config.openidKey) return summary
 
     const { rows } = await db.query(
@@ -366,7 +469,15 @@ export function createMedicationReminderService(
     )
     summary.scanned = rows.length
 
+    const webhookHandledDoses = new Set<string>()
     for (const row of rows as DueReminderRow[]) {
+      if (config.webhookUrl) {
+        const doseKey = String(row.dose_id)
+        if (!webhookHandledDoses.has(doseKey)) {
+          webhookHandledDoses.add(doseKey)
+          if (await sendWebhook(row)) summary.webhookSent = (summary.webhookSent || 0) + 1
+        }
+      }
       const claim = await db.query(
         `INSERT INTO mi_local.medication_reminder_deliveries
            (dose_id, recipient_user_id, recipient_role, template_id, status)

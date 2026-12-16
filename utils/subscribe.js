@@ -141,10 +141,32 @@ function addMedicationPlanToPhoneCalendar(plan) {
   })
 }
 
+// 查询用户是否已勾选“总是保持以上选择”，仅勾选时允许在打卡时无感静默续订（不弹窗打扰）。
+function isMedicationReminderAlwaysAccepted(templateId) {
+  const id = typeof templateId === 'string' ? templateId.trim() : ''
+  if (!id || typeof wx === 'undefined' || !wx.getSetting) return Promise.resolve(false)
+  return new Promise((resolve) => {
+    try {
+      wx.getSetting({
+        withSubscriptions: true,
+        success: (res) => {
+          const settings = res && res.subscriptionsSetting
+          const items = settings && settings.itemSettings
+          resolve(!!(settings && settings.mainSwitch !== false && items && items[id] === 'accept'))
+        },
+        fail: () => resolve(false),
+      })
+    } catch (e) {
+      resolve(false)
+    }
+  })
+}
+
 module.exports = {
   askExpirySubscribe,
   EXPIRY_TEMPLATE_ID,
   getMedicationReminderStatus,
   askMedicationSubscribe,
+  isMedicationReminderAlwaysAccepted,
   addMedicationPlanToPhoneCalendar,
 }
