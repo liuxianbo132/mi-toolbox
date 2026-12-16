@@ -3,10 +3,10 @@
   <view class="tab-probe" aria-hidden="true" />
   <block wx:for="{{tabs}}" wx:key="key">
     <view wx:if="{{index === 2}}" class="scan-slot">
-      <button class="tab-control scan-button" bindtap="scanmenu" hover-class="tab-pressed" aria-label="扫码添加，手动录入或拍照识别">
+      <button class="tab-control scan-button" bindtap="scanmenu" hover-class="tab-pressed" aria-label="添加物品，手动录入、扫码录入或拍照识别">
         <view class="scan-face">
-          <view class="scan-icon" aria-hidden="true"><view class="scan-corner corner-tl" /><view class="scan-corner corner-tr" /><view class="scan-corner corner-bl" /><view class="scan-corner corner-br" /></view>
-          <text>扫码</text>
+          <view class="add-plus" aria-hidden="true"><view class="add-plus-h" /><view class="add-plus-v" /></view>
+          <text>添加</text>
         </view>
       </button>
     </view>

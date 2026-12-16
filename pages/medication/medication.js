@@ -323,4 +323,16 @@ Page({
       this.setData({ planBusy: false })
     }
   },
+
+  openAddSheet() {
+    this.setData({ addSheetOpen: true })
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.setOverlayHidden(true)
+  },
+
+  closeAddSheet() {
+    this.setData({ addSheetOpen: false })
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.setOverlayHidden(false)
+  },
 })

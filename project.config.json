@@ -1,5 +1,5 @@
 {
-  "appid": "wxe283d0c4444ada92",
+  "appid": "wx4703afcc8d89627f",
   "projectname": "xiaomi-toolbox",
   "compileType": "miniprogram",
   "libVersion": "3.18.0",
@@ -7,7 +7,7 @@
     "es6": true,
     "enhance": true,
     "minified": true,
-    "urlCheck": true,
+    "urlCheck": false,
     "packNpmManually": true,
     "packNpmRelationList": [
       {
@@ -19,19 +19,53 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "postcss": false,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false
   },
   "condition": {},
   "packOptions": {
     "ignore": [
-      { "value": "reports", "type": "folder" },
-      { "value": "ops", "type": "folder" },
-      { "value": "compose.family-test.yaml", "type": "file" },
-      { "value": "compose.staging-local.yaml", "type": "file" },
-      { "value": "mi-toolbox-Codex-Master-Directive.md", "type": "file" },
-      { "value": "server", "type": "folder" },
-      { "value": "compose.yaml", "type": "file" },
-      { "value": ".dockerignore", "type": "file" },
+      {
+        "value": "reports",
+        "type": "folder"
+      },
+      {
+        "value": "ops",
+        "type": "folder"
+      },
+      {
+        "value": "compose.family-test.yaml",
+        "type": "file"
+      },
+      {
+        "value": "compose.staging-local.yaml",
+        "type": "file"
+      },
+      {
+        "value": "mi-toolbox-Codex-Master-Directive.md",
+        "type": "file"
+      },
+      {
+        "value": "server",
+        "type": "folder"
+      },
+      {
+        "value": "compose.yaml",
+        "type": "file"
+      },
+      {
+        "value": ".dockerignore",
+        "type": "file"
+      },
       {
         "value": "docs",
         "type": "folder"
@@ -56,13 +90,34 @@
         "value": "assets-preview",
         "type": "folder"
       },
-      { "value": "assets-inbox", "type": "folder" },
-      { "value": "assets/illustrations/v3/products/milk.png", "type": "file" },
-      { "value": "assets/illustrations/v3/products/yogurt.png", "type": "file" },
-      { "value": "assets/illustrations/v3/products/egg.png", "type": "file" },
-      { "value": "assets/illustrations/v3/products/bread.png", "type": "file" },
-      { "value": "assets/illustrations/v3/products/tissue.png", "type": "file" },
-      { "value": "assets/illustrations/v3/products/medicine.png", "type": "file" },
+      {
+        "value": "assets-inbox",
+        "type": "folder"
+      },
+      {
+        "value": "assets/illustrations/v3/products/milk.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/illustrations/v3/products/yogurt.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/illustrations/v3/products/egg.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/illustrations/v3/products/bread.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/illustrations/v3/products/tissue.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/illustrations/v3/products/medicine.png",
+        "type": "file"
+      },
       {
         "value": "assets/illustrations/v2",
         "type": "folder"

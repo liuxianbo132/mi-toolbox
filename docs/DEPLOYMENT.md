@@ -4,28 +4,46 @@
 
 ## 首次准备
 
-在交付目录校验离线镜像和服务包，核对独立渠道提供的摘要。镜像标签已存在时先核对 image-ids.txt，若不同先另选隔离宿主，避免覆盖其他项目的标签。以下命令仅用于获准的新环境（实际交付包请替换为最新的 `rc6-final-20261214-r3.tgz`，经统一复验的候选镜像为 `mi-codex:rc6-20261214`，不可变 ID `sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973`）。
+仅在获准的新宿主部署。将同一交付目录中的 `rc6-final-20261214-r4.tgz`、`mi-images-rc6-20261214-r4.tar`、各自的 `.sha256` 文件、`image-ids.txt` 和 `DELIVERY.sha256` 放在一起。先从独立可信渠道核对 `DELIVERY.sha256` 自身的 SHA256，再在该目录运行以下 Bash 命令。任一校验失败应停止。已有同名异 ID 标签时另选隔离宿主，避免覆盖标签。
 
 ```bash
-sha256sum -c mi-images-rc6.sha256
-sha256sum -c mi-server-rc6.sha256
+set -euo pipefail
+umask 077
+sha256sum -c DELIVERY.sha256
+sha256sum -c rc6-final-20261214-r4.sha256
+sha256sum -c mi-images-rc6-20261214-r4.sha256
+export MI_FT_CONTEXT="$(docker context show)"
+docker --context "$MI_FT_CONTEXT" info >/dev/null
+while read -r tag expected; do
+  if actual=$(docker --context "$MI_FT_CONTEXT" image inspect --format '{{.Id}}' "$tag" 2>/dev/null); then
+    test "$actual" = "$expected"
+  fi
+done < image-ids.txt
+docker --context "$MI_FT_CONTEXT" load -i mi-images-rc6-20261214-r4.tar
+while read -r tag expected; do
+  actual=$(docker --context "$MI_FT_CONTEXT" image inspect --format '{{.Id}}' "$tag")
+  test "$actual" = "$expected"
+done < image-ids.txt
 mkdir -m 700 /srv/mi-current /srv/mi-private
-tar -xzf mi-server-rc6.tgz -C /srv/mi-current
-docker load -i mi-images-rc6.tar
+tar -xzf rc6-final-20261214-r4.tgz -C /srv/mi-current
 cd /srv/mi-current
 sha256sum -c SHA256SUMS
 export MI_FT_STATE_DIR=/srv/mi-private
-export MI_FT_PROJECT=mi-family-trial-new MI_FT_API_PORT=45510 MI_FT_API_IMAGE=mi-codex:rc6
-export MI_FT_OFFLINE=1
+export MI_FT_PROJECT=mi-family-trial-new MI_FT_API_PORT=45510
+export MI_FT_API_IMAGE=mi-codex:rc6-20261214 MI_FT_OFFLINE=1
 bash scripts/ops.sh deploy
 bash scripts/ops.sh check
 ```
+
+候选镜像 `mi-codex:rc6-20261214` 的本机 OCI 索引 ID 为 `sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973`。依赖为 `postgres:17` 和 `postgrest/postgrest:v16.6`。本包按 Linux amd64 验证。若目标引擎只返回平台配置摘要、与 `image-ids.txt` 不同，暂停部署并核实存储后端和索引映射，勿跳过校验。只使用本机 Docker context。
+
+恢复按 [备份恢复手册](BACKUP-RECOVERY.md) 从解压目录执行。镜像内 `/app/sql/drills/2026-12-13-restore-hardening.sql` 是旧副本，实际入口读取已校验的**宿主服务包**文件。不要从容器提取或单独执行。每个新运行目录至少另留一份完整密文的空间，另计两个恢复卷、索引和 WAL。续验必须保留原 API 和数据库容器，证明超过 15 分钟需重新隔离恢复。
 
 默认首次部署在仓库外生成随机凭据，微信入口关闭。已有 runtime.env 会复用，存在同名容器或数据卷则拒绝部署。在线构建可省略 MI_FT_OFFLINE，需要提前具备 postgres:17 和 postgrest/postgrest:v16.6。Dockerfile 使用锁文件和 npm 镜像。以上命令不要求导出明文密码。不得将配置或 docker inspect 全量输出发往聊天。
 
 ## 真实参数
 
-交付包 .env.example 只作字段说明。由管理员批准后在私有目录的 runtime.env 填写，权限 600，目录 700，禁止提交。只接受每行 KEY=value，不能带引号、尾部注释或命令。数据库管理员、REST、任务、JWT、微信数据库与身份 HMAC 分别用独立的 32 随机字节小写十六进制值。已建立的数据库不可随意替换这些值。MI_WECHAT_LOGIN_ENABLED=1 时需要 MI_WECHAT_APP_ID、MI_WECHAT_APP_SECRET、MI_WECHAT_IDENTITY_HMAC_KEY、MI_WECHAT_DB_PASSWORD，建议 MI_WECHAT_TIMEOUT_MS=5000。配置后按 DATA-MIGRATION.md 完成映射，维护窗口执行 bash scripts/ops.sh restart。登录开关或 DB 角色配置错误应停止启动。正常状态为 /health 200、开发登录 404，只有 api 环回绑定。
+白名单打包器生成的 .env.example 只作字段说明，其中镜像标签是旧示例，不要复制为运行配置。由管理员批准后在私有目录的 runtime.env 填写，权限 600，目录 700，禁止提交。只接受每行 KEY=value，不能带引号、尾部注释或命令。数据库管理员、REST、任务、JWT、微信数据库与身份 HMAC 分别用独立的 32 随机字节小写十六进制值。已建立的数据库不可随意替换这些值。MI_WECHAT_LOGIN_ENABLED=1 时需要 MI_WECHAT_APP_ID、MI_WECHAT_APP_SECRET、MI_WECHAT_IDENTITY_HMAC_KEY、MI_WECHAT_DB_PASSWORD，建议 MI_WECHAT_TIMEOUT_MS=5000。配置后按 DATA-MIGRATION.md 完成映射，维护窗口执行 bash scripts/ops.sh restart。登录开关或 DB 角色配置错误应停止启动。正常状态为 /health 200、开发登录 404，只有 api 环回绑定。
 
 ## HTTPS 和小程序
 
@@ -37,7 +55,7 @@ bash scripts/ops.sh check
 node scripts/check-origin.mjs https://实际域名
 ```
 
-预期证书有效至少 14 天，依次 200、401、401、404。在正式仓库执行 node scripts/build-mini.mjs trial https://实际域名 新的仓库外目录。先核对 project.config.json 的 AppID 和 urlCheck=true，再用开发者工具导入新目录。在有发布授权时由管理员上传为体验版并指定体验成员。交付目录 mini-template 使用保留示例域名，不能直接申请试用。模拟器构建仅供隔离的开发测试。
+预期证书有效至少 14 天，依次 200、401、401、404。在正式仓库执行 node scripts/build-mini.mjs trial https://实际域名 新的仓库外目录。先核对 project.config.json 的 AppID 和 urlCheck=true，再用开发者工具导入新目录。在有发布授权时由管理员上传为体验版并指定体验成员。服务包不含小程序构建工具，需从正式仓库准备。模拟器构建仅供隔离的开发测试。
 
 ## 本地复现
 
@@ -47,7 +65,7 @@ Windows PowerShell 下用 Docker Desktop 的 Linux 引擎。开发编排 compose
 
 迁移入口只有一个来源：`sql/migrations.json`。
 
-- `base`：仅在全新库执行（02–12，按数组顺序）。
+- `base`：仅在全新库执行（按数组顺序，不含 excluded 项）。
 - `late`：全新库与已有库升级都执行，逐条以 `mi_local.initialized` 记版本，重复执行幂等空转（14–19）。
 - `excluded`：每条写理由。`00-extensions`、`04-cron-jobs` 依赖 pg_cron 由宿主决定；`13-cron-reduce-frequency` 是文件头标注「当前不建议执行」的应急预案。
 

@@ -74,7 +74,7 @@ function block(css, selector) {
   const sorted = sortBatchesForDisplay(rows)
   assert.deepEqual(sorted.map((r) => String(r.id)), ['11', '3', 'a2', 'b', 'c'], '应按实际到期日升序、同日按 id 字符串序稳定排列')
   assert.deepEqual(input, ['c', 'b', 'a2', 3, 11], '不得改写调用方数组')
-  assert.equal(compareBatchDisplay({ displayExpiry: '2026-01-01' }, {}), 1, '空到期日键按空串处理排最前（实践中 decorateBatches 必填 displayExpiry）')
+  assert.equal(compareBatchDisplay({ displayExpiry: '2026-01-01' }, {}), -1, '无到期日（空 displayExpiry）应排在有明确到期日的批次之后')
   const itemWxml = read('pages/item/item.wxml')
   assert.ok(itemWxml.includes('batch-sort-note'), '在库分区应展示排序口径说明')
   assert.ok(itemWxml.includes('新增批次'), '在库分区应有新增批次入口')

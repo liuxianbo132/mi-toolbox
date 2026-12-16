@@ -117,4 +117,5 @@
       </view>
     </block>
   </view>
+  <add-item-sheet visible="{{addSheetOpen}}" large-text="{{largeText}}" theme-class="{{themeClass || 'theme-light'}}" bind:close="closeAddSheet" />
 </view>

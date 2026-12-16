@@ -602,8 +602,8 @@ Page({
         isOpened: !!b.opened_at,
         locationName: locName,
         days: d,
-        daysText: d < 0 ? '已过期' : d === 0 ? '今天到期' : '剩 ' + d + ' 天',
-        tagClass: level === 'expired' || level === 'danger' ? 'tag-red' : level === 'warn' ? 'tag-amber' : 'tag-green',
+        daysText: !baseDate || d === 9999 ? '无到期日' : d < 0 ? '已过期' : d === 0 ? '今天到期' : '剩 ' + d + ' 天',
+        tagClass: !baseDate || d === 9999 ? 'tag-green' : level === 'expired' || level === 'danger' ? 'tag-red' : level === 'warn' ? 'tag-amber' : 'tag-green',
         statusLabel: BATCH_STATUS_LABEL[b.status] || b.status,
         statusTagClass: b.status === 'used' ? 'tag-green' : 'tag-red',
       })

@@ -1,0 +1,37 @@
+# mi-home-server 真实目标机部署、加密恢复续验与局域网网关实测证据
+timestamp_utc=2026-12-14T16:02:03Z
+timestamp_shanghai=2026-12-15T00:02:03+08:00
+host=mi-home-server (192.168.5.48, Ubuntu 24.04.5 LTS)
+release=7b5377d7defe-rc6-89241bc06afc
+delivery_dir=/home/miadmin/rc6-delivery-20261214
+runtime_dir=/home/miadmin/mi-rc6-current
+state_dir=/home/miadmin/.mi-rc6-state-20261214 (mode 700)
+
+## 1. 不可变镜像核验（目标机加载前后逐字一致）
+mi-codex:rc6-20261214=sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973
+postgres:17=sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+postgrest/postgrest:v16.6=sha256:5ce030c153500fe90ba157da4da8ba99ab51d3bc7b95e071bd0b544b67a632f7
+node_host_binary=/home/miadmin/.mi-rc6-state-20261214/bin/node (v24.23.0, extracted from verified image)
+
+## 2. 全新空库部署（mi-rc6-trial, 127.0.0.1:45590）
+deploy=PASS (bash scripts/ops.sh deploy + bash scripts/ops.sh check)
+healthcheck=OK (dev_login=404; api=127.0.0.1:45590; others=no-host-binding)
+sql_versions=1,14,15,16,17,18,19
+boundaries_loopback=unauth_data:401, dev_login:404, unknown_resource:404
+legacy_stack_preserved=mi-home-trial (127.0.0.1:45580, Up 9 days healthy, untouched)
+
+## 3. 目标机实测加密备份、异卷恢复与 recover-new --resume 13/13 加固演练
+backup_encrypted=OK (encrypted_sha256=0f107106907f65e40b5d0d159295b4dc1237fd5e2eaeae8d1ba8c87378756fef, 1536m tmpfs probe PASS, zero OOM)
+restore_encrypted=OK (independent volume verified)
+recover_new_initial=exit 3 (11/13 PASS, refused cutover without attestation, run_id=srvdrill-bcf3249f6b06, port=45591)
+restore_probe=PASS ({"attested":true,"run_id":"srvdrill-bcf3249f6b06","target":"mi-recovered-srvdrill-bcf3249f6b06","status":401})
+recover_new_resume=PASS (13/13 PASS, exit 0, no traffic switched; drill containers stopped cleanly afterwards)
+
+## 4. 局域网预演网关（mi-rc6-lan-gateway, 192.168.5.48:8088 -> 127.0.0.1:45590）
+gateway_image=nginx:1.28-alpine (read_only, no-new-privileges, restart=unless-stopped)
+lan_verify_from_192.168.5.39=health:200 {"ready":true}, unauth_data:401, dev_login:404, unknown:404
+
+## 5. 双栈并存实测资源占用
+mem_mib=total 2924, used 840, available 2084, swap_used 0
+disk_root=57G total, 8.2G used, 47G available (15%)
+rc6_stack_rss=db 41.72MiB + api 41.22MiB + rest 6.36MiB + lan-gateway 3.90MiB (~93.2MiB total)

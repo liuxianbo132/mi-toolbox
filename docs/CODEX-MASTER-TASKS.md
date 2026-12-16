@@ -1,5 +1,24 @@
 # 小咪工具箱独立交付台账
 
+## 2026-12-14 大内总管独立验收 · r4
+
+本机开发交付通过，限私有候选。家庭试用未放行。20 项中本机 16 项通过，外部 4 项阻塞，失败 0，延期 0。下方早期记录保留供追溯，以本节为准。
+
+|阶段|通过|阻塞|
+|---|---|---|
+|接管与迁移|A01、A02、B01、B02|B03 生产导出|
+|登录、业务及视觉|C01、D01、D02、D03、E01|C02 域名和 HTTPS|
+|工程验收|F01、G01、H01、I01、J01、K01、L01|无|
+|真实环境|无|X01 双机、X02 部署与连续 72 小时|
+
+工作区 D:/Code/Project/mi-toolbox，feat/backend-migration，HEAD 7b5377d7defe7d2901142331c933b731e08fc3ec。手册、台账、报告和新增证据未提交。本次终审未推送。服务包版本 7b5377d7defe-rc6-89241bc06afc。交付目录 D:/Code/mi-releases/private-rc6-r4-85d3a976/，DELIVERY.sha256 自身摘要 7b1d0903901afc75821ad97bd3a9065f2419857bd0be3830f041a104b1a5ba9b。已复算五个文件摘要。
+
+- 恢复项目 mi-recovered-i01-cc37363897fe 的 127.0.0.1:55213/health 返回 ready，数据库健康。故意保留过期证明拒绝切流状态。按 docs/DEPLOYMENT.md 设置独立目录、项目及 mi-codex:rc6-20261214 后执行 bash scripts/ops.sh deploy 和 bash scripts/ops.sh check，勿用旧示例标签。恢复使用宿主包 sql/drills/2026-12-13-restore-hardening.sql（ed3f1ceb），勿用镜像内旧副本。
+- docs/evidence/2026-12-14/ 下 final-verify-20261214.txt 记录静态 153、路由 48、CSV 47、加密 6 项通过。i01-binding-independent.txt 记录两次续验各 13/13。i01-v17-independent.txt 记录合成 v17 升级至 19、15 表及权限、故障回滚和 900/901 秒分界。scripts/migrate-workbuddy-csv.mjs、scripts/prepare-attachments.mjs 仅验合成数据。生产数据和身份映射未取得。
+- r4-delivery-independent.txt 记录镜像筛查。PostgreSQL 发行层含默认测试私钥，JWT 依赖含示例令牌。两套隔离数据库 SHOW ssl 均为 off，路径为 server.key、server.crt。未见业务凭据命中。仅限私有环境，禁止公开分发或信任内置证书。目标网关须另验 TLS。
+- 12 月 13 日误用历史联调库，写入合成样本、轮换三个家庭邀请码并应用 SQL 15、18。原库冻结，旧图作废。越界清理时日志有两条卷移除通知，卷名与内容无法确认，不能排除损失。见 docs/evidence/2026-12-13/prune-incident.txt 和 docs/evidence/2026-12-14/mi-family-trial-boundary-verification.txt。未授权清理保留资源。
+
+
 ## 2026-12-13 RC6 续接
 
 以桌面 mi-toolbox-Orca-RC6-Three-Agent-Directive-v2.md（SHA256 前缀 D7D66F0A139C）为准。下表保留原任务号和历史证据。当前基线 feat/backend-migration @ b479e099，27 项已跟踪修改、68 项未跟踪、零暂存。A01 VERIFIED，恢复目录 D:/Code/_snapshots/mi-toolbox-rc6-20261213-221413，按 README.md 隔离恢复。bundle 完整，清单 9 项哈希通过，解包与源清单一致，已限制本机访问权限。

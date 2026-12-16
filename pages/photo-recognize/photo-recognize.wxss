@@ -1,0 +1,259 @@
+.photo-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #1f1b18;
+  overflow: hidden;
+}
+
+.photo-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #2c2520;
+}
+
+.photo-camera,
+.photo-fallback-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.photo-fallback-bg {
+  background: radial-gradient(circle at 50% 42%, #4a4037 0%, #2a241f 70%, #1d1916 100%);
+}
+
+.photo-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 48rpx;
+  pointer-events: none;
+}
+
+.photo-frame {
+  position: relative;
+  width: 540rpx;
+  height: 540rpx;
+  max-width: 78vw;
+  max-height: 78vw;
+  margin-bottom: 44rpx;
+}
+
+.frame-corner {
+  position: absolute;
+  width: 56rpx;
+  height: 56rpx;
+  border: 6rpx solid rgba(255, 255, 255, 0.94);
+  box-sizing: border-box;
+}
+
+.fc-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 12rpx; }
+.fc-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 12rpx; }
+.fc-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 12rpx; }
+.fc-br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 12rpx; }
+
+.photo-tip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8rpx;
+  color: #ffffff;
+  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.45);
+}
+
+.photo-tip-main {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.photo-tip-sub {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.photo-tip-fallback {
+  margin-top: 12rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 14rpx;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 23rpx;
+  color: #f7e6c9;
+  max-width: 560rpx;
+}
+
+.photo-busy-mask {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.photo-busy-card {
+  padding: 28rpx 44rpx;
+  border-radius: 24rpx;
+  background: rgba(30, 26, 23, 0.9);
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+/* 底部白色操作栏 */
+.photo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: #fffdf9;
+  padding: 30rpx 36rpx calc(34rpx + env(safe-area-inset-bottom));
+}
+
+.ctrl-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  min-width: 112rpx;
+  min-height: 112rpx;
+}
+
+.ctrl-ico-box {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ico-album {
+  position: relative;
+  width: 46rpx;
+  height: 40rpx;
+  border: 4rpx solid #2f2722;
+  border-radius: 8rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.ico-album-sun {
+  position: absolute;
+  top: 6rpx;
+  left: 8rpx;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #2f2722;
+}
+
+.ico-album-hill {
+  position: absolute;
+  bottom: -8rpx;
+  right: 4rpx;
+  width: 24rpx;
+  height: 24rpx;
+  background: #2f2722;
+  transform: rotate(45deg);
+}
+
+.ico-flip {
+  position: relative;
+  width: 44rpx;
+  height: 44rpx;
+  border: 4rpx solid #2f2722;
+  border-left-color: transparent;
+  border-right-color: transparent;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.ico-flip-arc {
+  position: absolute;
+  width: 12rpx;
+  height: 12rpx;
+  border-top: 4rpx solid #2f2722;
+  border-right: 4rpx solid #2f2722;
+}
+
+.ico-flip-arc.top { top: -4rpx; right: 2rpx; transform: rotate(15deg); }
+.ico-flip-arc.bottom { bottom: -4rpx; left: 2rpx; transform: rotate(195deg); }
+
+.ctrl-label {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #2f2722;
+}
+
+.shutter-outer {
+  width: 136rpx;
+  height: 136rpx;
+  border-radius: 50%;
+  border: 6rpx solid #76b468;
+  background: #eff7ee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  box-shadow: 0 6rpx 18rpx rgba(48, 112, 65, 0.22);
+}
+
+.shutter-inner {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #4f9e4a, #2f723c);
+}
+
+.ctrl-pressed { opacity: 0.65; }
+.shutter-pressed { transform: scale(0.94); opacity: 0.9; }
+
+/* 深色模式 */
+.theme-dark .photo-controls {
+  background: #221f1b;
+}
+
+.theme-dark .ctrl-label {
+  color: #efe7de;
+}
+
+.theme-dark .ico-album,
+.theme-dark .ico-flip-arc {
+  border-color: #efe7de;
+}
+
+.theme-dark .ico-album-sun,
+.theme-dark .ico-album-hill {
+  background: #efe7de;
+}
+
+.theme-dark .ico-flip {
+  border-top-color: #efe7de;
+  border-bottom-color: #efe7de;
+}
+
+.theme-dark .shutter-outer {
+  background: #263628;
+  border-color: #79b86c;
+}
+
+.large-text .ctrl-label { font-size: 29rpx; }
+.large-text .photo-tip-main { font-size: 34rpx; }

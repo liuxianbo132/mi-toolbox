@@ -1,0 +1,41 @@
+# mi-home-server 实测体检与 RC6 r4 预投递审计记录
+timestamp_utc=2026-12-14T12:55:00Z
+timestamp_shanghai=2026-12-14T20:55:00+08:00
+host=mi-home-server
+ip=192.168.5.48
+ssh_user=miadmin (BatchMode=yes passwordless SSH OK)
+os=Ubuntu 24.04.5 LTS (Linux 6.8.0-151-generic x86_64)
+
+## 硬件与容量评估
+cpu=4 vCPU (Intel Core i7-8565U @ 1.80GHz), load_avg=0.12 0.31 0.26
+mem_mib=total 2924, used 649, available 2274
+swap_mib=2923 (/swap.img, used 0)
+disk_layout=/dev/sda 60G -> sda3 58G LVM PV -> /dev/mapper/ubuntu--vg-ubuntu--lv 29G (used 7.7G, avail 20G after r4 staging, 29%)
+lvm_free_unallocated=~29G in ubuntu-vg (online expandable via lvextend -l +100%FREE -r /dev/ubuntu-vg/ubuntu-lv)
+capacity_verdict=PASS for memory & disk (idle legacy stack ~75-80 MiB + new RC6 stack ~75-80 MiB; encrypted probe tmpfs 1536m allocates pages on demand ~160 MiB peak; 20G free is >10x headroom and 29G LVM free is ready)
+
+## 网络、软件栈与权限边界
+docker_engine=Docker 29.1.3 + Docker Compose v2.40.3+ds1
+sudo_nopasswd=false (password required)
+docker_group=empty (miadmin not in docker group -> unix:///var/run/docker.sock permission denied until sudo usermod -aG docker miadmin)
+host_node=none (Node 24 shim prepared via validated container image mi-codex:rc6-20261214, uid=1000)
+nginx_installed=not detected in running units
+wechat_egress=https://api.weixin.qq.com reachable (HTTP 405 Method Not Allowed)
+public_listening_ports=0.0.0.0:22, [::]:22 only
+
+## 既有服务与数据保护
+legacy_stack=mi-home-trial on 127.0.0.1:45580 (HTTP 200 {"ready":true}; preserved untouched)
+legacy_dirs=~/.mi-toolbox-delivery-20261205T084001Z, ~/.mi-toolbox-state-20261205T084001Z (all Dec 5 assets preserved untouched)
+reserved_rc6_ports=45590 (free), 45591 (free)
+
+## RC6 r4 预投递与完整性核验（全部无需 sudo）
+delivery_dir=/home/miadmin/rc6-delivery-20261214 (mode 700)
+runtime_tree=/home/miadmin/mi-rc6-current (mode 700)
+state_dir=/home/miadmin/.mi-rc6-state-20261214 (mode 700)
+node_shim=/home/miadmin/.mi-rc6-state-20261214/node-shim/node (mode 700, bash -n OK)
+checksum_delivery=DELIVERY.sha256 OK (5/5)
+checksum_tarball=rc6-final-20261214-r4.sha256 OK
+checksum_images=mi-images-rc6-20261214-r4.sha256 OK
+checksum_extracted=SHA256SUMS OK (66/66)
+release=7b5377d7defe-rc6-89241bc06afc
+image_ids_verified=mi-codex:rc6-20261214 (sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973), postgres:17 (sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9), postgrest/postgrest:v16.6 (sha256:5ce030c153500fe90ba157da4da8ba99ab51d3bc7b95e071bd0b544b67a632f7)

@@ -1,29 +1,287 @@
-.scan-card {
+.scan-page {
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: #1d1a17;
+}
+
+.scan-camera,
+.scan-fallback-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
-  max-width: 400px;
+  height: 100%;
+}
+
+.scan-fallback-bg {
+  background: radial-gradient(circle at 50% 38%, #4d4339 0%, #2a241f 65%, #191613 100%);
+}
+
+.scan-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 120rpx 48rpx calc(56rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  margin: 0 auto;
-  padding: 40rpx var(--space-4);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.08) 45%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.scan-center {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 40rpx;
+}
+
+.scan-box {
+  position: relative;
+  width: 560rpx;
+  height: 390rpx;
+  max-width: 82vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.s-corner {
+  position: absolute;
+  width: 48rpx;
+  height: 48rpx;
+  border: 6rpx solid rgba(255, 255, 255, 0.94);
+  box-sizing: border-box;
+}
+
+.sc-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 10rpx; }
+.sc-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 10rpx; }
+.sc-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 10rpx; }
+.sc-br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 10rpx; }
+
+/* 绿色扫描光束 */
+.scan-laser {
+  position: absolute;
+  left: 20rpx;
+  right: 20rpx;
+  top: 50%;
+  height: 6rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, rgba(72, 214, 96, 0) 0%, rgba(72, 214, 96, 0.95) 50%, rgba(72, 214, 96, 0) 100%);
+  box-shadow: 0 0 24rpx 6rpx rgba(72, 214, 96, 0.55);
+  animation: laserPulse 2.2s ease-in-out infinite;
+}
+
+.scan-fallback-tap {
+  z-index: 2;
+  padding: 18rpx 34rpx;
+  border-radius: 999rpx;
+  background: rgba(48, 112, 65, 0.88);
+  border: 2rpx solid rgba(255, 255, 255, 0.6);
+}
+
+.scan-fallback-btn {
+  color: #ffffff;
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+/* 手电筒开关 */
+.torch-wrap {
+  margin-top: 52rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.torch-circle {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: rgba(24, 21, 18, 0.55);
+  border: 2rpx solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.torch-on {
+  background: rgba(248, 206, 98, 0.9);
+  border-color: #fff6d6;
+}
+
+.torch-head {
+  width: 24rpx;
+  height: 12rpx;
+  border-radius: 4rpx 4rpx 2rpx 2rpx;
+  background: #ffffff;
+}
+
+.torch-body {
+  width: 14rpx;
+  height: 24rpx;
+  margin-top: 2rpx;
+  border-radius: 0 0 6rpx 6rpx;
+  background: #ffffff;
+}
+
+.torch-on .torch-head,
+.torch-on .torch-body {
+  background: #2f2722;
+}
+
+.torch-label {
+  font-size: 25rpx;
+  color: #ffffff;
+  font-weight: 500;
+  text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.45);
+}
+
+/* 底部输入条码按钮 */
+.scan-footer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.manual-code-btn {
+  width: 82%;
+  max-width: 560rpx;
+  min-height: 92rpx;
+  border-radius: 999rpx;
+  background: #fffdf9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.28);
+}
+
+.manual-code-ico {
+  width: 34rpx;
+  height: 34rpx;
+}
+
+.manual-code-text {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2f2722;
+}
+
+.scan-footer-hint {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.45);
+}
+
+.scan-pressed {
+  opacity: 0.8;
+  transform: scale(0.97);
+}
+
+/* 结果与手动输入浮层 */
+.result-mask {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  box-sizing: border-box;
+}
+
+.result-card {
+  width: 100%;
+  max-width: 600rpx;
+  background: var(--color-card);
+  border-radius: 32rpx;
+  padding: 40rpx 32rpx 32rpx;
+  box-sizing: border-box;
   text-align: center;
+  box-shadow: 0 12rpx 36rpx rgba(0, 0, 0, 0.28);
 }
 
-.scan-status-icon {
-  display: block;
-  width: 120rpx;
-  height: 120rpx;
-  padding: 26rpx;
-  box-sizing: border-box;
-  border-radius: 28rpx;
-  background: var(--color-primary-light);
-  margin: 0 auto var(--space-3);
+.result-ico {
+  width: 88rpx;
+  height: 88rpx;
+  margin-bottom: 16rpx;
 }
 
-.scan-title { margin-bottom: var(--space-1); }
-.scan-message, .scan-code {
+.result-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: var(--color-text-1);
+  margin-bottom: 12rpx;
+}
+
+.result-msg {
+  font-size: 27rpx;
   color: var(--color-text-2);
   line-height: 1.5;
-  overflow-wrap: break-word;
 }
-.scan-code { margin-top: var(--space-1); font-size: var(--font-sm); }
-.scan-actions { display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: var(--space-3); }
-.scan-actions button { flex: 1; min-width: 210rpx; margin: 0; padding-inline: 12rpx; }
+
+.result-code {
+  margin-top: 14rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 14rpx;
+  background: var(--color-primary-light);
+  color: var(--color-primary-ink);
+  font-size: 25rpx;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.code-ipt {
+  width: 100%;
+  min-height: 86rpx;
+  margin: 24rpx 0 8rpx;
+  padding: 0 24rpx;
+  border-radius: 18rpx;
+  background: #f4f1ec;
+  color: var(--color-text-1);
+  font-size: 28rpx;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.theme-dark .code-ipt {
+  background: #2f2a25;
+}
+
+.result-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 28rpx;
+}
+
+.result-actions button {
+  flex: 1;
+  margin: 0 !important;
+  font-size: 28rpx;
+}
+
+@keyframes laserPulse {
+  0%, 100% { transform: translateY(-70rpx); opacity: 0.65; }
+  50% { transform: translateY(70rpx); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-laser { animation: none; }
+}

@@ -1,0 +1,53 @@
+<view wx:if="{{visible}}" class="sheet-mask {{largeText ? 'sheet-large' : ''}} {{themeClass}}" bindtap="onClose" catchtouchmove="noop">
+  <view class="sheet-panel" catchtap="noop" role="dialog" aria-modal="true" aria-label="添加物品">
+    <!-- 对称猫耳 + 银渐层小咪探头 -->
+    <view class="sheet-ears" aria-hidden="true">
+      <view class="cat-ear ear-left"><view class="ear-inner" /></view>
+      <view class="cat-ear ear-right"><view class="ear-inner" /></view>
+      <image class="sheet-mascot" src="/assets/illustrations/v3/mascot/home-brand-avatar.png" mode="aspectFit" />
+    </view>
+
+    <view class="sheet-header">
+      <text class="sheet-title">添加物品</text>
+      <view class="sheet-close" role="button" bindtap="onClose" hover-class="sheet-pressed" aria-label="关闭添加物品弹层">
+        <image class="sheet-close-ico" src="/assets/icons/close.svg" mode="aspectFit" aria-hidden="true" />
+      </view>
+    </view>
+
+    <!-- 严格固定顺序：1. 手动录入（紫）→ 2. 拍照识别（杏黄）→ 3. 扫码录入（绿） -->
+    <view class="sheet-list">
+      <view class="entry-option option-manual" role="button" bindtap="onManualTap" hover-class="sheet-pressed" aria-label="手动录入，自行填写物品信息">
+        <view class="option-icon-wrap icon-manual" aria-hidden="true">
+          <image class="option-icon" src="/assets/icons/edit.svg" mode="aspectFit" />
+        </view>
+        <view class="option-copy">
+          <text class="option-title">手动录入</text>
+          <text class="option-desc">自行填写物品信息</text>
+        </view>
+        <image class="option-arrow" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+      </view>
+
+      <view class="entry-option option-photo" role="button" bindtap="onPhotoTap" hover-class="sheet-pressed" aria-label="拍照识别，拍摄商品包装智能识别并填充">
+        <view class="option-icon-wrap icon-photo" aria-hidden="true">
+          <image class="option-icon" src="/assets/icons/camera.svg" mode="aspectFit" />
+        </view>
+        <view class="option-copy">
+          <text class="option-title">拍照识别</text>
+          <text class="option-desc">拍摄商品包装，智能识别并填充</text>
+        </view>
+        <image class="option-arrow" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+      </view>
+
+      <view class="entry-option option-scan" role="button" bindtap="onScanTap" hover-class="sheet-pressed" aria-label="扫码录入，扫描商品条形码快速填写信息">
+        <view class="option-icon-wrap icon-scan" aria-hidden="true">
+          <image class="option-icon" src="/assets/icons/scan.svg" mode="aspectFit" />
+        </view>
+        <view class="option-copy">
+          <text class="option-title">扫码录入</text>
+          <text class="option-desc">扫描商品条形码，快速填写信息</text>
+        </view>
+        <image class="option-arrow" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+      </view>
+    </view>
+  </view>
+</view>

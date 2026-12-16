@@ -1,0 +1,75 @@
+I01 | 2026-12-14 | v17 合成备份恢复与事务边界独立复验
+结论  两个新恢复副本分别完成补迁移及故障验证，五组 SQL 时间夹具均符合预期。
+范围  对照 integration/bdfa9a36/RESULT.json，已有新装到 19、版本 1 同卷升级及重放、升级前恢复至 1、升级后加密恢复和权限检查。未重复该集成流程。
+本次聚焦截至 17 的完整登记状态，使用同一份内存 pg_dump -Fc 分别 pg_restore --single-transaction --exit-on-error。未接历史库、历史卷或外部服务。
+
+资源与接线
+desktop-linux 本地按 ID 运行，--pull never，无端口发布，3 个独立 internal 网络，均禁止自动移除。
+mi-codex:rc6-20261214 sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973
+postgres:17 sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+新库容器 i01v17-c9613afeba-{src,ok,bad} 各自使用同名后缀 -net 网络和 -data 新卷，保留运行。4 个 init 进程已退出，容器名称及退出码见下。私有脚本位于 %TEMP%/i01-v17-c9613afeba。
+只读使用既有合成夹具的运行参数、候选自带两户样本和已验证的合成 JPEG。未写密钥或修改既有配置。未保存明文备份文件。
+版本 17 是重建夹具，不是历史二进制或生产备份。src 在独立容器临时目录按镜像登记表仅复制到 17，两个恢复副本先创建与恢复入口一致的角色及隶属关系。正常升级和重复执行直接加载镜像内 /app/dist/init.js 及原始 /app/sql，未改候选文件。
+故障副本仅在私有 SQL19 末尾、COMMIT 之前增加故障块，先断言版本 18、轮换函数、证明表及作业写授权存在，再改一行合成物品并插入测试版号 19，抛出 I01_INJECTED_SQL19_TAIL。正常 init 的 19 登记位于 SQL 返回后，因此用测试插入显式验证版本回滚。
+
+对照口径
+前后版本为 1,14,15,16,17 与 1,14,15,16,17,18,19。失败库最终停在前者，轮换函数和证明表都不存在，join_household、remove_member 的定义恢复原样。
+15 表按 households members locations items batches records allergies drug_allergy_links medication_plans medication_doses medication_plan_requests stock_intake_requests item_photos revoked_sessions wechat_identity 排列。逐表规范排序 JSONB 摘要后组合，6 表非空。另对照 public 序列 last_value、表权限、RLS 策略、关键 RPC 权限和两户实际读取结果。
+首次原始权限对比发现两张请求表在恢复后从显式所有者授权变为默认权限。以 PostgreSQL acldefault 展开后相同，另查所有者 MAINTAIN 均为真。未改动数据库权限来消除差异。
+SQL19 作业角色验证 SELECT、INSERT 允许且 UPDATE、DELETE 拒绝；anon 和 authenticated 无表读写，轮换函数不允许这两个客户端角色直接执行。未验证所有可能权限组合。
+时间夹具直接执行原始恢复加固 SQL，每例单独事务，now() 固定，校验后回滚。时间单位为秒，基准取同一数据库时钟，拒绝例仅运行绑定一项失败。
+
+实测记录
+ready i01v17-c9613afeba-src
+init i01v17-c9613afeba-src-v17 exit=0
+ready i01v17-c9613afeba-ok
+ready i01v17-c9613afeba-bad
+pg_dump -Fc sha256 6cd29d14ac8fa1cdaa6ed7cdc83dd57b206b87dd956890cebff2d05fabbccdd7
+single-transaction restore ok OK
+single-transaction restore bad OK
+both v17 restores match 15 tables, sequences, table ACL, RLS, prior function definitions; owner reads item/photo, second family reads neither
+row counts 2,2,0,1,1,0,0,0,0,0,0,0,1,1,0 combined sha256 a67942ba9181f494642b12b8b58209a499d189cb4781d9e77b74bb1e7550f9f8
+init i01v17-c9613afeba-ok-upgrade exit=0
+v17 -> 18/19 both RPCs updated, rotation internal only, job select/insert only, no client access; all data, prior ACL and RLS unchanged
+init i01v17-c9613afeba-ok-replay exit=0
+repeat init identical data, versions, ACL, RLS, RPCs and sequences
+expected rollback marker exit=1 FAULT_HASH ccdb01056769b98d12049404ea78f74b20f6582340486412134b392910b427fa
+init i01v17-c9613afeba-bad-fail exit=1
+failure post-state equals v17 incl both RPCs, no 18/19 objects or version rows; 15-table digest and ACL/RLS unchanged
+valid start_age_s=120 proof_age_s=60 PASS=13 accepted
+before-start-only start_age_s=60 proof_age_s=120 PASS=12 FAIL run-bound-attestation
+expired-only start_age_s=1200 proof_age_s=901 PASS=12 FAIL run-bound-attestation
+exact-15min start_age_s=1200 proof_age_s=900 PASS=13 accepted
+future start_age_s=120 proof_age_s=-1 PASS=12 FAIL run-bound-attestation
+all SQL fixtures rolled back; unchanged upgraded state
+
+实际文件 SHA256
+dist/init.js da0f90d858194a641fcf67d738c9eeb12d1383ee75a0c1376c18fe9b7c25b979
+sql/migrations.json 115b21f291ddef6f6ed8789f53c418eea88d2b7c7702202bf4e345824f748a8c
+sql/02-base-schema.sql 80d82f74312fb87ce1ee1af12e34e373c4189c4b1bbb824fd30a194b21fbd952
+sql/01-rpc-household.sql d7b24837c8009aed8c6df5a8451c312acbe8ee6db96411a2a4b49fa2076d4548
+sql/03-m2-schema.sql 829175300e1fc5f258ce5172f1495031480d9c5f225a286078194eb13784f76d
+sql/05-security-hardening.sql 80ee652b10ee6fd6c25b03f4a1b918141a3e2f66d86537fd1ed13d0d80b51b38
+sql/06-soft-delete.sql aa3babce946ca3127eb93cf0065fceb00518a1c120409776afb494e96cf9eb54
+sql/07-medication-safety.sql f8a8211d3b442afaa009db6791ed92aec25fd6dabd7f2f22674b3e8b47e56b0a
+sql/08-medication-transactions.sql 4e3addc754512277b51eb80c8ba872c8e6d7b88eadfd64afc677b34d085caa79
+sql/09-household-stock-integrity.sql 964ffd9045693c9618ba724d9fe424742e1dd2be71a4f4faa3c059ed0892316a
+sql/10-membership-history.sql 358c26b10c0bbc19537c0798b4866909534bae66a1aa895f8ebf17a9f1a447bf
+sql/11-stock-intake-transaction.sql f1bfedc04367118959e837ad1646de0656fc124a2466255a3ede63ecf46636bb
+sql/12-allergy-category.sql 9031dbc135f375c8655521f483997aad07e121ddc03f15aa60cc3a03f3be29fe
+sql/14-wechat-identity.sql 2afdddd96b7a6d3fe0b1410ef998b4709db4ff0ec10d3a60d329deabed6cfc5a
+sql/15-item-photos.sql e53487759a610fd711fd4a8096a0f1874c724cb4b4a56666afbaa9e160d37400
+sql/16-write-boundaries.sql adea0865cc116b4ee8f1c45c909072fb139abc9b244a7affabb4272afc94657a
+sql/17-session-revocation.sql 214a414e525261538ae1f9438b7555d3889950f7e1527d22f9102df875d508a7
+sql/18-invite-rotation.sql cb55b813438ef2b44f34ed50f89676b13e6b4ab30fb82b65b3053f7d18c62da7
+sql/19-restore-attestation.sql 0604bed87711a070c52ad08376810bb751c618cf7750daa8c53192cad24fcd1a
+base.cjs ee61cc1dc64db68accc8e225db1951fcfc09c0aae98e665cc87773f88f53c18c
+init-fixture.mjs 59b1f7a0bdd7834159a0b8fbcee3c083a0248d92f12c50bf042545b488eda3c6
+restore.cjs d49517c9189b8fe06cf9d5ae7f4bb75b7e7f8b7fa9fc4342a5937c0b3f02debd
+checks.cjs 2e3a4867995aefac83e1171c4a7292755ee650447744870e20bac8b8f735d690
+effective.cjs 7547b910835b4e74c26a830261020a4720ca4c185bba161a501035faeebdcdd0
+upgrade.cjs fb694f5f2d3c102ffa8bf8fe0a22351b40ce85db4b91bd2c5e8b90aaa66bc374
+time.cjs dbb6f6a8b0d5e88d29a6f38d9647c06da74912a4d338aeabf150e53316b39730
+hardening.sql ed3f1ceb90cc7dc21344159a2629e0a78f092bab9695de6c650582d458a51e7e
+
+边界  本轮没有端到端重跑加密恢复编排、HTTP 探针和真实微信，没有真实历史 v17 备份，也没有对目标机和长时稳定性作出结论。

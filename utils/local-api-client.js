@@ -80,17 +80,21 @@ function createLocalClient(wx, baseUrl, staging = false) {
 
   return {
     auth,
-    visionEnabled: false,
+    visionEnabled: true,
     photos: {
       read: id => privilegedRequest('GET', '/photos/' + encodeURIComponent(id)),
       save: (id, image) => privilegedRequest('PUT', '/photos/' + encodeURIComponent(id), { image }),
+    },
+    vision: {
+      status: () => privilegedRequest('GET', '/vision/status'),
+      recognize: (image, options) => privilegedRequest('POST', '/vision/recognize', Object.assign({ image }, options || {})),
     },
     database: {
       from,
       rpc: (name, args) => privilegedRequest('POST', '/data/rpc/' + encodeURIComponent(name), args || {}),
     },
     llm: { chat: { completions: {
-      create() { throw new Error('本地开发环境暂不支持拍照识别，请手动录入') },
+      create() { throw new Error('请使用服务端识图接口 /vision/recognize') },
     } } },
   }
 }

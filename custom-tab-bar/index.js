@@ -64,10 +64,21 @@ Component({
       if (tab && tab.key !== this.data.selected) wx.switchTab({ url: tab.url })
     },
     scanmenu() {
+      const pages = getCurrentPages()
+      const page = pages[pages.length - 1]
+      if (page && typeof page.openAddSheet === 'function') {
+        page.openAddSheet()
+        return
+      }
       wx.showActionSheet({
-        itemList: ['扫描条码', '手动录入或拍照识别'],
+        itemList: ['手动录入', '拍照识别', '扫码录入'],
         success: ({ tapIndex }) => {
-          wx.navigateTo({ url: tapIndex === 0 ? '/pages/scan/scan' : '/pages/item-form/item-form' })
+          const urls = [
+            '/pages/item-form/item-form?entry=manual',
+            '/pages/photo-recognize/photo-recognize',
+            '/pages/scan/scan',
+          ]
+          if (urls[tapIndex]) wx.navigateTo({ url: urls[tapIndex] })
         },
       })
     },

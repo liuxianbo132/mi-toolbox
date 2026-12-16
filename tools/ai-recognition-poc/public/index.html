@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>小咪工具箱 · AI 物品识别 PoC 测试台</title>
+  <style>
+    :root {
+      --bg: #faf5ee;
+      --card: #ffffff;
+      --border: #e9ded1;
+      --ink: #2f2722;
+      --muted: #6c6056;
+      --green: #2d6f40;
+      --green-bg: #e8f5eb;
+      --amber: #9e5300;
+      --amber-bg: #fff2df;
+      --red: #c4271e;
+      --red-bg: #ffebe9;
+      --purple: #5b43a8;
+      --purple-bg: #f1ecfb;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .badge-ok { background: var(--green-bg); color: var(--green); }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); }
+    .badge-err { background: var(--red-bg); color: var(--red); }
+    .badge-info { background: var(--purple-bg); color: var(--purple); }
+    .container {
+      max-width: 1320px;
+      margin: 20px auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(90, 62, 36, 0.05);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-left: 4px solid var(--green);
+      padding-left: 10px;
+    }
+    .upload-box {
+      border: 2px dashed #d7c9b8;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      background: #fcfaf6;
+      cursor: pointer;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .upload-box:hover { border-color: var(--green); background: #f6fbf7; }
+    .upload-box img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 8px;
+      display: block;
+      margin: 8px auto 0;
+      object-fit: contain;
+    }
+    .upload-box input[type=file] { display: none; }
+    .upload-title { font-weight: 600; color: var(--ink); }
+    .upload-sub { font-size: 12px; color: var(--muted); }
+    .clear-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(0,0,0,0.6); color: #fff; border: 0;
+      border-radius: 999px; padding: 2px 8px; font-size: 11px; cursor: pointer;
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: #fcfaf6;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .mode-btn.active {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+    .mode-btn strong { display: block; font-size: 13px; color: var(--ink); }
+    .mode-btn span { font-size: 11px; color: var(--muted); }
+    .field-row { margin-bottom: 10px; }
+    .field-row label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field-row input, .field-row textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 13px; background: #fff; color: var(--ink);
+    }
+    .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    button.primary {
+      flex: 1; background: var(--green); color: #fff; border: 0;
+      border-radius: 999px; padding: 10px 16px; font-weight: 600; cursor: pointer;
+    }
+    button.secondary {
+      background: #f1ece4; color: var(--ink); border: 1px solid var(--border);
+      border-radius: 999px; padding: 9px 14px; font-weight: 600; cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric {
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .metric .k { font-size: 11px; color: var(--muted); }
+    .metric .v { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left; padding: 8px 10px; border-bottom: 1px solid #f0e8dd;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; width: 140px; }
+    .null-val { color: #a79a8d; font-style: italic; }
+    .err-check { cursor: pointer; accent-color: var(--red); width: 16px; height: 16px; }
+    pre {
+      background: #1f1c19; color: #f5ede2; padding: 12px; border-radius: 10px;
+      overflow: auto; max-height: 320px; font-size: 12px; margin: 8px 0 0;
+    }
+    .history-table th { width: auto; font-size: 12px; background: #faf7f2; }
+    .history-table td { font-size: 12px; }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .error-banner {
+      background: var(--red-bg); color: var(--red); border: 1px solid #f5c2be;
+      padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🐱 小咪工具箱 · AI 识别 PoC 测试台</h1>
+    <div class="status-bar" id="headerStatus">
+      <span class="badge badge-warn">正在读取后端状态…</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 左栏：上传与模式配置 -->
+    <section>
+      <div class="card">
+        <h2>1. 上传测试图片</h2>
+        <div class="upload-box" id="productBox">
+          <div class="upload-title">商品正面 / 包装照片（必填）</div>
+          <div class="upload-sub" id="productMeta">点击选择或拖拽图片（JPG/PNG/WebP）</div>
+          <input type="file" id="productInput" accept="image/*" />
+          <img id="productPreview" style="display:none" alt="商品预览" />
+          <button type="button" class="clear-btn" id="clearProduct" style="display:none">清除</button>
+        </div>
+
+        <div class="upload-box" id="dateBox">
+          <div class="upload-title">生产日期 / 喷码特写（选填）</div>
+          <div class="upload-sub" id="dateMeta">用于测试小字日期识别与按需 OCR</div>
+          <input type="file" id="dateInput" accept="image/*" />
+          <img id="datePreview" style="display:none" alt="日期特写预览" />
+          <button type="button" class="clear-btn" id="clearDate" style="display:none">清除</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. 测试模式与模型切换</h2>
+        <div class="mode-grid" id="modeGrid">
+          <button type="button" class="mode-btn active" data-mode="A">
+            <strong>模式 A · 仅通用视觉</strong>
+            <span>单次调用 qwen3.8-flash</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="B">
+            <strong>模式 B · 仅专业 OCR</strong>
+            <span>qwen-vl-ocr + 规则提取</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="C">
+            <strong>模式 C · 视觉 + OCR</strong>
+            <span>先 OCR 全文再视觉融合</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="D">
+            <strong>模式 D · 按需 OCR</strong>
+            <span>缺日期/条码时自动补扫</span>
+          </button>
+        </div>
+
+        <div class="field-row">
+          <label for="visionModel">通用视觉模型（白名单锁定）</label>
+          <select id="visionModel" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff;color:var(--ink);">
+            <option value="qwen3.8-flash" selected>qwen3.8-flash（100万免费额度·用完即停）</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label for="ocrModel">专业 OCR 模型（白名单锁定）</label>
+          <select id="ocrModel" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff;color:var(--ink);">
+            <option value="qwen-vl-ocr" selected>qwen-vl-ocr（100万免费额度·用完即停）</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label for="sampleLabel">样本名称（如：01-蒙牛纯牛奶）</label>
+          <input id="sampleLabel" placeholder="选填，默认使用图片文件名" />
+        </div>
+        <div class="field-row">
+          <label for="sampleCategory">商品大类（15件首批测试分组）</label>
+          <select id="sampleCategory" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff;color:var(--ink);">
+            <option value="食品">食品</option>
+            <option value="饮料">饮料</option>
+            <option value="药品">药品</option>
+            <option value="宠物用品">宠物用品</option>
+            <option value="洗护用品">洗护用品</option>
+            <option value="无包装物品">无包装物品</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label>重点验证场景标签（可多选）</label>
+          <div id="scenarioTags" style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;">
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" value="模糊喷码" />模糊喷码</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" value="反光包装" />反光包装</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" value="日期缺失" />日期缺失</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" value="双图特写" />双图特写</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" value="防幻觉" />防幻觉</label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="primary" id="runSingleBtn">开始单模式识别</button>
+          <button type="button" class="secondary" id="runAllBtn">一键跑 A/B/C/D 对比</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏：识别结果、指标、错标与导出 -->
+    <section>
+      <div class="error-banner" id="errorBanner"></div>
+
+      <div class="card">
+        <h2>
+          <span>3. 本次识别结果</span>
+          <span id="resultBadge" class="badge badge-info">等待测试</span>
+        </h2>
+
+        <div class="metrics">
+          <div class="metric"><div class="k">响应耗时</div><div class="v" id="mDuration">-</div></div>
+          <div class="metric"><div class="k">Token 用量（入 / 出 / 总）</div><div class="v" id="mTokens">-</div></div>
+          <div class="metric"><div class="k">理论按量费用（参考）</div><div class="v" id="mCost">-</div></div>
+          <div class="metric"><div class="k">实际应付金额</div><div class="v" id="mPayable" style="font-size:13px;line-height:1.35;">-</div></div>
+        </div>
+
+        <div id="preprocessInfo" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+        <div id="modeDInfo" style="font-size:12px;color:var(--purple);margin-bottom:10px;"></div>
+
+        <table>
+          <thead>
+            <tr><th>字段</th><th>识别结果</th><th style="width:90px">标记有误</th></tr>
+          </thead>
+          <tbody id="fieldsBody">
+            <tr><td colspan="3" class="null-val">请先上传商品照片并点击“开始单模式识别”</td></tr>
+          </tbody>
+        </table>
+
+        <div class="field-row" style="margin-top:12px;">
+          <label for="reviewNote">人工复核备注（会随导出记录一起保存）</label>
+          <input id="reviewNote" placeholder="例如：生产日期少读一位 / 品牌准确 / 规格遗漏" />
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary" id="saveReviewBtn" disabled>保存当前人工标记到记录</button>
+          <button type="button" class="secondary" id="copyJsonBtn" disabled>复制原始 JSON</button>
+        </div>
+
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-weight:600;color:var(--muted);">查看完整原始 JSON（含模型响应与分阶段用量）</summary>
+          <pre id="rawJson">{}</pre>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>4. 四模式实时对比与 7 字段准确率/覆盖率汇总</span>
+          <button type="button" class="secondary" id="copyMdBtn">复制 Markdown 汇总</button>
+        </h2>
+        <div style="overflow:auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>模式</th>
+                <th>条数</th>
+                <th>平均耗时</th>
+                <th>平均 Token</th>
+                <th>平均理论成本</th>
+                <th>7字段平均覆盖率</th>
+                <th>7字段平均准确率</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody">
+              <tr><td colspan="7" class="null-val">完成测试后自动汇总 A / B / C / D 对比</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>5. 对照测试记录（<span id="historyCount">0</span> 条）</span>
+          <span style="display:flex;gap:8px;">
+            <button type="button" class="secondary" id="exportJsonBtn">导出 JSON</button>
+            <button type="button" class="secondary" id="exportCsvBtn">导出 CSV</button>
+          </span>
+        </h2>
+        <div style="overflow:auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>样本</th>
+                <th>模式</th>
+                <th>耗时</th>
+                <th>Token</th>
+                <th>费用(¥)</th>
+                <th>名称 / 品牌</th>
+                <th>生产 / 到期</th>
+                <th>标记错误</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="8" class="null-val">暂无测试记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const FIELD_DEFS = [
+      ['name', '物品名称'],
+      ['brand', '品牌'],
+      ['category', '分类'],
+      ['spec', '规格'],
+      ['quantity', '数量'],
+      ['barcode', '商品条形码'],
+      ['productionDate', '生产日期'],
+      ['shelfLife', '保质期'],
+      ['expiryDate', '到期日期'],
+      ['storageCondition', '储存条件'],
+      ['rawText', '原始识别文字'],
+      ['uncertainFields', '无法确认字段及原因'],
+    ]
+
+    let currentMode = 'A'
+    let productDataUri = null
+    let productFileName = ''
+    let dateDataUri = null
+    let latestRecord = null
+    const history = []
+
+    const $ = (id) => document.getElementById(id)
+
+    async function loadConfig() {
+      const res = await fetch('/api/config')
+      const cfg = await res.json()
+      $('visionModel').value = cfg.visionModel || 'qwen3.8-flash'
+      $('ocrModel').value = cfg.ocrModel || 'qwen-vl-ocr'
+      const bar = $('headerStatus')
+      const keyBadge = cfg.configured
+        ? '<span class="badge badge-ok">API Key 已就绪（仅后端）</span>'
+        : '<span class="badge badge-err">未配置 DASHSCOPE_API_KEY</span>'
+      const breakerBadge = cfg.circuitBreaker && cfg.circuitBreaker.tripped
+        ? `<span class="badge badge-err">熔断已触发：${cfg.circuitBreaker.code}</span>`
+        : '<span class="badge badge-ok">白名单锁定：qwen3.8-flash / qwen-vl-ocr</span>'
+      const tokenBadge = `<span class="badge badge-info">免费额度护栏 ${cfg.stats.totalTokens}/${cfg.maxFreeTokens} Tok · 调用 ${cfg.stats.totalApiCalls}/${cfg.maxCalls}</span>`
+      const hostBadge = `<span class="badge badge-warn">${cfg.hostDisplay}</span>`
+      bar.innerHTML = keyBadge + breakerBadge + hostBadge + tokenBadge
+    }
+
+    function bindUpload(boxId, inputId, previewId, metaId, clearId, onChange) {
+      const box = $(boxId), input = $(inputId), preview = $(previewId), meta = $(metaId), clear = $(clearId)
+      box.addEventListener('click', (e) => { if (e.target !== clear) input.click() })
+      box.addEventListener('dragover', (e) => { e.preventDefault(); box.style.borderColor = '#2d6f40' })
+      box.addEventListener('dragleave', () => { box.style.borderColor = '' })
+      box.addEventListener('drop', (e) => {
+        e.preventDefault(); box.style.borderColor = ''
+        if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0])
+      })
+      input.addEventListener('change', () => { if (input.files[0]) handleFile(input.files[0]) })
+      clear.addEventListener('click', (e) => {
+        e.stopPropagation()
+        input.value = ''
+        preview.style.display = 'none'
+        clear.style.display = 'none'
+        meta.textContent = '已清除'
+        onChange(null, '')
+      })
+      function handleFile(file) {
+        const reader = new FileReader()
+        reader.onload = () => {
+          preview.src = reader.result
+          preview.style.display = 'block'
+          clear.style.display = 'inline-block'
+          meta.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`
+          onChange(reader.result, file.name)
+        }
+        reader.readAsDataURL(file)
+      }
+    }
+
+    bindUpload('productBox', 'productInput', 'productPreview', 'productMeta', 'clearProduct', (uri, name) => {
+      productDataUri = uri; productFileName = name
+    })
+    bindUpload('dateBox', 'dateInput', 'datePreview', 'dateMeta', 'clearDate', (uri) => {
+      dateDataUri = uri
+    })
+
+    document.querySelectorAll('#modeGrid .mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeGrid .mode-btn').forEach((b) => b.classList.remove('active'))
+        btn.classList.add('active')
+        currentMode = btn.dataset.mode
+      })
+    })
+
+    function showError(msg) {
+      const el = $('errorBanner')
+      if (!msg) { el.style.display = 'none'; return }
+      el.textContent = msg
+      el.style.display = 'block'
+    }
+
+    function renderResult(rec) {
+      latestRecord = rec
+      const r = rec.result
+      $('resultBadge').textContent = `模式 ${r.mode} · 完成`
+      $('resultBadge').className = 'badge badge-ok'
+      $('mDuration').textContent = `${r.totalDurationMs} ms`
+      $('mTokens').textContent = `${r.usage.promptTokens} / ${r.usage.completionTokens} / ${r.usage.totalTokens}`
+      const targetMark = r.underOneCentTarget ? ' (<¥0.01 ✓)' : ' (超¥0.01 ✗)'
+      $('mCost').textContent = `¥${(r.usage.theoreticalCostCny ?? r.usage.totalCostCny).toFixed(5)}${targetMark}`
+      $('mPayable').innerHTML = `<span style="color:var(--green)">${r.usage.actualPayableLabel || '待控制台核实'}</span>`
+
+      const pp = (r.preprocess || []).map((p) => `${p.role}: ${p.originalSize} → ${p.compressedSize} (${(p.compressedBytes/1024).toFixed(1)}KB)`).join(' | ')
+      $('preprocessInfo').textContent = pp ? `图片预处理：${pp}` : ''
+      $('modeDInfo').textContent = r.modeD
+        ? `模式 D 决策：${r.modeD.triggeredOcr ? '已触发按需 OCR（' + r.modeD.reason + '）' : '未触发 OCR（首轮已满足）'}`
+        : ''
+
+      const f = r.fields || {}
+      $('fieldsBody').innerHTML = FIELD_DEFS.map(([key, label]) => {
+        let valHtml = '<span class="null-val">null</span>'
+        if (key === 'uncertainFields') {
+          if (Array.isArray(f.uncertainFields) && f.uncertainFields.length) {
+            valHtml = f.uncertainFields.map((u) => `<div><span class="badge badge-warn">${u.field}</span> ${u.reason}</div>`).join('')
+          } else {
+            valHtml = '<span class="badge badge-ok">无不确定字段</span>'
+          }
+        } else if (f[key] !== null && f[key] !== undefined && f[key] !== '') {
+          let extra = ''
+          if (key === 'expiryDate' && f.expiryDateSource === 'calculated_by_backend') {
+            extra = ' <span class="badge badge-info">后端换算</span>'
+          }
+          valHtml = `${String(f[key]).replace(/</g, '&lt;').replace(/\n/g, '<br/>')}${extra}`
+        }
+        const checked = rec.wrongFields.includes(key) ? 'checked' : ''
+        return `<tr><th>${label}</th><td>${valHtml}</td><td><input type="checkbox" class="err-check" data-field="${key}" ${checked} /></td></tr>`
+      }).join('')
+
+      $('reviewNote').value = rec.reviewNote || ''
+      $('rawJson').textContent = JSON.stringify(r, null, 2)
+      $('saveReviewBtn').disabled = false
+      $('copyJsonBtn').disabled = false
+    }
+
+    function renderHistory() {
+      $('historyCount').textContent = String(history.length)
+      if (!history.length) {
+        $('historyBody').innerHTML = '<tr><td colspan="8" class="null-val">暂无测试记录</td></tr>'
+        return
+      }
+      $('historyBody').innerHTML = history.map((rec, idx) => {
+        const r = rec.result
+        const f = r.fields || {}
+        const errs = rec.wrongFields.length ? `<span class="badge badge-err">${rec.wrongFields.join(', ')}</span>` : '<span class="badge badge-ok">无</span>'
+        return `<tr style="cursor:pointer" data-idx="${idx}">
+          <td>${rec.sample}</td>
+          <td><strong>${r.mode}</strong></td>
+          <td>${r.totalDurationMs}ms</td>
+          <td>${r.usage.totalTokens}</td>
+          <td>¥${r.usage.totalCostCny.toFixed(5)}</td>
+          <td>${f.name || '-'} / ${f.brand || '-'}</td>
+          <td>${f.productionDate || '-'} / ${f.expiryDate || '-'}</td>
+          <td>${errs}</td>
+        </tr>`
+      }).join('')
+      document.querySelectorAll('#historyBody tr[data-idx]').forEach((tr) => {
+        tr.addEventListener('click', () => renderResult(history[Number(tr.dataset.idx)]))
+      })
+      renderSummary()
+    }
+
+    const CORE_7_FIELDS = ['name', 'brand', 'spec', 'category', 'productionDate', 'shelfLife', 'expiryDate']
+    const CORE_7_LABELS = { name: '名称', brand: '品牌', spec: '规格', category: '分类', productionDate: '生产日期', shelfLife: '保质期', expiryDate: '有效期' }
+
+    function buildSummaryRows() {
+      return ['A', 'B', 'C', 'D'].map((mode) => {
+        const list = history.filter((rec) => rec.result && rec.result.mode === mode)
+        if (!list.length) return null
+        const n = list.length
+        const avgMs = Math.round(list.reduce((s, r) => s + r.result.totalDurationMs, 0) / n)
+        const avgTok = Math.round(list.reduce((s, r) => s + r.result.usage.totalTokens, 0) / n)
+        const avgCost = list.reduce((s, r) => s + (r.result.usage.theoreticalCostCny ?? r.result.usage.totalCostCny), 0) / n
+        let covered = 0, accurate = 0
+        const perField = {}
+        for (const k of CORE_7_FIELDS) {
+          let c = 0, a = 0
+          for (const rec of list) {
+            const val = rec.result.fields && rec.result.fields[k]
+            if (val !== null && val !== undefined && val !== '') c++
+            if (!rec.wrongFields.includes(k)) a++
+          }
+          covered += c; accurate += a
+          perField[k] = { cov: Math.round((c / n) * 100), acc: Math.round((a / n) * 100) }
+        }
+        return {
+          mode, n, avgMs, avgTok, avgCost,
+          avgCov: Math.round((covered / (n * CORE_7_FIELDS.length)) * 100),
+          avgAcc: Math.round((accurate / (n * CORE_7_FIELDS.length)) * 100),
+          perField,
+        }
+      }).filter(Boolean)
+    }
+
+    function renderSummary() {
+      const rows = buildSummaryRows()
+      if (!rows.length) {
+        $('summaryBody').innerHTML = '<tr><td colspan="7" class="null-val">完成测试后自动汇总 A / B / C / D 对比</td></tr>'
+        return
+      }
+      $('summaryBody').innerHTML = rows.map((r) => `<tr>
+        <td><strong>模式 ${r.mode}</strong></td>
+        <td>${r.n}</td>
+        <td>${r.avgMs} ms</td>
+        <td>${r.avgTok}</td>
+        <td>¥${r.avgCost.toFixed(5)}</td>
+        <td>${r.avgCov}%</td>
+        <td>${r.avgAcc}%</td>
+      </tr>`).join('')
+    }
+
+    $('copyMdBtn').addEventListener('click', async () => {
+      const rows = buildSummaryRows()
+      if (!rows.length) return
+      const lines = [
+        '| 模式 | 样本数 | 平均耗时 | 平均 Token | 平均理论成本 | 7字段覆盖率 | 7字段准确率 |',
+        '| :---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+        ...rows.map((r) => `| ${r.mode} | ${r.n} | ${r.avgMs} ms | ${r.avgTok} | ¥${r.avgCost.toFixed(5)} | ${r.avgCov}% | ${r.avgAcc}% |`),
+        '',
+        '### 分字段覆盖率 / 准确率',
+        '| 模式 | ' + CORE_7_FIELDS.map((k) => CORE_7_LABELS[k]).join(' | ') + ' |',
+        '| :---: | ' + CORE_7_FIELDS.map(() => ':---:').join(' | ') + ' |',
+        ...rows.map((r) => `| ${r.mode} | ` + CORE_7_FIELDS.map((k) => `${r.perField[k].cov}% / ${r.perField[k].acc}%`).join(' | ') + ' |'),
+      ]
+      await navigator.clipboard.writeText(lines.join('\n'))
+      $('copyMdBtn').textContent = '已复制 Markdown ✓'
+      setTimeout(() => { $('copyMdBtn').textContent = '复制 Markdown 汇总' }, 1500)
+    })
+
+    async function runMode(mode) {
+      const sample = $('sampleLabel').value.trim() || productFileName || `样本-${history.length + 1}`
+      const sampleCategory = $('sampleCategory').value
+      const scenarioTags = Array.from(document.querySelectorAll('#scenarioTags input:checked')).map((el) => el.value)
+      if (dateDataUri && !scenarioTags.includes('双图特写')) scenarioTags.push('双图特写')
+      $('resultBadge').textContent = `模式 ${mode} · 识别中…`
+      $('resultBadge').className = 'badge badge-warn'
+      const res = await fetch('/api/recognize', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          mode,
+          productImage: productDataUri,
+          dateImage: dateDataUri,
+          visionModel: $('visionModel').value.trim(),
+          ocrModel: $('ocrModel').value.trim(),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `请求失败 (${res.status})`)
+      }
+      const rec = {
+        timestamp: new Date().toISOString(),
+        sample,
+        sampleCategory,
+        scenarioTags,
+        hasDateImage: Boolean(dateDataUri),
+        result: data,
+        wrongFields: [],
+        reviewNote: '',
+      }
+      history.unshift(rec)
+      renderResult(rec)
+      renderHistory()
+      await loadConfig()
+    }
+
+    async function execute(modes) {
+      if (!productDataUri) { showError('请先上传商品正面照片'); return }
+      showError('')
+      $('runSingleBtn').disabled = true
+      $('runAllBtn').disabled = true
+      try {
+        for (const m of modes) {
+          await runMode(m)
+        }
+      } catch (err) {
+        showError(err.message || '识别失败')
+        $('resultBadge').textContent = '识别失败'
+        $('resultBadge').className = 'badge badge-err'
+      } finally {
+        $('runSingleBtn').disabled = false
+        $('runAllBtn').disabled = false
+      }
+    }
+
+    $('runSingleBtn').addEventListener('click', () => execute([currentMode]))
+    $('runAllBtn').addEventListener('click', () => execute(['A', 'B', 'C', 'D']))
+
+    $('saveReviewBtn').addEventListener('click', () => {
+      if (!latestRecord) return
+      latestRecord.wrongFields = Array.from(document.querySelectorAll('.err-check:checked')).map((el) => el.dataset.field)
+      latestRecord.reviewNote = $('reviewNote').value.trim()
+      renderHistory()
+      $('resultBadge').textContent = `模式 ${latestRecord.result.mode} · 标记已保存`
+    })
+
+    $('copyJsonBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('rawJson').textContent)
+      $('copyJsonBtn').textContent = '已复制 ✓'
+      setTimeout(() => { $('copyJsonBtn').textContent = '复制原始 JSON' }, 1500)
+    })
+
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type })
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = name
+      a.click()
+      URL.revokeObjectURL(a.href)
+    }
+
+    $('exportJsonBtn').addEventListener('click', () => {
+      downloadFile(`ai-poc-results-${Date.now()}.json`, JSON.stringify(history, null, 2), 'application/json')
+    })
+
+    $('exportCsvBtn').addEventListener('click', () => {
+      const header = ['timestamp', 'sample', 'sampleCategory', 'scenarioTags', 'mode', 'durationMs', 'promptTokens', 'completionTokens', 'totalTokens', 'theoreticalCostCny', 'actualPayableStatus', 'name', 'brand', 'category', 'spec', 'quantity', 'barcode', 'productionDate', 'shelfLife', 'expiryDate', 'storageCondition', 'wrongFields', 'reviewNote']
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+      const rows = history.map((rec) => {
+        const r = rec.result, f = r.fields || {}
+        return [
+          rec.timestamp, rec.sample, rec.sampleCategory || '', (rec.scenarioTags || []).join('|'), r.mode, r.totalDurationMs,
+          r.usage.promptTokens, r.usage.completionTokens, r.usage.totalTokens,
+          r.usage.theoreticalCostCny ?? r.usage.totalCostCny,
+          r.usage.actualPayableLabel || '待控制台核实',
+          f.name, f.brand, f.category, f.spec, f.quantity, f.barcode,
+          f.productionDate, f.shelfLife, f.expiryDate, f.storageCondition,
+          rec.wrongFields.join('|'), rec.reviewNote,
+        ].map(esc).join(',')
+      })
+      downloadFile(`ai-poc-results-${Date.now()}.csv`, '\uFEFF' + [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8')
+    })
+
+    loadConfig()
+  </script>
+</body>
+</html>

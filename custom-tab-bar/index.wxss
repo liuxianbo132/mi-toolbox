@@ -143,12 +143,10 @@
   font-size: 25rpx;
   font-weight: 700;
 }
-.scan-icon { position: relative; width: 36rpx; height: 31rpx; }
-.scan-corner { position: absolute; box-sizing: border-box; width: 12rpx; height: 12rpx; border: 4rpx solid #fff; }
-.corner-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 5rpx; }
-.corner-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 5rpx; }
-.corner-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 5rpx; }
-.corner-br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 5rpx; }
+.add-plus { position: relative; width: 32rpx; height: 32rpx; }
+.add-plus-h, .add-plus-v { position: absolute; left: 50%; top: 50%; background: #fff; border-radius: 3rpx; transform: translate(-50%, -50%); }
+.add-plus-h { width: 28rpx; height: 4rpx; }
+.add-plus-v { width: 4rpx; height: 28rpx; }
 .tab-pressed { opacity: .78; }
 .tab-button.tab-pressed, .scan-button.tab-pressed .scan-face { transform: scale(.96); }
 @media (max-width: 340px) {

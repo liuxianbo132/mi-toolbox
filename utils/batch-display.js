@@ -7,8 +7,8 @@
 
 // 'YYYY-MM-DD' 字符串序即时间序；id 比较统一转字符串，兼容数字/字符串主键。
 function compareBatchDisplay(a, b) {
-  const aKey = a && a.displayExpiry ? String(a.displayExpiry) : ''
-  const bKey = b && b.displayExpiry ? String(b.displayExpiry) : ''
+  const aKey = a && a.displayExpiry ? String(a.displayExpiry) : '9999-99-99'
+  const bKey = b && b.displayExpiry ? String(b.displayExpiry) : '9999-99-99'
   if (aKey !== bKey) return aKey < bKey ? -1 : 1
   const aId = a && a.id != null ? String(a.id) : ''
   const bId = b && b.id != null ? String(b.id) : ''

@@ -165,7 +165,7 @@ function main() {
     assert.ok(js.includes("require('../../utils/theme')"), pagePath + ' 缺少 theme 模块引用')
     assert.ok(js.includes('theme.applyPage(this'), pagePath + ' onShow 未应用主题')
   })
-  assert.equal(pages.length, 13)
+  assert.equal(pages.length, 14)
 
   const appWxss = read('app.wxss').split(String.fromCharCode(13)).join('')
   assert.ok(appWxss.includes('.theme-dark {'), 'app.wxss 缺少 .theme-dark 作用域')
@@ -194,7 +194,7 @@ function main() {
   })
 
   console.log('PASS: 三态主题解析、持久化、系统事件与手动模式锁定')
-  console.log('PASS: 13 个页面根节点与 onShow、custom-tab-bar、app.wxss 深色作用域挂载')
+  console.log('PASS: 14 个页面根节点与 onShow、custom-tab-bar、app.wxss 深色作用域挂载')
   console.log('PASS: state-view 空态按钮对比度令牌与设置页可读屏分段控件')
 }
 

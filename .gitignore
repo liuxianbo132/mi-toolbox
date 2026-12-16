@@ -29,3 +29,6 @@ assets-inbox/
 # Python bytecode caches
 __pycache__/
 *.pyc
+
+# AI PoC local persisted budget ledger
+tools/ai-recognition-poc/.poc-state.json

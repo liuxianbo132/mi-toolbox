@@ -1,4 +1,5 @@
 import { registerPhotos } from './photos.js'
+import { registerVision } from './vision.js'
 import { createHash, randomUUID } from 'node:crypto'
 import type { FastifyRequest } from 'fastify'
 import Fastify from 'fastify'
@@ -26,7 +27,7 @@ const allowedTables = new Set([
 ])
 const allowedRpcs = new Set([
   'create_household', 'join_household', 'leave_household', 'remove_member',
-  'create_stock_atomic', 'set_stock_deleted', 'purge_stock_deleted',
+  'create_stock_atomic', 'create_stock_batches_atomic', 'set_stock_deleted', 'purge_stock_deleted',
   'save_med_plan_atomic', 'transition_dose', 'cancel_plan_atomic',
 ])
 const expiresIn = 12 * 60 * 60
@@ -36,11 +37,14 @@ const windowTimer = setInterval(() => quotas.clear(), 60000)
 windowTimer.unref()
 api.addHook('onRequest', async (req, reply) => {
   reply.header('Cache-Control', 'no-store')
-  const group = req.url.startsWith('/auth/') ? 'login' : req.url.startsWith('/photos/') && req.method === 'PUT' ? 'upload' : 'rest'
+  const group = req.url.startsWith('/auth/') ? 'login'
+    : req.url.startsWith('/vision/') ? 'vision'
+      : req.url.startsWith('/photos/') && req.method === 'PUT' ? 'upload' : 'rest'
   const key = group + ':' + req.ip
   const used = (quotas.get(key) || 0) + 1
   quotas.set(key, used)
-  if (used > (group === 'rest' ? 1200 : 30)) {
+  const limit = group === 'rest' ? 1200 : group === 'vision' ? 20 : 30
+  if (used > limit) {
     return reply.code(429).header('Retry-After', '60').send({ code: 'RATE_LIMITED', message: '操作过于频繁，请稍后重试' })
   }
 })
@@ -156,6 +160,7 @@ if (wechat) api.post('/auth/logout', async (request, reply) => {
   return reply.code(204).send()
 })
 registerPhotos(api, upstream, authorize)
+registerVision(api, authorize)
 
 api.get('/health', async (_, reply) => {
   const ready = await fetch(readiness, { redirect: 'error', signal: AbortSignal.timeout(2500) })

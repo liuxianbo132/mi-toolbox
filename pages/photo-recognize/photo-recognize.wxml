@@ -1,0 +1,54 @@
+<view class="page-root photo-page {{largeText ? 'large-text' : ''}} {{themeClass}}">
+  <!-- 上半部：全屏取景框 -->
+  <view class="photo-stage">
+    <camera wx:if="{{cameraReady}}" class="photo-camera" mode="normal" device-position="{{cameraPos}}" flash="auto" binderror="onCameraError" />
+    <view wx:else class="photo-fallback-bg" />
+
+    <!-- 四角白色取景框与引导文案 -->
+    <view class="photo-overlay">
+      <view class="photo-frame" aria-hidden="true">
+        <view class="frame-corner fc-tl" />
+        <view class="frame-corner fc-tr" />
+        <view class="frame-corner fc-bl" />
+        <view class="frame-corner fc-br" />
+      </view>
+      <view class="photo-tip">
+        <text class="photo-tip-main">请拍摄商品包装正面</text>
+        <text class="photo-tip-sub">确保名称、规格等信息清晰</text>
+        <text wx:if="{{cameraError}}" class="photo-tip-fallback">{{cameraError}}</text>
+      </view>
+    </view>
+
+    <!-- 识别中遮罩 -->
+    <view wx:if="{{busy}}" class="photo-busy-mask">
+      <view class="photo-busy-card">{{statusText || '正在识别…'}}</view>
+    </view>
+  </view>
+
+  <!-- 下半部：白色操作栏（相册 / 绿色快门 / 翻转） -->
+  <view class="photo-controls">
+    <view class="ctrl-side" role="button" bindtap="onChooseAlbum" hover-class="ctrl-pressed" aria-label="从相册选择图片">
+      <view class="ctrl-ico-box">
+        <view class="ico-album">
+          <view class="ico-album-sun" />
+          <view class="ico-album-hill" />
+        </view>
+      </view>
+      <text class="ctrl-label">相册</text>
+    </view>
+
+    <view class="shutter-outer" role="button" bindtap="onShutterTap" hover-class="shutter-pressed" aria-label="拍照识别">
+      <view class="shutter-inner" />
+    </view>
+
+    <view class="ctrl-side" role="button" bindtap="onFlipCamera" hover-class="ctrl-pressed" aria-label="翻转摄像头">
+      <view class="ctrl-ico-box">
+        <view class="ico-flip">
+          <view class="ico-flip-arc top" />
+          <view class="ico-flip-arc bottom" />
+        </view>
+      </view>
+      <text class="ctrl-label">翻转</text>
+    </view>
+  </view>
+</view>

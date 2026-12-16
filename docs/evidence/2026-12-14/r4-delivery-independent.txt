@@ -1,0 +1,27 @@
+RC6 r4 | 2026-12-14 本机交付复核
+结论  服务包与归档完整性通过，离线镜像包保留在本机私有目录，暂缓对外分发。校验和只证明字节一致性。
+输入  feat/backend-migration HEAD 7b5377d7defe7d2901142331c933b731e08fc3ec，包含三份未提交手册的本机修改，已有 i01-v17-independent.txt 未触碰。旧 r3 保留。
+目录  D:/Code/mi-releases/private-rc6-r4-85d3a976/
+版本  7b5377d7defe-rc6-89241bc06afc
+白名单打包器 scripts/package-server.mjs SHA256 8377872311452bcb0f13163179c606eb22c577f3a3953b346599d83e4ba0d15d
+仓库单独交接 docs/MANUAL-HANDOFF.md SHA256 a1b17b4599e1f416cdeab1a3ba86e30b4c87de54c2ea37d74b7fef9c132ea003，不在白名单内，未随包传递。
+DELIVERY.sha256 SHA256 7b1d0903901afc75821ad97bd3a9065f2419857bd0be3830f041a104b1a5ba9b
+7f1a359ef4efa7f06238c9c4a2978643c8f0d21d14101aca50cdc9dfae5d82ee  image-ids.txt
+996dc4302b9a149d568012058f99d7937cd28722cf7564134d51c5b3c305e1a9  mi-images-rc6-20261214-r4.sha256
+07bc470afc9efcf6c39725b37143c093d82165df865cba2377bd58db4a0d1a92  mi-images-rc6-20261214-r4.tar
+a2888fcf378d79affff37d0975b4c2b09c7de08c556ce737a5e2d1de402ac4fa  rc6-final-20261214-r4.sha256
+7c4609b88864d3369e976d441ad26691205baa121d466bea52aa0e9840c6fe72  rc6-final-20261214-r4.tgz
+
+来源与验证
+D 盘导出前可用约 68.4 GiB。在 D:/Code/mi-releases 下未找到同版镜像 tar。新目录仅授予当前账户访问，导出仅调用 desktop-linux image inspect 和 image save，按三个明确标签保存，导出前后 ID 相同。未操作容器、加载镜像或连接目标机。
+mi-codex:rc6-20261214 sha256:28cfe4829ba68bb7bdace002ec7f579e185fd198a4d6e62ef767c6f30a5ad973
+postgres:17 sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+postgrest/postgrest:v16.6 sha256:5ce030c153500fe90ba157da4da8ba99ab51d3bc7b95e071bd0b544b67a632f7
+归档 SHA256 已用 Python 及 Git Bash sha256sum -c 复验。检查 index.json 的 OCI 索引与标签、linux/amd64 清单、配置、全部已保存 blob 文件及每层解压 diff ID，均匹配。目标引擎若仅展示平台配置 ID，按手册停止并核对，未实测目标加载。
+服务包 tar 成员无重复、越界或特殊文件。66 项内部 SHA256SUMS 全过，64 个仓库源文件按打包器 LF 规范一致，另有 RELEASE 与自动生成的 .env.example。后者无密钥值但使用旧示例标签，不可照抄。相对 r3 目录仅 DEPLOYMENT.md、BACKUP-RECOVERY.md、RELEASE、SHA256SUMS 不同，三份手册 Bash 代码块通过 bash -n。
+当前 server/src 使用本地 TypeScript 编译到私有临时目录，8 份运行产物、两个 npm 清单、20 个编号 SQL 及 migrations.json 与镜像匹配（统一 LF）。镜像内 2026-12-13-restore-hardening.sql 为旧版 ca56c58f4e77，实际恢复入口从宿主包读取 ed3f1ceb90cc，禁止改用容器内副本。白名单不含另外两份旧演练 SQL。
+安全边界
+服务包未发现运行配置、备份、私钥或所查项目凭据模式。对镜像元数据及 17517 个层文件做路径和内容筛查。项目运行凭据模式无命中，但不能证明全包无敏感材料。
+postgres:17 第 9 层含发行版默认示例证书及同名私钥 etc/ssl/private/ssl-cert-snakeoil.key，明确存在一组 PEM 边界。候选 @fastify/jwt 的测试文件命中令牌样例，两份 libgnutls 二进制也含 PEM 标记。未提取、展示或使用任何凭据。无法据此断言有真实业务密钥泄露。
+保持私有，需先评估默认测试材料和使用范围，严禁将默认私钥用作受信任 TLS 身份。若交付要求完全不含私钥或测试令牌，需另行批准更换依赖镜像和重建候选，再重新验收 ID、生成新包及摘要。当前未改镜像、密钥、配置、CI 或脚本，未提交。
+终审补注  上述人工清单摘要是打包时版本，仓库独立交接单现为 1079BF1835D77B4C0F9185DDC654B7868CB43227D85A4F91E6D7A7099BF9F38F 。服务包和镜像未变。独立复算交付清单五项一致。两套合成库 SHOW ssl 为 off，路径 server.key 与 server.crt，限私有使用。

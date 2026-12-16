@@ -12,7 +12,7 @@ function createFamilyClient(wx, environment) {
   return {
     ...client,
     llm: { chat: { completions: {
-      create() { throw new Error('家庭试用环境暂不支持拍照识别，请手动录入') },
+      create() { throw new Error('请使用服务端识图接口 /vision/recognize') },
     } } },
   }
 }

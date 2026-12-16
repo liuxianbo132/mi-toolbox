@@ -10,79 +10,217 @@
   </view>
 
   <view wx:else class="entry-form">
-    <view wx:if="{{visionEnabled}}" class="card entry-card photo-task">
-      <view class="photo-task-copy">
-        <view class="card-title">拍照识别</view>
-        <view class="recognize-hint">照片会上传云端。请避开人脸和个人信息，识别后核对内容。</view>
+    <!-- 拍照识别或扫码确认状态提示条 -->
+    <view wx:if="{{entryMode === 'photo' || recognizeBanner}}" class="status-banner {{recognizeBannerTone === 'warn' ? 'banner-warn' : 'banner-info'}}">
+      <view class="banner-text">
+        {{recognizeBanner || (recognizing ? '正在识别商品包装信息…' : '拍摄或选择商品包装图，识别结果需人工核对后保存。')}}
       </view>
-      <button class="btn-ghost recognize-btn" loading="{{recognizing}}" disabled="{{recognizing || saving || saveUnknown}}" bindtap="onRecognize">
-        <image class="recognize-ico" src="/assets/icons/camera.svg" aria-hidden="true" /><text>{{recognizing ? '正在识别…' : '选择照片'}}</text>
+      <button wx:if="{{visionEnabled}}" class="banner-action" loading="{{recognizing}}" disabled="{{recognizing || saving || saveUnknown}}" bindtap="onRecognize">
+        {{recognizing ? '识别中' : '重新识别'}}
       </button>
     </view>
-    <view wx:else class="recognize-hint entry-hint">暂未接入拍照识别，请手动填写。保存后可在物品详情添加照片。</view>
+
+    <!-- 卡片 1：基本信息（极简母版） -->
     <view class="card entry-card">
-      <view class="entry-head">
-        <view class="card-title">物品资料</view>
+      <view class="section-head">
+        <view class="section-bar" aria-hidden="true" />
+        <text class="section-title">基本信息</text>
       </view>
-      <view class="form-row">
-        <text class="f-label">名称</text>
-        <input class="ipt" aria-label="物品名称" value="{{name}}" bindinput="onNameInput" placeholder="如 鲜牛奶" disabled="{{saving || saveUnknown}}" />
+
+      <view class="min-row">
+        <view class="min-label">物品名称<text class="req-star">*</text></view>
+        <input class="min-input" aria-label="物品名称" value="{{name}}" bindinput="onNameInput" placeholder="如 纯牛奶" disabled="{{saving || saveUnknown}}" />
       </view>
-      <view class="form-row">
-        <text class="f-label">品类</text>
-        <picker class="ipt-flex" mode="selector" range="{{categoryOptions}}" range-key="label" value="{{categoryIndex}}" bindchange="onCategoryChange" disabled="{{saving || saveUnknown}}">
-          <view class="ipt cat-picker">
-            <image class="picker-ico" src="{{categoryOptions[categoryIndex].illustration}}" mode="aspectFit" />
-            <text>{{categoryOptions[categoryIndex].label}}</text>
+
+      <view class="min-row">
+        <view class="min-label">品类</view>
+        <picker class="min-picker-wrap" mode="selector" range="{{categoryOptions}}" range-key="label" value="{{categoryIndex}}" bindchange="onCategoryChange" disabled="{{saving || saveUnknown}}">
+          <view class="min-picker">
+            <view class="min-picker-main">
+              <image class="picker-ico" src="{{categoryOptions[categoryIndex].illustration}}" mode="aspectFit" aria-hidden="true" />
+              <text class="min-picker-text">{{categoryOptions[categoryIndex].label}}</text>
+            </view>
+            <image class="min-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
           </view>
         </picker>
       </view>
-      <view class="form-row">
-        <text class="f-label">单位</text>
-        <entry-field class="entry-choice" label="物品单位" value="{{unit}}" options="{{entryOptions.unit}}" bind:entryinput="onUnitInput"
-          placeholder="如 盒、瓶、袋" disabled="{{saving || saveUnknown}}" large-text="{{largeText}}" />
-      </view>
-      <view class="form-row">
-        <text class="f-label">品牌</text>
-        <input class="ipt" aria-label="品牌" value="{{brand}}" bindinput="onBrandInput" placeholder="选填" disabled="{{saving || saveUnknown}}" />
-      </view>
-      <view class="form-row">
-        <text class="f-label">规格</text>
-        <entry-field class="entry-choice" label="规格" value="{{spec}}" options="{{entryOptions.spec}}" bind:entryinput="onSpecInput"
-          placeholder="选填，如 250 mL" disabled="{{saving || saveUnknown}}" large-text="{{largeText}}" />
-      </view>
-      <view class="form-row">
-        <text class="f-label">条码</text>
-        <input class="ipt" aria-label="条码" value="{{barcode}}" bindinput="onBarcodeInput" placeholder="选填" disabled="{{saving || saveUnknown}}" />
-      </view>
-      <view class="form-row">
-        <text class="f-label">低库存提醒</text>
-        <input class="ipt" aria-label="低库存提醒数量" type="number" maxlength="3" value="{{lowStockThreshold}}" bindinput="onLowStockThresholdInput" placeholder="默认 0" disabled="{{saving || saveUnknown}}" />
-      </view>
-      <view class="form-hint entry-note">在库数量不超过此值时进入待补货列表。</view>
-      <view class="form-row">
-        <text class="f-label">开封后有效期</text>
-        <input class="ipt" aria-label="开封后有效期天数" type="number" maxlength="4" value="{{paoDays}}" bindinput="onPaoDaysInput" placeholder="选填，单位为天" disabled="{{saving || saveUnknown}}" />
-      </view>
-      <view class="form-hint entry-note">按包装标注填写。留空时按批次到期日管理。</view>
+
+      <!-- 药品品类直接前置展示品牌与规格，方便一眼核对用药剂量与厂家 -->
+      <block wx:if="{{categoryOptions[categoryIndex].value === 'medicine'}}">
+        <view class="min-row">
+          <view class="min-label">品牌</view>
+          <input class="min-input" aria-label="品牌" value="{{brand}}" bindinput="onBrandInput" placeholder="如 白云山（选填）" disabled="{{saving || saveUnknown}}" />
+        </view>
+        <view class="min-row">
+          <view class="min-label">规格</view>
+          <entry-field class="entry-choice" label="规格" value="{{spec}}" options="{{entryOptions.spec}}" bind:entryinput="onSpecInput"
+            placeholder="如 0.25g*20粒（选填）" disabled="{{saving || saveUnknown}}" large-text="{{largeText}}" />
+        </view>
+      </block>
     </view>
 
+    <!-- 卡片 2：库存批次（支持多批次、折叠摘要、无到期日） -->
     <view class="card entry-card">
-      <view class="card-title">首个批次</view>
+      <view class="section-head">
+        <view class="section-bar" aria-hidden="true" />
+        <text class="section-title">库存批次</text>
+      </view>
+
       <view wx:if="{{locationsError}}" class="location-error">
         <text>存放位置暂时无法加载</text>
         <button class="btn-ghost form-retry" bindtap="retryLocations">重试</button>
       </view>
-      <view hidden="{{saveUnknown}}">
-        <batch-form id="batchForm" default-unit="{{unit}}" locations="{{locations}}" large-text="{{largeText}}"
-          quantity-options="{{entryOptions.quantity}}" unit-options="{{entryOptions.unit}}" disabled="{{saving || saveUnknown}}" />
+
+      <view hidden="{{saveUnknown}}" class="batch-list">
+        <block wx:for="{{batches}}" wx:key="id">
+          <!-- 折叠态：一行摘要，点开编辑 -->
+          <view wx:if="{{!item.expanded}}" class="batch-collapsed">
+            <view class="batch-summary-tap" data-index="{{index}}" bindtap="onToggleBatchExpand">
+              <text class="batch-summary-text">{{item.summary}}</text>
+              <text class="batch-summary-edit">编辑</text>
+            </view>
+            <button wx:if="{{batches.length > 1}}" class="batch-del-btn" data-index="{{index}}" bindtap="onRemoveBatch" disabled="{{saving}}" aria-label="删除批次 {{index + 1}}">删除</button>
+          </view>
+
+          <!-- 展开态 -->
+          <view wx:else class="batch-block">
+            <view class="batch-pill-head">
+              <view class="batch-pill-left" data-index="{{index}}" bindtap="onToggleBatchExpand">
+                <image class="batch-pill-ico" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true" />
+                <text class="batch-pill-title">批次 {{index + 1}}</text>
+              </view>
+              <view class="batch-pill-actions">
+                <button wx:if="{{batches.length > 1}}" class="batch-pill-btn" data-index="{{index}}" bindtap="onToggleBatchExpand">收起</button>
+                <button wx:if="{{batches.length > 1}}" class="batch-pill-btn batch-pill-del" data-index="{{index}}" bindtap="onRemoveBatch" disabled="{{saving}}">删除</button>
+              </view>
+            </view>
+
+            <!-- 数量 与 单位 同行 -->
+            <view class="batch-dual">
+              <view class="batch-col">
+                <view class="sub-label">数量<text class="req-star">*</text></view>
+                <entry-field class="entry-choice" label="批次数量" type="digit" value="{{item.quantity}}" options="{{entryOptions.quantity}}"
+                  data-index="{{index}}" bind:entryinput="onBatchQuantityInput" placeholder="如 2" large-text="{{largeText}}" disabled="{{saving || saveUnknown}}" />
+              </view>
+              <view class="batch-col">
+                <view class="sub-label">单位<text class="req-star">*</text></view>
+                <entry-field class="entry-choice" label="批次单位" value="{{item.unit}}" options="{{entryOptions.unit}}"
+                  data-index="{{index}}" bind:entryinput="onBatchUnitInput" placeholder="{{unit || '如 盒'}}" large-text="{{largeText}}" disabled="{{saving || saveUnknown}}" />
+              </view>
+            </view>
+            <view wx:if="{{batches.length > 1 && index > 0}}" class="unit-sync-hint">同一物品各批次自动保持统一单位</view>
+
+            <!-- 到期日期区：直接选日 / 生产+保质期 / 无到期日 -->
+            <view class="expiry-block">
+              <view class="expiry-head">
+                <text class="sub-label">到期日期</text>
+                <view class="mode-pills">
+                  <view class="mode-pill {{item.dateMode === 'direct' ? 'mode-pill-active' : ''}}" data-index="{{index}}" data-mode="direct" bindtap="onBatchDateMode">选日期</view>
+                  <view class="mode-pill {{item.dateMode === 'calc' ? 'mode-pill-active' : ''}}" data-index="{{index}}" data-mode="calc" bindtap="onBatchDateMode">生产+保质期</view>
+                  <view class="mode-pill {{item.dateMode === 'none' ? 'mode-pill-active' : ''}}" data-index="{{index}}" data-mode="none" bindtap="onBatchDateMode">无到期日</view>
+                </view>
+              </view>
+
+              <picker wx:if="{{item.dateMode === 'direct'}}" class="min-picker-wrap" mode="date" value="{{item.expiryDate}}" data-index="{{index}}" bindchange="onBatchExpiryChange" disabled="{{saving || saveUnknown}}">
+                <view class="min-picker">
+                  <view class="min-picker-main">
+                    <image class="date-ico" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true" />
+                    <text class="min-picker-text {{item.expiryDate ? '' : 'is-placeholder'}}">{{item.expiryDate || '选择到期日期'}}</text>
+                  </view>
+                  <image class="min-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+                </view>
+              </picker>
+
+              <view wx:elif="{{item.dateMode === 'calc'}}" class="calc-group">
+                <view class="calc-row">
+                  <text class="calc-label">生产日期</text>
+                  <picker class="min-picker-wrap" mode="date" value="{{item.productionDate}}" data-index="{{index}}" bindchange="onBatchProductionChange" disabled="{{saving || saveUnknown}}">
+                    <view class="min-picker">
+                      <text class="min-picker-text {{item.productionDate ? '' : 'is-placeholder'}}">{{item.productionDate || '选择生产日期'}}</text>
+                      <image class="min-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+                    </view>
+                  </picker>
+                </view>
+                <view class="calc-row">
+                  <text class="calc-label">保质期(天)</text>
+                  <input class="min-input" type="number" maxlength="4" value="{{item.shelfLifeDays}}" data-index="{{index}}" bindinput="onBatchDaysInput" placeholder="如 365（生产当天计第 1 天）" disabled="{{saving || saveUnknown}}" />
+                </view>
+                <view wx:if="{{item.computedExpiry}}" class="calc-result">换算到期日：{{item.computedExpiry}}</view>
+              </view>
+
+              <view wx:else class="no-expiry-tip">已设为无到期日，不计入临期或过期提醒。</view>
+            </view>
+
+            <!-- 批次可选信息（存放位置，默认折叠） -->
+            <view class="batch-extra-toggle" data-index="{{index}}" bindtap="onToggleBatchExtra">
+              <text class="batch-extra-label">存放位置：{{locationLabels[item.locationIndex] || '未指定'}}</text>
+              <text class="batch-extra-arrow">{{item.showExtra ? '收起' : '调整 ⌄'}}</text>
+            </view>
+            <view wx:if="{{item.showExtra}}" class="batch-extra-body">
+              <picker class="min-picker-wrap" mode="selector" range="{{locationLabels}}" value="{{item.locationIndex}}" data-index="{{index}}" bindchange="onBatchLocationChange" disabled="{{saving || saveUnknown}}">
+                <view class="min-picker">
+                  <text class="min-picker-text">{{locationLabels[item.locationIndex] || '未指定'}}</text>
+                  <image class="min-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+                </view>
+              </picker>
+            </view>
+          </view>
+        </block>
+
+        <!-- 添加一个批次按钮 -->
+        <button wx:if="{{batches.length < maxBatches}}" class="add-batch-btn" bindtap="onAddBatch" hover-class="btn-hover" disabled="{{saving || saveUnknown}}">
+          <text class="add-batch-plus">＋</text><text>添加一个批次</text>
+        </button>
       </view>
+
       <view wx:if="{{saveError}}" class="entry-save-error">{{saveError}}</view>
     </view>
 
+    <!-- 更多设置（默认折叠，保留全部高级能力） -->
+    <view class="card entry-card more-card">
+      <view class="more-toggle" bindtap="toggleMoreSettings" role="button" aria-expanded="{{moreExpanded}}">
+        <view class="more-toggle-left">
+          <text class="more-toggle-title">{{moreExpanded ? '⌃' : '⌄'}} 更多设置</text>
+          <text class="more-toggle-sub">{{moreFilledCount > 0 ? '已填 ' + moreFilledCount + ' 项' : (categoryOptions[categoryIndex].value === 'medicine' ? '条码、库存提醒、开封后有效' : '品牌、规格、条码、库存提醒等')}}</text>
+        </view>
+        <image class="min-chevron {{moreExpanded ? 'chevron-open' : ''}}" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+      </view>
+
+      <view wx:if="{{moreExpanded}}" class="more-body">
+        <block wx:if="{{categoryOptions[categoryIndex].value !== 'medicine'}}">
+          <view class="min-row">
+            <view class="min-label">品牌</view>
+            <input class="min-input" aria-label="品牌" value="{{brand}}" bindinput="onBrandInput" placeholder="选填" disabled="{{saving || saveUnknown}}" />
+          </view>
+          <view class="min-row">
+            <view class="min-label">规格</view>
+            <entry-field class="entry-choice" label="规格" value="{{spec}}" options="{{entryOptions.spec}}" bind:entryinput="onSpecInput"
+              placeholder="选填，如 250 mL" disabled="{{saving || saveUnknown}}" large-text="{{largeText}}" />
+          </view>
+        </block>
+        <view class="min-row">
+          <view class="min-label">条码</view>
+          <input class="min-input" aria-label="条码" value="{{barcode}}" bindinput="onBarcodeInput" placeholder="选填" disabled="{{saving || saveUnknown}}" />
+        </view>
+        <view class="min-row">
+          <view class="min-label">低库存提醒</view>
+          <input class="min-input" aria-label="低库存提醒数量" type="number" maxlength="3" value="{{lowStockThreshold}}" bindinput="onLowStockThresholdInput" placeholder="默认 0（不提醒）" disabled="{{saving || saveUnknown}}" />
+        </view>
+        <view class="entry-note">在库数量不超过此值时进入待补货列表。</view>
+        <view class="min-row">
+          <view class="min-label">开封后有效</view>
+          <input class="min-input" aria-label="开封后有效期天数" type="number" maxlength="4" value="{{paoDays}}" bindinput="onPaoDaysInput" placeholder="选填，单位为天" disabled="{{saving || saveUnknown}}" />
+        </view>
+        <view class="entry-note">按包装标注填写。留空时按批次到期日管理。</view>
+      </view>
+    </view>
+
+    <!-- 底部固定绿色主按钮 -->
     <view class="save-bar">
       <button wx:if="{{saveConflict}}" class="btn-primary" bindtap="checkSaveResult">前往库存核对</button>
-      <button wx:else class="btn-primary" loading="{{saving}}" disabled="{{saving || recognizing || saveComplete}}" bindtap="onSaveTap">{{saveUnknown ? '重试本次保存' : '保存物品与批次'}}</button>
+      <button wx:else class="btn-primary" loading="{{saving}}" disabled="{{saving || recognizing || saveComplete}}" bindtap="onSaveTap">
+        {{saveUnknown ? '重试本次保存' : (batches.length > 1 ? '保存物品（' + batches.length + ' 个批次）' : '保存物品')}}
+      </button>
     </view>
   </view>
 </view>

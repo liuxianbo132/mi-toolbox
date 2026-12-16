@@ -4,6 +4,7 @@
     "pages/inventory/inventory",
     "pages/profile/profile",
     "pages/scan/scan",
+    "pages/photo-recognize/photo-recognize",
     "pages/item/item",
     "pages/item-form/item-form",
     "pages/medication/medication",

@@ -1,26 +1,89 @@
-<view class="page-root viewport-page {{largeText ? 'large-text' : ''}} {{themeClass}}">
-  <view class="viewport-task">
-  <view class="card scan-card">
-    <image class="scan-status-icon" src="/assets/icons/{{status === 'found' ? 'checkCircle-green' : status === 'error' ? 'alertCircle-red' : 'scan'}}.svg" mode="aspectFit" aria-hidden="true" />
-    <view class="card-title scan-title">扫码录入</view>
-    <view wx:if="{{status === 'idle'}}" class="scan-message">对准商品条码，在微信扫码界面完成识别。</view>
-    <view wx:elif="{{status === 'checking'}}" class="scan-message">正在验证家庭信息…</view>
-    <view wx:elif="{{status === 'scanning'}}" class="scan-message">正在启动扫码…</view>
-    <view wx:elif="{{status === 'searching'}}" class="scan-message">正在查询家庭库存…</view>
-    <view wx:elif="{{status === 'waiting'}}" class="scan-message">相机尚未响应，可重试扫码或手动录入</view>
-    <view wx:elif="{{status === 'signed-out'}}" class="scan-message">登录后即可扫码录入</view>
-    <view wx:elif="{{status === 'no-household'}}" class="scan-message">请先在首页创建或加入家庭</view>
-    <view wx:elif="{{status === 'found'}}" class="scan-message">库存中已有「{{itemName}}」</view>
-    <view wx:elif="{{status === 'not-found'}}" class="scan-message">库存里没有匹配条码，可填写物品资料后入库。</view>
-    <view wx:else class="scan-message">{{errorText || '扫码未完成'}}</view>
-    <view wx:if="{{lastCode}}" class="scan-code">已识别 {{lastCode}}</view>
-    <view class="scan-actions">
-      <button wx:if="{{status === 'idle' || status === 'waiting' || status === 'error' || status === 'not-found'}}" class="btn-primary" bindtap="startScan">{{status === 'idle' ? '开始扫码' : '重新扫码'}}</button>
-      <button wx:if="{{status === 'idle' || status === 'scanning' || status === 'waiting' || status === 'error' || status === 'not-found'}}" class="btn-ghost" bindtap="goManual">手动录入</button>
-      <button wx:if="{{status === 'found'}}" class="btn-primary" data-action="add" bindtap="openFoundItem">新增批次</button>
-      <button wx:if="{{status === 'found'}}" class="btn-ghost" bindtap="openFoundItem">查看详情</button>
-      <button wx:if="{{status === 'signed-out' || status === 'no-household'}}" class="btn-primary" bindtap="goBack">返回</button>
+<view class="page-root scan-page {{largeText ? 'large-text' : ''}} {{themeClass}}">
+  <!-- 底层全屏相机取景（模拟器/无权限时优雅降级为深色取景底） -->
+  <camera wx:if="{{cameraReady}}" class="scan-camera" mode="scanCode" device-position="back" flash="{{flash}}" bindscancode="onCameraScanCode" binderror="onCameraError" />
+  <view wx:else class="scan-fallback-bg" />
+
+  <!-- 取景覆盖层 -->
+  <view class="scan-overlay">
+    <view class="scan-center">
+      <!-- 白色四角扫码框 + 绿色扫描光束 -->
+      <view class="scan-box">
+        <view class="s-corner sc-tl" />
+        <view class="s-corner sc-tr" />
+        <view class="s-corner sc-bl" />
+        <view class="s-corner sc-br" />
+        <view class="scan-laser" />
+        <view wx:if="{{!cameraReady && status === 'idle'}}" class="scan-fallback-tap" role="button" bindtap="startScan">
+          <text class="scan-fallback-btn">点击调用微信扫码</text>
+        </view>
+      </view>
+
+      <!-- 手电筒：轻触照亮 -->
+      <view class="torch-wrap" role="button" bindtap="toggleFlash" hover-class="scan-pressed" aria-label="手电筒开关">
+        <view class="torch-circle {{flash === 'torch' ? 'torch-on' : ''}}">
+          <view class="torch-head" />
+          <view class="torch-body" />
+        </view>
+        <text class="torch-label">{{flash === 'torch' ? '已开启照明' : '轻触照亮'}}</text>
+      </view>
+    </view>
+
+    <!-- 底部白色胶囊「输入条码」+ 说明文案 -->
+    <view class="scan-footer">
+      <view class="manual-code-btn" role="button" bindtap="openCodeInput" hover-class="scan-pressed" aria-label="手动输入条码">
+        <image class="manual-code-ico" src="/assets/icons/edit.svg" mode="aspectFit" aria-hidden="true" />
+        <text class="manual-code-text">输入条码</text>
+      </view>
+      <text class="scan-footer-hint">无法扫描？可手动输入条码</text>
     </view>
   </view>
+
+  <!-- 扫码结果 / 状态浮层卡片 -->
+  <view wx:if="{{status !== 'idle'}}" class="result-mask">
+    <view class="result-card">
+      <image class="result-ico" src="/assets/icons/{{status === 'found' ? 'checkCircle-green' : status === 'error' ? 'alertCircle-red' : 'scan'}}.svg" mode="aspectFit" aria-hidden="true" />
+      <view class="result-title">
+        {{status === 'found' ? '库存中已有该物品' : status === 'not-found' ? '未匹配到已有物品' : status === 'searching' ? '正在查询家庭库存…' : status === 'checking' ? '正在验证家庭信息…' : status === 'scanning' ? '正在启动扫码…' : '扫码提示'}}
+      </view>
+      <view class="result-msg">
+        <block wx:if="{{status === 'found'}}">库存中已有「{{itemName}}」</block>
+        <block wx:elif="{{status === 'not-found'}}">库存里没有匹配条码，可带入条码继续填写后入库。</block>
+        <block wx:elif="{{status === 'signed-out'}}">登录后即可扫码录入</block>
+        <block wx:elif="{{status === 'no-household'}}">请先在首页创建或加入家庭</block>
+        <block wx:elif="{{status === 'waiting'}}">相机尚未响应，可重试扫码或手动输入条码</block>
+        <block wx:else>{{errorText || '请对准商品条码重试'}}</block>
+      </view>
+      <view wx:if="{{lastCode}}" class="result-code">条码：{{lastCode}}</view>
+
+      <view class="result-actions">
+        <block wx:if="{{status === 'found'}}">
+          <button class="btn-primary" data-action="add" bindtap="openFoundItem">新增批次</button>
+          <button class="btn-ghost" bindtap="openFoundItem">查看详情</button>
+        </block>
+        <block wx:elif="{{status === 'not-found'}}">
+          <button class="btn-primary" bindtap="goManual">带入条码，继续填写</button>
+          <button class="btn-ghost" bindtap="resetScan">继续扫码</button>
+        </block>
+        <block wx:elif="{{status === 'signed-out' || status === 'no-household'}}">
+          <button class="btn-primary" bindtap="goBack">返回</button>
+        </block>
+        <block wx:elif="{{status === 'error' || status === 'waiting'}}">
+          <button class="btn-primary" bindtap="resetScan">重新扫码</button>
+          <button class="btn-ghost" bindtap="goManual">手动录入</button>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 手动输入条码弹窗 -->
+  <view wx:if="{{manualModalOpen}}" class="result-mask" bindtap="closeCodeInput">
+    <view class="result-card modal-card" catchtap="noop">
+      <view class="result-title">手动输入条码</view>
+      <input class="code-ipt" value="{{manualCodeInput}}" bindinput="onManualCodeInput" placeholder="输入商品包装上的条形码数字" focus="{{manualModalOpen}}" confirm-type="done" bindconfirm="submitManualCode" />
+      <view class="result-actions">
+        <button class="btn-ghost" bindtap="closeCodeInput">取消</button>
+        <button class="btn-primary" bindtap="submitManualCode">确认查询</button>
+      </view>
+    </view>
   </view>
 </view>

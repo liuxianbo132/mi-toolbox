@@ -141,7 +141,7 @@
     <view wx:for="{{activeBatches}}" wx:for-item="b" wx:key="id" class="batch-row-detail">
       <view class="bc-top">
         <view class="bc-expiry">
-          <text class="bc-date">{{b.displayExpiry !== b.expiry_date ? '实际到期' : '到期'}} {{b.displayExpiry}}</text>
+          <text class="bc-date">{{!b.displayExpiry ? '无到期日' : (b.displayExpiry !== b.expiry_date ? '实际到期 ' + b.displayExpiry : '到期 ' + b.displayExpiry)}}</text>
           <text class="{{b.tagClass}}">{{b.daysText}}</text>
         </view>
         <view class="bc-side">
@@ -149,7 +149,7 @@
           <text wx:if="{{b.isOpened}}" class="opened-tag">已开封</text>
         </view>
       </view>
-      <view class="bc-loc">{{b.locationName}}<text wx:if="{{b.displayExpiry !== b.expiry_date}}"> · 原到期日 {{b.expiry_date}}</text></view>
+      <view class="bc-loc">{{b.locationName}}<text wx:if="{{b.expiry_date && b.displayExpiry !== b.expiry_date}}"> · 原到期日 {{b.expiry_date}}</text></view>
       <view wx:if="{{batchAction}}" class="bc-actions">
         <picker wx:if="{{batchAction === 'location'}}" mode="selector" range="{{locationChoices}}" disabled="{{batchBusy}}" data-id="{{b.id}}" bindchange="relocateActionBatch">
           <view class="btn-ghost detail-location-choice">选择新位置 ›</view>
