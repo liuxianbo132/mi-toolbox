@@ -56,10 +56,10 @@ export interface DispatchSummary {
 
 const OFFICIAL_WECHAT_API_BASE = 'https://api.weixin.qq.com'
 const DEFAULT_FIELD_MAP: ReminderFieldMap = {
-  itemName: 'thing1',
-  scheduledTime: 'time2',
-  memberName: 'thing3',
-  tips: 'thing4',
+  itemName: 'thing2',
+  scheduledTime: 'time3',
+  tips: 'thing5',
+  memberName: 'thing6',
 }
 const MAX_QUOTA_PER_USER = 50
 
@@ -238,7 +238,7 @@ export function formatWechatTime(input: string | Date, timeZone = 'Asia/Shanghai
   }).formatToParts(date)
   const map = Object.fromEntries(parts.map((p) => [p.type, p.value]))
   const hour = map.hour === '24' ? '00' : map.hour
-  return `${map.year}-${map.month}-${map.day} ${hour}:${map.minute}`
+  return `${map.year}年${map.month}月${map.day}日 ${hour}:${map.minute}`
 }
 
 export function buildSubscribePayload(

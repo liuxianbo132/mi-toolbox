@@ -66,9 +66,9 @@ async function main() {
   assert.equal(decryptOpenId(enc, 'user-patient', cfg.openidKey), 'oX_real_openid_12345')
   assert.throws(() => decryptOpenId(enc, 'user-other', cfg.openidKey))
 
-  // 2c. 微信字段截断与时区格式化
+  // 2c. 微信字段截断与时区格式化（对齐微信模板 4471：thing2/time3/thing5/thing6）
   assert.equal(truncateWechatThing('阿莫西林克拉维酸钾分散片超长药品名称测试超过二十字符', 20).length, 20)
-  assert.equal(formatWechatTime('2026-12-16T00:30:00.000Z', 'Asia/Shanghai'), '2026-12-16 08:30')
+  assert.equal(formatWechatTime('2026-12-16T00:30:00.000Z', 'Asia/Shanghai'), '2026年12月16日 08:30')
 
   const adminPayload = buildSubscribePayload({
     dose_id: 101,
@@ -82,10 +82,10 @@ async function main() {
   }, 'openid-admin', cfg)
   assert.equal(adminPayload.touser, 'openid-admin')
   assert.equal(adminPayload.template_id, 'tmpl_med_reminder_001')
-  assert.equal(adminPayload.data.thing1.value, '降压药')
-  assert.equal(adminPayload.data.time2.value, '2026-12-16 08:30')
-  assert.equal(adminPayload.data.thing3.value, '奶奶')
-  assert.match(adminPayload.data.thing4.value, /提醒奶奶/)
+  assert.equal(adminPayload.data.thing2.value, '降压药')
+  assert.equal(adminPayload.data.time3.value, '2026年12月16日 08:30')
+  assert.match(adminPayload.data.thing5.value, /提醒奶奶/)
+  assert.equal(adminPayload.data.thing6.value, '奶奶')
 
   // 3. 端到端调度验证：本人 + 管理员双发、无额度跳过、40001 自动刷新 token、43101 清零配额、网络异常退还额度、二次轮询幂等不重发
   const channels = new Map([
