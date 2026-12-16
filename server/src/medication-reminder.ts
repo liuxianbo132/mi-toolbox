@@ -126,7 +126,7 @@ export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): Medication
       openidKey: null,
       apiBase: OFFICIAL_WECHAT_API_BASE,
       timeoutMs: 3000,
-      leadMinutes: 5,
+      leadMinutes: 0,
       graceMinutes: 10,
       timeZone: 'Asia/Shanghai',
       page: 'pages/medication/medication',
@@ -169,7 +169,7 @@ export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): Medication
     openidKey: Buffer.from(openidKeyHex, 'hex'),
     apiBase: parseApiBase(env.MI_MED_REMINDER_API_BASE, env),
     timeoutMs: parsePositiveInt(env.MI_MED_REMINDER_TIMEOUT_MS, 3000, 200, 10_000, 'MI_MED_REMINDER_TIMEOUT_MS'),
-    leadMinutes: parsePositiveInt(env.MI_MED_REMINDER_LEAD_MINUTES, 5, 0, 60, 'MI_MED_REMINDER_LEAD_MINUTES'),
+    leadMinutes: parsePositiveInt(env.MI_MED_REMINDER_LEAD_MINUTES, 0, 0, 60, 'MI_MED_REMINDER_LEAD_MINUTES'),
     graceMinutes: parsePositiveInt(env.MI_MED_REMINDER_GRACE_MINUTES, 10, 0, 120, 'MI_MED_REMINDER_GRACE_MINUTES'),
     timeZone: (env.MI_MED_REMINDER_TIMEZONE || 'Asia/Shanghai').trim(),
     page,
@@ -219,7 +219,10 @@ export async function saveEncryptedOpenId(
 }
 
 export function truncateWechatThing(value: string, maxChars = 20): string {
-  const cleaned = String(value || '').replace(/\s+/g, ' ').trim()
+  const cleaned = String(value || '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   const chars = Array.from(cleaned)
   if (chars.length <= maxChars) return cleaned || '用药提醒'
   return chars.slice(0, Math.max(1, maxChars - 1)).join('') + '…'
@@ -453,10 +456,11 @@ export function createMedicationReminderService(
             "UPDATE mi_local.medication_reminder_deliveries SET status = 'failed', wechat_errcode = $2 WHERE id = $1",
             [deliveryId, result.errcode],
           )
+          logWarn(`Medication reminder failed dose=${row.dose_id} role=${row.recipient_role} errcode=${result.errcode}`)
           summary.failed++
         }
       } catch {
-        logWarn('Medication reminder upstream request failed')
+        logWarn(`Medication reminder upstream error dose=${row.dose_id} role=${row.recipient_role} errcode=-1`)
         await db.query(
           `UPDATE mi_local.medication_reminder_subscriptions
            SET remaining_count = LEAST(remaining_count + 1, $3), updated_at = now()
@@ -493,16 +497,25 @@ export function registerMedicationReminders(
         templateId: '',
         remainingCount: 0,
         hasPushChannel: false,
+        recentSkippedNoQuota: 0,
       }
     }
     try {
-      const [subRes, channelRes] = await Promise.all([
+      const [subRes, channelRes, skippedRes] = await Promise.all([
         db.query(
           'SELECT remaining_count FROM mi_local.medication_reminder_subscriptions WHERE user_id = $1 AND template_id = $2',
           [userId, config.templateId],
         ),
         db.query(
           'SELECT 1 FROM mi_local.wechat_push_channels WHERE user_id = $1',
+          [userId],
+        ),
+        db.query(
+          `SELECT count(*)::integer AS cnt
+           FROM mi_local.medication_reminder_deliveries
+           WHERE recipient_user_id = $1
+             AND status = 'skipped_no_quota'
+             AND created_at >= now() - interval '7 days'`,
           [userId],
         ),
       ])
@@ -512,6 +525,7 @@ export function registerMedicationReminders(
         templateId: config.templateId,
         remainingCount: Number(subRes.rows[0]?.remaining_count || 0),
         hasPushChannel: channelRes.rows.length > 0,
+        recentSkippedNoQuota: Number(skippedRes.rows[0]?.cnt || 0),
       }
     } catch {
       return reply.code(503).send({ code: 'REMINDER_UNAVAILABLE', message: '用药提醒服务暂时不可用' })
@@ -529,21 +543,20 @@ export function registerMedicationReminders(
     if (!templateId || templateId !== config.templateId) {
       return reply.code(400).send({ code: 'INVALID_TEMPLATE_ID', message: '订阅模板不匹配' })
     }
-    const rawCount = request.body?.count
-    const delta = rawCount === undefined ? 1 : Number(rawCount)
-    if (!Number.isInteger(delta) || delta < 1 || delta > 5) {
-      return reply.code(400).send({ code: 'INVALID_COUNT', message: '订阅次数无效' })
+    // 微信一次性订阅单次用户授权仅对应 1 条发送资格，拒绝客户端放大 count。
+    if (request.body?.count !== undefined && request.body.count !== 1) {
+      return reply.code(400).send({ code: 'INVALID_COUNT', message: '单次订阅仅支持增加 1 次提醒资格' })
     }
     const userId = (request.user as { sub: string }).sub
     try {
       const { rows: [row] } = await db.query(
         `INSERT INTO mi_local.medication_reminder_subscriptions (user_id, template_id, remaining_count, updated_at)
-         VALUES ($1, $2, LEAST($3::integer, $4::integer), now())
+         VALUES ($1, $2, 1, now())
          ON CONFLICT (user_id, template_id) DO UPDATE
-           SET remaining_count = LEAST(mi_local.medication_reminder_subscriptions.remaining_count + $3::integer, $4::integer),
+           SET remaining_count = LEAST(mi_local.medication_reminder_subscriptions.remaining_count + 1, $3::integer),
                updated_at = now()
          RETURNING remaining_count`,
-        [userId, templateId, delta, MAX_QUOTA_PER_USER],
+        [userId, templateId, MAX_QUOTA_PER_USER],
       )
       return {
         ok: true,

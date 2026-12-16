@@ -87,7 +87,7 @@ function createLocalClient(wx, baseUrl, staging = false) {
     },
     reminders: {
       medicationStatus: () => privilegedRequest('GET', '/reminders/medication/status'),
-      recordMedicationSubscribe: (templateId, count = 1) => privilegedRequest('POST', '/reminders/medication/subscribe', { templateId, count }),
+      recordMedicationSubscribe: templateId => privilegedRequest('POST', '/reminders/medication/subscribe', { templateId }),
     },
     database: {
       from,

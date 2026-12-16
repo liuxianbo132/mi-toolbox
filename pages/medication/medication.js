@@ -2,7 +2,7 @@ const { cloud } = require('../../utils/cloud')
 const { indexAllergyMatches } = require('../../utils/allergy')
 const { toDateOnly } = require('../../utils/date')
 const { itemIllustration } = require('../../utils/constants')
-const { getMedicationReminderStatus, askMedicationSubscribe } = require('../../utils/subscribe')
+const { getMedicationReminderStatus, askMedicationSubscribe, addMedicationPlanToPhoneCalendar } = require('../../utils/subscribe')
 const theme = require('../../utils/theme')
 
 const FREQ_LABEL = { daily: '每天', alternate_day: '隔天' }
@@ -43,6 +43,9 @@ Page({
     reminderConfigured: false,
     reminderTemplateId: '',
     reminderRemaining: 0,
+    reminderHasChannel: false,
+    reminderSkippedNoQuota: 0,
+    reminderStatusLabel: '',
     reminderBusy: false,
   },
 
@@ -201,6 +204,10 @@ Page({
         const view = {
           ...info,
           id: p.id,
+          times: Array.isArray(p.times) ? p.times : [],
+          freq: p.freq,
+          startDate: p.start_date,
+          endDate: p.end_date || '',
           timesText: (p.times || []).join(' / '),
           freqLabel: FREQ_LABEL[p.freq] || '频次未知',
           courseText: p.start_date + ' 至 ' + (p.end_date || '未设结束日期'),
@@ -219,18 +226,36 @@ Page({
     }
   },
 
+  buildReminderLabel(hasChannel, remaining, skipped) {
+    if (!hasChannel) return '微信提醒不可用（请使用微信登录）'
+    if (remaining > 0) return '微信通知已获授权（余 ' + remaining + ' 次 · 点此再续订）'
+    if (skipped > 0) return '需要再次订阅（近期有提醒因无资格未发出）'
+    return '需要再次订阅（每次授权发 1 条微信提醒）'
+  },
+
   async refreshReminderStatus(requestId) {
     const status = await getMedicationReminderStatus(cloud)
     if (requestId !== this.loadId) return
+    const configured = !!(status.enabled && status.configured && status.templateId)
+    const remaining = Number(status.remainingCount || 0)
+    const hasChannel = !!status.hasPushChannel
+    const skipped = Number(status.recentSkippedNoQuota || 0)
     this.setData({
-      reminderConfigured: !!(status.enabled && status.configured && status.templateId),
+      reminderConfigured: configured,
       reminderTemplateId: status.templateId || '',
-      reminderRemaining: Number(status.remainingCount || 0),
+      reminderRemaining: remaining,
+      reminderHasChannel: hasChannel,
+      reminderSkippedNoQuota: skipped,
+      reminderStatusLabel: configured ? this.buildReminderLabel(hasChannel, remaining, skipped) : '',
     })
   },
 
   async subscribeMedicationReminder() {
     if (this.data.reminderBusy || !this.data.reminderConfigured || !this.data.reminderTemplateId) return
+    if (!this.data.reminderHasChannel) {
+      wx.showToast({ title: '请先使用微信登录以启用提醒', icon: 'none' })
+      return
+    }
     this.setData({ reminderBusy: true })
     try {
       const result = await askMedicationSubscribe(cloud, this.data.reminderTemplateId)
@@ -238,8 +263,11 @@ Page({
         const nextCount = typeof result.remainingCount === 'number'
           ? result.remainingCount
           : this.data.reminderRemaining + 1
-        this.setData({ reminderRemaining: nextCount })
-        wx.showToast({ title: '已续订提醒（余 ' + nextCount + ' 次）', icon: 'none' })
+        this.setData({
+          reminderRemaining: nextCount,
+          reminderStatusLabel: this.buildReminderLabel(true, nextCount, this.data.reminderSkippedNoQuota),
+        })
+        wx.showToast({ title: '已续订 1 次提醒（余 ' + nextCount + ' 次）', icon: 'none' })
       } else if (result.asked) {
         wx.showToast({ title: '未开启本次提醒', icon: 'none' })
       }
@@ -253,13 +281,6 @@ Page({
     if (this.data.loadState !== 'ready' || this.data.doseBusyId !== null) return
     const dose = this.data.timeline.find((d) => d.id === id)
     if (!dose || !dose.canConfirm) return
-    if (this.data.reminderConfigured && this.data.reminderTemplateId) {
-      askMedicationSubscribe(cloud, this.data.reminderTemplateId).then((res) => {
-        if (res && res.accepted && typeof res.remainingCount === 'number') {
-          this.setData({ reminderRemaining: res.remainingCount })
-        }
-      })
-    }
     this.transitionDose(id, 'taken')
   },
 
@@ -322,13 +343,26 @@ Page({
   openPlanActions(e) {
     const id = e.currentTarget.dataset.id
     if (this.data.planBusy || this.data.loadState !== 'ready' || !this.canManagePlan(id)) return
+    const plan = this.data.activePlans.concat(this.data.historyPlans).find((p) => p.id === id)
     wx.showActionSheet({
-      itemList: ['编辑计划', '取消计划'],
+      itemList: ['编辑计划', '加入手机日历', '取消计划'],
       success: (res) => {
         if (res.tapIndex === 0) wx.navigateTo({ url: '/pages/plan-form/plan-form?id=' + id })
-        if (res.tapIndex === 1) this.cancelPlan(id)
+        if (res.tapIndex === 1 && plan) this.addPlanToCalendar(plan)
+        if (res.tapIndex === 2) this.cancelPlan(id)
       },
     })
+  },
+
+  async addPlanToCalendar(plan) {
+    const result = await addMedicationPlanToPhoneCalendar(plan)
+    if (result.ok) {
+      wx.showToast({ title: '已加入手机日历提醒', icon: 'success' })
+    } else if (result.reason === 'unsupported') {
+      wx.showToast({ title: '当前设备暂不支持写入日历，请手动设闹钟', icon: 'none' })
+    } else {
+      wx.showToast({ title: '未写入手机日历', icon: 'none' })
+    }
   },
 
   canManagePlan(id) {

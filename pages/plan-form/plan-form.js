@@ -51,6 +51,12 @@ Page({
     conflictState: 'idle',
     hitsSummary: '',
     hitsWorst: '',
+    reminderConfigured: false,
+    reminderTemplateId: '',
+    reminderRemaining: 0,
+    reminderHasChannel: false,
+    reminderBusy: false,
+    reminderStatusText: '',
   },
 
   onLoad(options = {}) {
@@ -183,9 +189,22 @@ Page({
     this.loadedSessionVersion = sessionVersion
     this.setData(next)
     getMedicationReminderStatus(cloud).then((status) => {
-      if (!this.unloaded && status.enabled && status.configured && status.templateId) {
-        this.medicationTemplateId = status.templateId
-      }
+      if (this.unloaded) return
+      const configured = !!(status.enabled && status.configured && status.templateId)
+      const remaining = Number(status.remainingCount || 0)
+      const hasChannel = !!status.hasPushChannel
+      const statusText = !configured || !hasChannel
+        ? '微信提醒不可用（请使用微信登录）'
+        : remaining > 0
+          ? '已获授权（剩余 ' + remaining + ' 次）'
+          : '需要再次订阅'
+      this.setData({
+        reminderConfigured: configured,
+        reminderTemplateId: status.templateId || '',
+        reminderRemaining: remaining,
+        reminderHasChannel: hasChannel,
+        reminderStatusText: statusText,
+      })
     })
     await this.checkSelection()
   },
@@ -282,6 +301,28 @@ Page({
     return ''
   },
 
+  async onSubscribeReminder() {
+    if (this.data.reminderBusy || !this.data.reminderConfigured || !this.data.reminderTemplateId || !this.data.reminderHasChannel) return
+    this.setData({ reminderBusy: true })
+    try {
+      const result = await askMedicationSubscribe(cloud, this.data.reminderTemplateId)
+      if (result.accepted) {
+        const nextCount = typeof result.remainingCount === 'number'
+          ? result.remainingCount
+          : this.data.reminderRemaining + 1
+        this.setData({
+          reminderRemaining: nextCount,
+          reminderStatusText: '已获授权（剩余 ' + nextCount + ' 次）',
+        })
+        wx.showToast({ title: '已开启提醒（余 ' + nextCount + ' 次）', icon: 'none' })
+      } else if (result.asked) {
+        wx.showToast({ title: '未开启提醒，不影响保存计划', icon: 'none' })
+      }
+    } finally {
+      if (!this.unloaded) this.setData({ reminderBusy: false })
+    }
+  },
+
   canSaveWithSession(app) {
     if (this.unloaded) return false
     if (this.loadedSessionVersion === app.sessionVersion) return true
@@ -349,9 +390,6 @@ Page({
       }
 
       this.setData({ saveUnconfirmed: false })
-      if (this.medicationTemplateId) {
-        askMedicationSubscribe(cloud, this.medicationTemplateId)
-      }
       wx.showToast({ title: '计划已保存', icon: 'success' })
       wx.navigateBack()
     } catch (e) {
