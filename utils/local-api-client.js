@@ -89,6 +89,10 @@ function createLocalClient(wx, baseUrl, staging = false) {
       status: () => privilegedRequest('GET', '/vision/status'),
       recognize: (image, options) => privilegedRequest('POST', '/vision/recognize', Object.assign({ image }, options || {})),
     },
+    reminders: {
+      medicationStatus: () => privilegedRequest('GET', '/reminders/medication/status'),
+      recordMedicationSubscribe: templateId => privilegedRequest('POST', '/reminders/medication/subscribe', { templateId }),
+    },
     database: {
       from,
       rpc: (name, args) => privilegedRequest('POST', '/data/rpc/' + encodeURIComponent(name), args || {}),

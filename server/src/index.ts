@@ -10,12 +10,19 @@ import { registerStagingAuth, staging } from './staging-auth.js'
 
 import { readWechatConfig, exchangeWechatCode } from './wechat-auth.mjs'
 import { bindIdentity } from './wechat-identity.mjs'
+import {
+  createMedicationReminderService,
+  readMedicationReminderConfig,
+  registerMedicationReminders,
+  saveEncryptedOpenId,
+} from './medication-reminder.js'
 
 const api = Fastify({
   logger: { redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'] },
   disableRequestLogging: true,
 })
 const wechat = readWechatConfig(process.env)
+const reminderConfig = readMedicationReminderConfig(process.env)
 if (staging && (wechat || process.env.NODE_ENV === 'production')) throw new Error('Incompatible staging profile')
 const audience = staging ? 'mi-toolbox-staging-local' : 'mi-toolbox-local'
 const issuer = 'urn:mi-toolbox:staging-local'
@@ -115,6 +122,13 @@ if (wechat) {
     try {
       const user = await bindIdentity(identities, wechat, exchange.openid)
       if (!user) return reply.code(403).send({ code: 'IDENTITY_NOT_ALLOWED', message: '微信身份未获授权' })
+      if (reminderConfig.enabled && reminderConfig.openidKey) {
+        try {
+          await saveEncryptedOpenId(sessions, user.id, exchange.openid, reminderConfig.openidKey)
+        } catch {
+          request.log.warn('Failed to save encrypted WeChat push channel')
+        }
+      }
       // A login response carries a bearer credential.
       reply.header('Cache-Control', 'no-store')
       return {
@@ -161,6 +175,7 @@ if (wechat) api.post('/auth/logout', async (request, reply) => {
 })
 registerPhotos(api, upstream, authorize)
 registerVision(api, authorize)
+registerMedicationReminders(api, sessions, authorize, reminderConfig)
 
 api.get('/health', async (_, reply) => {
   const ready = await fetch(readiness, { redirect: 'error', signal: AbortSignal.timeout(2500) })
@@ -232,8 +247,27 @@ async function markMissed() {
   }
 }
 const timer = setInterval(markMissed, 5 * 60 * 1000)
+const reminderService = createMedicationReminderService(jobs, reminderConfig, {
+  logWarn: (message) => api.log.warn(message),
+})
+let reminderWorking = false
+async function runMedicationReminders() {
+  if (reminderWorking || !reminderConfig.enabled || !reminderConfig.configured) return
+  reminderWorking = true
+  try {
+    await reminderService.dispatchDueReminders()
+  } catch {
+    api.log.warn('Medication reminder job failed and will retry')
+  } finally {
+    reminderWorking = false
+  }
+}
+const reminderTimer = reminderConfig.enabled && reminderConfig.configured
+  ? setInterval(runMedicationReminders, 60 * 1000)
+  : null
 api.addHook('onClose', async () => {
   clearInterval(timer)
+  if (reminderTimer) clearInterval(reminderTimer)
   await jobs.end()
 })
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
@@ -241,3 +275,4 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
 }
 await api.listen({ port: Number(process.env.MI_API_PORT || 3000), host: process.env.MI_API_HOST || '127.0.0.1' })
 void markMissed()
+void runMedicationReminders()

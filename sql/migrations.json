@@ -20,7 +20,8 @@
     "17-session-revocation",
     "18-invite-rotation",
     "19-restore-attestation",
-    "20-multi-batch-and-nullable-expiry"
+    "20-multi-batch-and-nullable-expiry",
+    "21-medication-reminders"
   ],
   "excluded": {
     "00-extensions": "pg_cron 等扩展只在具备条件的宿主安装，不进入自动迁移",
@@ -33,6 +34,7 @@
     "17-session-revocation": "to_regclass('mi_local.revoked_sessions') IS NOT NULL",
     "18-invite-rotation": "to_regprocedure('public.rotate_invite_code(bigint)') IS NOT NULL",
     "19-restore-attestation": "to_regclass('mi_local.restore_attestation') IS NOT NULL",
-    "20-multi-batch-and-nullable-expiry": "to_regprocedure('public.create_stock_batches_atomic(uuid,jsonb,jsonb)') IS NOT NULL"
+    "20-multi-batch-and-nullable-expiry": "to_regprocedure('public.create_stock_batches_atomic(uuid,jsonb,jsonb)') IS NOT NULL",
+    "21-medication-reminders": "to_regclass('mi_local.medication_reminder_deliveries') IS NOT NULL"
   }
 }

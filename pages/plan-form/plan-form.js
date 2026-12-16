@@ -3,6 +3,7 @@ const { buildDoseTimes, courseDays, MAX_COURSE_DAYS } = require('../../utils/pla
 const { matchAllergies, hitsText, hasForbidden } = require('../../utils/allergy')
 const { toDateOnly } = require('../../utils/date')
 const { makeRequestId } = require('../../utils/request-id')
+const { getMedicationReminderStatus, askMedicationSubscribe } = require('../../utils/subscribe')
 const theme = require('../../utils/theme')
 
 const THRESHOLD_OPTIONS = Array.from({ length: 23 }, (_, index) => String(10 + index * 5))
@@ -50,6 +51,12 @@ Page({
     conflictState: 'idle',
     hitsSummary: '',
     hitsWorst: '',
+    reminderConfigured: false,
+    reminderTemplateId: '',
+    reminderRemaining: 0,
+    reminderHasChannel: false,
+    reminderBusy: false,
+    reminderStatusText: '',
   },
 
   onLoad(options = {}) {
@@ -181,6 +188,24 @@ Page({
 
     this.loadedSessionVersion = sessionVersion
     this.setData(next)
+    getMedicationReminderStatus(cloud).then((status) => {
+      if (this.unloaded) return
+      const configured = !!(status.enabled && status.configured && status.templateId)
+      const remaining = Number(status.remainingCount || 0)
+      const hasChannel = !!status.hasPushChannel
+      const statusText = !configured || !hasChannel
+        ? '微信提醒不可用（请使用微信登录）'
+        : remaining > 0
+          ? '已获授权（剩余 ' + remaining + ' 次）'
+          : '需要再次订阅'
+      this.setData({
+        reminderConfigured: configured,
+        reminderTemplateId: status.templateId || '',
+        reminderRemaining: remaining,
+        reminderHasChannel: hasChannel,
+        reminderStatusText: statusText,
+      })
+    })
     await this.checkSelection()
   },
 
@@ -274,6 +299,28 @@ Page({
     if (!Number.isFinite(days) || days < 0) return '结束日期不能早于开始日期'
     if (days >= MAX_COURSE_DAYS) return '疗程不能超过 ' + MAX_COURSE_DAYS + ' 天'
     return ''
+  },
+
+  async onSubscribeReminder() {
+    if (this.data.reminderBusy || !this.data.reminderConfigured || !this.data.reminderTemplateId || !this.data.reminderHasChannel) return
+    this.setData({ reminderBusy: true })
+    try {
+      const result = await askMedicationSubscribe(cloud, this.data.reminderTemplateId)
+      if (result.accepted) {
+        const nextCount = typeof result.remainingCount === 'number'
+          ? result.remainingCount
+          : this.data.reminderRemaining + 1
+        this.setData({
+          reminderRemaining: nextCount,
+          reminderStatusText: '已获授权（剩余 ' + nextCount + ' 次）',
+        })
+        wx.showToast({ title: '已开启提醒（余 ' + nextCount + ' 次）', icon: 'none' })
+      } else if (result.asked) {
+        wx.showToast({ title: '未开启提醒，不影响保存计划', icon: 'none' })
+      }
+    } finally {
+      if (!this.unloaded) this.setData({ reminderBusy: false })
+    }
   },
 
   canSaveWithSession(app) {

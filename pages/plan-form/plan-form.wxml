@@ -86,6 +86,16 @@
       <view class="form-hint">超过所设时间仍未确认，记录将自动标记为漏服。</view>
     </view>
 
+    <view wx:if="{{reminderConfigured}}" class="card plan-form-group">
+      <view class="card-title">微信用药提醒</view>
+      <view class="form-row">
+        <text class="f-label">当前状态</text>
+        <text>{{reminderStatusText}}</text>
+      </view>
+      <button class="btn-ghost plan-form-control" disabled="{{saving || reminderBusy || !reminderHasChannel}}" bindtap="onSubscribeReminder">{{reminderRemaining > 0 ? '再续订 1 次微信提醒' : '开启微信提醒（+1 次）'}}</button>
+      <view class="form-hint">微信一次性通知每次授权仅发送 1 条，拒绝不影响保存计划；长期规律服药建议同时设置手机日历或闹钟。</view>
+    </view>
+
     <view class="plan-save-area">
       <view wx:if="{{saveError}}" class="plan-save-error" role="alert">{{saveError}}</view>
       <button class="btn-primary save-btn" loading="{{saving}}" disabled="{{saving || conflictState === 'loading' || conflictState === 'error' || hitsWorst === 'forbidden'}}" bindtap="onSave">{{saveUnconfirmed ? '重试本次保存' : '保存计划'}}</button>
