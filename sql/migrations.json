@@ -19,7 +19,8 @@
     "16-write-boundaries",
     "17-session-revocation",
     "18-invite-rotation",
-    "19-restore-attestation"
+    "19-restore-attestation",
+    "20-medication-reminders"
   ],
   "excluded": {
     "00-extensions": "pg_cron 等扩展只在具备条件的宿主安装，不进入自动迁移",
@@ -31,6 +32,7 @@
     "16-write-boundaries": "EXISTS (SELECT 1 FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='records' AND p.polname='record_author')",
     "17-session-revocation": "to_regclass('mi_local.revoked_sessions') IS NOT NULL",
     "18-invite-rotation": "to_regprocedure('public.rotate_invite_code(bigint)') IS NOT NULL",
-    "19-restore-attestation": "to_regclass('mi_local.restore_attestation') IS NOT NULL"
+    "19-restore-attestation": "to_regclass('mi_local.restore_attestation') IS NOT NULL",
+    "20-medication-reminders": "to_regclass('mi_local.medication_reminder_deliveries') IS NOT NULL"
   }
 }

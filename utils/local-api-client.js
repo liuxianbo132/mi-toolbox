@@ -85,6 +85,10 @@ function createLocalClient(wx, baseUrl, staging = false) {
       read: id => privilegedRequest('GET', '/photos/' + encodeURIComponent(id)),
       save: (id, image) => privilegedRequest('PUT', '/photos/' + encodeURIComponent(id), { image }),
     },
+    reminders: {
+      medicationStatus: () => privilegedRequest('GET', '/reminders/medication/status'),
+      recordMedicationSubscribe: (templateId, count = 1) => privilegedRequest('POST', '/reminders/medication/subscribe', { templateId, count }),
+    },
     database: {
       from,
       rpc: (name, args) => privilegedRequest('POST', '/data/rpc/' + encodeURIComponent(name), args || {}),

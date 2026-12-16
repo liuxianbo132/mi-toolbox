@@ -3,6 +3,7 @@ const { buildDoseTimes, courseDays, MAX_COURSE_DAYS } = require('../../utils/pla
 const { matchAllergies, hitsText, hasForbidden } = require('../../utils/allergy')
 const { toDateOnly } = require('../../utils/date')
 const { makeRequestId } = require('../../utils/request-id')
+const { getMedicationReminderStatus, askMedicationSubscribe } = require('../../utils/subscribe')
 const theme = require('../../utils/theme')
 
 const THRESHOLD_OPTIONS = Array.from({ length: 23 }, (_, index) => String(10 + index * 5))
@@ -181,6 +182,11 @@ Page({
 
     this.loadedSessionVersion = sessionVersion
     this.setData(next)
+    getMedicationReminderStatus(cloud).then((status) => {
+      if (!this.unloaded && status.enabled && status.configured && status.templateId) {
+        this.medicationTemplateId = status.templateId
+      }
+    })
     await this.checkSelection()
   },
 
@@ -343,6 +349,9 @@ Page({
       }
 
       this.setData({ saveUnconfirmed: false })
+      if (this.medicationTemplateId) {
+        askMedicationSubscribe(cloud, this.medicationTemplateId)
+      }
       wx.showToast({ title: '计划已保存', icon: 'success' })
       wx.navigateBack()
     } catch (e) {

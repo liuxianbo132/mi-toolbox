@@ -20,4 +20,71 @@ function askExpirySubscribe() {
   }
 }
 
-module.exports = { askExpirySubscribe, EXPIRY_TEMPLATE_ID }
+const DEFAULT_MEDICATION_REMINDER_STATUS = {
+  enabled: false,
+  configured: false,
+  templateId: '',
+  remainingCount: 0,
+  hasPushChannel: false,
+}
+
+async function getMedicationReminderStatus(cloud) {
+  if (!cloud || !cloud.reminders || typeof cloud.reminders.medicationStatus !== 'function') {
+    return { ...DEFAULT_MEDICATION_REMINDER_STATUS }
+  }
+  try {
+    const res = await cloud.reminders.medicationStatus()
+    if (!res || res.error || !res.data) return { ...DEFAULT_MEDICATION_REMINDER_STATUS }
+    return {
+      enabled: !!res.data.enabled,
+      configured: !!res.data.configured,
+      templateId: typeof res.data.templateId === 'string' ? res.data.templateId : '',
+      remainingCount: Number(res.data.remainingCount || 0),
+      hasPushChannel: !!res.data.hasPushChannel,
+    }
+  } catch (e) {
+    return { ...DEFAULT_MEDICATION_REMINDER_STATUS }
+  }
+}
+
+// 必须在用户点击手势内同步触发 wx.requestSubscribeMessage；拒绝/异常均静默降级，不阻塞业务流程。
+function askMedicationSubscribe(cloud, templateId) {
+  const id = typeof templateId === 'string' ? templateId.trim() : ''
+  if (!id || typeof wx === 'undefined' || !wx.requestSubscribeMessage) {
+    return Promise.resolve({ asked: false, accepted: false, remainingCount: null })
+  }
+  return new Promise((resolve) => {
+    try {
+      wx.requestSubscribeMessage({
+        tmplIds: [id],
+        success: async (res) => {
+          const accepted = !!(res && res[id] === 'accept')
+          if (!accepted) {
+            resolve({ asked: true, accepted: false, remainingCount: null })
+            return
+          }
+          let remainingCount = null
+          if (cloud && cloud.reminders && typeof cloud.reminders.recordMedicationSubscribe === 'function') {
+            try {
+              const saved = await cloud.reminders.recordMedicationSubscribe(id, 1)
+              if (saved && !saved.error && saved.data && typeof saved.data.remainingCount === 'number') {
+                remainingCount = saved.data.remainingCount
+              }
+            } catch (e) {}
+          }
+          resolve({ asked: true, accepted: true, remainingCount })
+        },
+        fail: () => resolve({ asked: false, accepted: false, remainingCount: null }),
+      })
+    } catch (e) {
+      resolve({ asked: false, accepted: false, remainingCount: null })
+    }
+  })
+}
+
+module.exports = {
+  askExpirySubscribe,
+  EXPIRY_TEMPLATE_ID,
+  getMedicationReminderStatus,
+  askMedicationSubscribe,
+}

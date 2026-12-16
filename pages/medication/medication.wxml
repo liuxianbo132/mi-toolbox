@@ -104,6 +104,11 @@
       </view>
 
       <view class="medication-group medication-section">
+        <button wx:if="{{reminderConfigured}}" class="medication-link" disabled="{{reminderBusy}}" bindtap="subscribeMedicationReminder" hover-class="row-hover">
+          <image class="medication-link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true" />
+          <text>微信用药提醒（剩余 {{reminderRemaining}} 次）</text>
+          <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+        </button>
         <button class="medication-link" bindtap="goallergy" hover-class="row-hover">
           <image class="medication-link-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true" />
           <text>过敏档案</text>

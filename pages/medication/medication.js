@@ -2,6 +2,7 @@ const { cloud } = require('../../utils/cloud')
 const { indexAllergyMatches } = require('../../utils/allergy')
 const { toDateOnly } = require('../../utils/date')
 const { itemIllustration } = require('../../utils/constants')
+const { getMedicationReminderStatus, askMedicationSubscribe } = require('../../utils/subscribe')
 const theme = require('../../utils/theme')
 
 const FREQ_LABEL = { daily: '每天', alternate_day: '隔天' }
@@ -39,6 +40,10 @@ Page({
     planBusy: false,
     showHistory: false,
     progress: { taken: 0, pending: 0, missed: 0, percent: 0 },
+    reminderConfigured: false,
+    reminderTemplateId: '',
+    reminderRemaining: 0,
+    reminderBusy: false,
   },
 
   onShow() {
@@ -207,9 +212,39 @@ Page({
       })
 
       this.setData({ loadState: 'ready', allergyState, timeline, activePlans, historyPlans, progress })
+      this.refreshReminderStatus(requestId)
     } catch (e) {
       if (requestId !== this.loadId) return
       this.setData({ loadState: 'error', loadError: '用药安排暂时无法加载，请重试' })
+    }
+  },
+
+  async refreshReminderStatus(requestId) {
+    const status = await getMedicationReminderStatus(cloud)
+    if (requestId !== this.loadId) return
+    this.setData({
+      reminderConfigured: !!(status.enabled && status.configured && status.templateId),
+      reminderTemplateId: status.templateId || '',
+      reminderRemaining: Number(status.remainingCount || 0),
+    })
+  },
+
+  async subscribeMedicationReminder() {
+    if (this.data.reminderBusy || !this.data.reminderConfigured || !this.data.reminderTemplateId) return
+    this.setData({ reminderBusy: true })
+    try {
+      const result = await askMedicationSubscribe(cloud, this.data.reminderTemplateId)
+      if (result.accepted) {
+        const nextCount = typeof result.remainingCount === 'number'
+          ? result.remainingCount
+          : this.data.reminderRemaining + 1
+        this.setData({ reminderRemaining: nextCount })
+        wx.showToast({ title: '已续订提醒（余 ' + nextCount + ' 次）', icon: 'none' })
+      } else if (result.asked) {
+        wx.showToast({ title: '未开启本次提醒', icon: 'none' })
+      }
+    } finally {
+      this.setData({ reminderBusy: false })
     }
   },
 
@@ -218,6 +253,13 @@ Page({
     if (this.data.loadState !== 'ready' || this.data.doseBusyId !== null) return
     const dose = this.data.timeline.find((d) => d.id === id)
     if (!dose || !dose.canConfirm) return
+    if (this.data.reminderConfigured && this.data.reminderTemplateId) {
+      askMedicationSubscribe(cloud, this.data.reminderTemplateId).then((res) => {
+        if (res && res.accepted && typeof res.remainingCount === 'number') {
+          this.setData({ reminderRemaining: res.remainingCount })
+        }
+      })
+    }
     this.transitionDose(id, 'taken')
   },
 
