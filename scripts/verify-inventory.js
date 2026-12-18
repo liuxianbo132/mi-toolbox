@@ -141,13 +141,13 @@ async function testVisionForm(app) {
   assert.equal(toasts.at(-1), '未识别到信息，请手动填写')
   response = 'not-json'
   await page.onRecognize()
-  assert.match(toasts.at(-1), /无法解析/)
+  assert.match(page.data.recognizeBanner, /无法解析/)
   assert.equal(page.data.name, '测试牛奶')
   assert.equal(batches.length, 2)
   cancelled = true
   await page.onRecognize()
   assert.equal(modelCalls, 3)
-  assert.equal(toasts.length, 3)
+  assert.equal(toasts.length, 2)
   assert.equal(page.data.recognizing, false)
 }
 

@@ -2,7 +2,7 @@
   <view wx:if="{{authState !== 'signed-out'}}" class="home-brand" style="padding-right: {{brandRight}}px">
     <image class="home-avatar" src="/assets/illustrations/v3/mascot/home-brand-avatar.png" mode="aspectFit" aria-hidden="true" />
     <view class="home-brand-copy">
-      <view class="home-name">小咪工具箱</view>
+      <view class="home-name">小咪掌家记</view>
       <view class="home-subtitle">家庭库存 · 用药管理 · 健康提醒</view>
     </view>
   </view>

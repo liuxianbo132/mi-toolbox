@@ -52,7 +52,17 @@ ft_load_env() {
     line="${line%$'\r'}"
     [[ -z "$line" || "$line" == '#'* ]] && continue
     key="${line%%=*}"; value="${line#*=}"
-    if [[ ! "$key" =~ ^MI_(FT|WECHAT)_[A-Z_]+$ || ! "$value" =~ ^[A-Za-z0-9_./:@-]*$ || "$line" != *=* ]]; then
+    if [[ "$line" != *=* ]]; then
+      echo "invalid runtime configuration" >&2; return 1
+    fi
+    if [[ "$key" == MI_VISION_ALLOWED_MODELS ]]; then
+      [[ "$value" =~ ^[A-Za-z0-9_./:,-]*$ ]] || { echo "invalid vision model list" >&2; return 1; }
+    elif [[ "$key" == MI_WECOM_TO_USER ]]; then
+      [[ "$value" =~ ^(@all|[A-Za-z0-9_.-]+(\|[A-Za-z0-9_.-]+)*)?$ ]] || { echo "invalid wecom recipient" >&2; return 1; }
+    elif [[ "$key" == MI_MED_REMINDER_WEBHOOK_URL ]]; then
+      local webhook_re='^[A-Za-z0-9_./:@?&=%-]*$'
+      [[ "$value" =~ $webhook_re ]] || { echo "invalid webhook url" >&2; return 1; }
+    elif [[ ! "$key" =~ ^MI_((FT|WECHAT)_[A-Z_]+|MED_REMINDER_(ENABLED|TEMPLATE_ID|OPENID_KEY|MINIPROGRAM_STATE|LEAD_MINUTES|TIMEZONE|WEBHOOK_TYPE)|WECOM_(CORP_ID|AGENT_ID|SECRET)|VISION_(PROVIDER|API_KEY|MODEL|OCR_MODEL|BASE_URL|TIMEOUT_MS|ENABLE_THINKING))$ || ! "$value" =~ ^[A-Za-z0-9_./:@-]*$ ]]; then
       echo "invalid runtime configuration" >&2; return 1
     fi
     export "$key=$value"

@@ -11,6 +11,8 @@ export interface ReminderFieldMap {
 export interface MedicationReminderConfig {
   enabled: boolean
   configured: boolean
+  subscribeConfigured: boolean
+  wecomAppConfigured: boolean
   appId: string
   appSecret: string
   templateId: string
@@ -25,6 +27,11 @@ export interface MedicationReminderConfig {
   fieldMap: ReminderFieldMap
   webhookUrl: string
   webhookType: 'auto' | 'wecom' | 'pushplus' | 'generic'
+  wecomCorpId: string
+  wecomAgentId: number
+  wecomSecret: string
+  wecomToUser: string
+  wecomApiBase: string
 }
 
 export interface Queryable {
@@ -55,9 +62,11 @@ export interface DispatchSummary {
   skippedNoChannel: number
   failed: number
   webhookSent?: number
+  wecomAppSent?: number
 }
 
 const OFFICIAL_WECHAT_API_BASE = 'https://api.weixin.qq.com'
+const OFFICIAL_WECOM_API_BASE = 'https://qyapi.weixin.qq.com'
 const DEFAULT_FIELD_MAP: ReminderFieldMap = {
   itemName: 'thing2',
   scheduledTime: 'time3',
@@ -170,12 +179,57 @@ export function buildWebhookPayload(
   }
 }
 
+function parseWecomApiBase(raw: string | undefined, env: NodeJS.ProcessEnv): string {
+  if (!raw) return OFFICIAL_WECOM_API_BASE
+  let parsed: URL
+  try {
+    parsed = new URL(raw)
+  } catch {
+    throw new Error('Invalid MI_WECOM_API_BASE')
+  }
+  const normalized = parsed.origin
+  if (normalized === OFFICIAL_WECOM_API_BASE) return normalized
+  const allowNonOfficial = env.NODE_ENV !== 'production'
+  const isLocalMock = parsed.protocol === 'http:' &&
+    (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost' || parsed.hostname === 'mock-wecom')
+  if (!allowNonOfficial || !isLocalMock) {
+    throw new Error('Invalid MI_WECOM_API_BASE')
+  }
+  return normalized
+}
+
+export function buildWecomAppPayload(
+  row: DueReminderRow,
+  config: MedicationReminderConfig,
+) {
+  const scheduledTime = formatWechatTime(row.scheduled_at, config.timeZone)
+  const itemName = truncateWechatThing(row.item_name, 40)
+  const patientName = truncateWechatThing(row.patient_name, 20)
+  // 普通微信通过企业微信「微信插件」接收应用消息时，text 类型兼容最好（markdown 在微信插件中不受支持）。
+  const content = [
+    '【小咪用药提醒】',
+    `药品：${itemName}`,
+    `服药人：${patientName}`,
+    `时间：${scheduledTime}`,
+    '提示：请按时服药并在小咪掌家记打卡',
+  ].join('\n')
+  return {
+    touser: config.wecomToUser || '@all',
+    msgtype: 'text',
+    agentid: config.wecomAgentId,
+    text: { content },
+    safe: 0,
+  }
+}
+
 export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): MedicationReminderConfig {
   const flag = env.MI_MED_REMINDER_ENABLED
   if (!flag || flag === '0') {
     return {
       enabled: false,
       configured: false,
+      subscribeConfigured: false,
+      wecomAppConfigured: false,
       appId: '',
       appSecret: '',
       templateId: '',
@@ -190,6 +244,11 @@ export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): Medication
       fieldMap: { ...DEFAULT_FIELD_MAP },
       webhookUrl: '',
       webhookType: 'auto',
+      wecomCorpId: '',
+      wecomAgentId: 0,
+      wecomSecret: '',
+      wecomToUser: '@all',
+      wecomApiBase: OFFICIAL_WECOM_API_BASE,
     }
   }
   if (flag !== '1') throw new Error('Invalid MI_MED_REMINDER_ENABLED')
@@ -199,14 +258,39 @@ export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): Medication
     throw new Error('Invalid MI_MED_REMINDER_TEMPLATE_ID')
   }
 
+  const webhookUrl = parseWebhookUrl(env.MI_MED_REMINDER_WEBHOOK_URL, env)
+  const webhookType = parseWebhookType(env.MI_MED_REMINDER_WEBHOOK_TYPE)
+
+  const wecomCorpId = (env.MI_WECOM_CORP_ID || '').trim()
+  const wecomAgentIdRaw = (env.MI_WECOM_AGENT_ID || '').trim()
+  const wecomSecret = (env.MI_WECOM_SECRET || '').trim()
+  const wecomToUser = (env.MI_WECOM_TO_USER || '@all').trim() || '@all'
+  const anyWecom = Boolean(wecomCorpId || wecomAgentIdRaw || wecomSecret)
+  let wecomAgentId = 0
+  if (anyWecom) {
+    if (!/^[A-Za-z0-9_-]{4,64}$/.test(wecomCorpId)) throw new Error('Invalid MI_WECOM_CORP_ID')
+    wecomAgentId = parsePositiveInt(wecomAgentIdRaw, 0, 1, 999_999_999, 'MI_WECOM_AGENT_ID')
+    if (wecomAgentId <= 0) throw new Error('Invalid MI_WECOM_AGENT_ID')
+    if (!/^[A-Za-z0-9_-]{16,128}$/.test(wecomSecret)) throw new Error('Invalid MI_WECOM_SECRET')
+    if (!/^(@all|[A-Za-z0-9_.-]+(\|[A-Za-z0-9_.-]+)*)$/.test(wecomToUser)) {
+      throw new Error('Invalid MI_WECOM_TO_USER')
+    }
+  }
+  const wecomAppConfigured = anyWecom
+
   const openidKeyHex = (env.MI_MED_REMINDER_OPENID_KEY || '').trim()
-  if (!/^[0-9a-f]{64}$/i.test(openidKeyHex)) {
+  const needsOpenidKey = Boolean(templateId) || (!wecomAppConfigured && !webhookUrl)
+  if (openidKeyHex && !/^[0-9a-f]{64}$/i.test(openidKeyHex)) {
+    throw new Error('Invalid MI_MED_REMINDER_OPENID_KEY')
+  }
+  if (needsOpenidKey && !openidKeyHex) {
     throw new Error('Invalid MI_MED_REMINDER_OPENID_KEY')
   }
 
   const appId = (env.MI_WECHAT_APP_ID || '').trim()
   const appSecret = (env.MI_WECHAT_APP_SECRET || '').trim()
-  const configured = Boolean(templateId && appId && appSecret)
+  const subscribeConfigured = Boolean(templateId && appId && appSecret && openidKeyHex)
+  const configured = Boolean(subscribeConfigured || wecomAppConfigured || webhookUrl)
 
   const stateRaw = (env.MI_MED_REMINDER_MINIPROGRAM_STATE || 'formal').trim()
   if (stateRaw !== 'developer' && stateRaw !== 'trial' && stateRaw !== 'formal') {
@@ -221,10 +305,12 @@ export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): Medication
   return {
     enabled: true,
     configured,
+    subscribeConfigured,
+    wecomAppConfigured,
     appId,
     appSecret,
     templateId,
-    openidKey: Buffer.from(openidKeyHex, 'hex'),
+    openidKey: openidKeyHex ? Buffer.from(openidKeyHex, 'hex') : null,
     apiBase: parseApiBase(env.MI_MED_REMINDER_API_BASE, env),
     timeoutMs: parsePositiveInt(env.MI_MED_REMINDER_TIMEOUT_MS, 3000, 200, 10_000, 'MI_MED_REMINDER_TIMEOUT_MS'),
     leadMinutes: parsePositiveInt(env.MI_MED_REMINDER_LEAD_MINUTES, 0, 0, 60, 'MI_MED_REMINDER_LEAD_MINUTES'),
@@ -233,8 +319,13 @@ export function readMedicationReminderConfig(env: NodeJS.ProcessEnv): Medication
     page,
     miniprogramState: stateRaw,
     fieldMap: parseFieldMap(env.MI_MED_REMINDER_FIELD_MAP),
-    webhookUrl: parseWebhookUrl(env.MI_MED_REMINDER_WEBHOOK_URL, env),
-    webhookType: parseWebhookType(env.MI_MED_REMINDER_WEBHOOK_TYPE),
+    webhookUrl,
+    webhookType,
+    wecomCorpId,
+    wecomAgentId,
+    wecomSecret,
+    wecomToUser,
+    wecomApiBase: parseWecomApiBase(env.MI_WECOM_API_BASE, env),
   }
 }
 
@@ -381,6 +472,58 @@ export function createStableTokenClient(
   }
 }
 
+export function createWecomTokenClient(
+  config: Pick<MedicationReminderConfig, 'wecomCorpId' | 'wecomSecret' | 'wecomApiBase' | 'timeoutMs'>,
+  fetchImpl: typeof fetch = fetch,
+  nowImpl: () => number = Date.now,
+) {
+  let cachedToken = ''
+  let expiresAt = 0
+  let inflight: Promise<string> | null = null
+
+  async function requestToken(): Promise<string> {
+    const url = new URL('/cgi-bin/gettoken', config.wecomApiBase)
+    url.search = new URLSearchParams({
+      corpid: config.wecomCorpId,
+      corpsecret: config.wecomSecret,
+    }).toString()
+    const response = await fetchImpl(url, {
+      method: 'GET',
+      redirect: 'error',
+      signal: AbortSignal.timeout(config.timeoutMs),
+    })
+    if (!response.ok) throw new Error(`wecom gettoken HTTP ${response.status}`)
+    const body = await response.json() as { access_token?: unknown; expires_in?: unknown; errcode?: unknown }
+    if (typeof body.access_token !== 'string' || !body.access_token || (typeof body.errcode === 'number' && body.errcode !== 0)) {
+      throw new Error(`wecom gettoken rejected (${String(body.errcode ?? 'unknown')})`)
+    }
+    const ttlSeconds = typeof body.expires_in === 'number' && body.expires_in > 360 ? body.expires_in : 7200
+    cachedToken = body.access_token
+    expiresAt = nowImpl() + (ttlSeconds - 300) * 1000
+    return cachedToken
+  }
+
+  return {
+    async getToken(forceRefresh = false): Promise<string> {
+      if (!forceRefresh && cachedToken && nowImpl() < expiresAt) return cachedToken
+      if (forceRefresh) {
+        cachedToken = ''
+        expiresAt = 0
+      }
+      if (!inflight) {
+        inflight = requestToken().finally(() => {
+          inflight = null
+        })
+      }
+      return inflight
+    },
+    invalidate() {
+      cachedToken = ''
+      expiresAt = 0
+    },
+  }
+}
+
 export function createMedicationReminderService(
   db: Queryable,
   config: MedicationReminderConfig,
@@ -390,6 +533,7 @@ export function createMedicationReminderService(
   const nowImpl = options.nowImpl ?? Date.now
   const logWarn = options.logWarn ?? (() => {})
   const tokenClient = createStableTokenClient(config, fetchImpl, nowImpl)
+  const wecomTokenClient = createWecomTokenClient(config, fetchImpl, nowImpl)
 
   async function sendWechatMessage(payload: ReturnType<typeof buildSubscribePayload>): Promise<{ ok: boolean; errcode: number }> {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -459,9 +603,71 @@ export function createMedicationReminderService(
     }
   }
 
+  async function sendWecomAppMessage(row: DueReminderRow): Promise<boolean> {
+    if (!config.wecomAppConfigured) return false
+    const claim = await db.query(
+      `INSERT INTO mi_local.medication_reminder_deliveries
+         (dose_id, recipient_user_id, recipient_role, template_id, status)
+       VALUES ($1, '__wecom_app__', 'admin', 'wecom_app', 'sending')
+       ON CONFLICT (dose_id, recipient_user_id) DO NOTHING
+       RETURNING id`,
+      [row.dose_id],
+    )
+    if (!claim.rows.length) return false
+    const deliveryId = claim.rows[0].id
+    const payload = buildWecomAppPayload(row, config)
+    try {
+      let lastErrcode = -1
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const token = await wecomTokenClient.getToken(attempt === 1)
+        const url = new URL('/cgi-bin/message/send', config.wecomApiBase)
+        url.search = new URLSearchParams({ access_token: token }).toString()
+        const response = await fetchImpl(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+          redirect: 'error',
+          signal: AbortSignal.timeout(config.timeoutMs),
+        })
+        if (!response.ok) {
+          lastErrcode = -response.status
+          break
+        }
+        const body = await response.json() as { errcode?: unknown }
+        const errcode = typeof body.errcode === 'number' ? body.errcode : -1
+        if (errcode === 0) {
+          await db.query(
+            "UPDATE mi_local.medication_reminder_deliveries SET status = 'sent', wechat_errcode = 0, sent_at = now() WHERE id = $1",
+            [deliveryId],
+          )
+          return true
+        }
+        lastErrcode = errcode
+        if ((errcode === 40001 || errcode === 40014 || errcode === 42001) && attempt === 0) {
+          wecomTokenClient.invalidate()
+          continue
+        }
+        break
+      }
+      await db.query(
+        "UPDATE mi_local.medication_reminder_deliveries SET status = 'failed', wechat_errcode = $2 WHERE id = $1",
+        [deliveryId, lastErrcode],
+      )
+      logWarn(`Medication reminder wecom_app failed dose=${row.dose_id} errcode=${lastErrcode}`)
+      return false
+    } catch {
+      await db.query(
+        "UPDATE mi_local.medication_reminder_deliveries SET status = 'failed', wechat_errcode = -1 WHERE id = $1",
+        [deliveryId],
+      )
+      logWarn(`Medication reminder wecom_app error dose=${row.dose_id}`)
+      return false
+    }
+  }
+
   async function dispatchDueReminders(): Promise<DispatchSummary> {
-    const summary: DispatchSummary = { scanned: 0, sent: 0, skippedNoQuota: 0, skippedNoChannel: 0, failed: 0, webhookSent: 0 }
-    if (!config.enabled || !config.configured || !config.openidKey) return summary
+    const summary: DispatchSummary = { scanned: 0, sent: 0, skippedNoQuota: 0, skippedNoChannel: 0, failed: 0, webhookSent: 0, wecomAppSent: 0 }
+    if (!config.enabled || !config.configured) return summary
 
     const { rows } = await db.query(
       'SELECT dose_id, household_id, plan_id, scheduled_at, item_name, patient_name, recipient_user_id, recipient_role FROM mi_local.find_due_medication_reminders($1, $2)',
@@ -469,15 +675,19 @@ export function createMedicationReminderService(
     )
     summary.scanned = rows.length
 
+    const wecomHandledDoses = new Set<string>()
     const webhookHandledDoses = new Set<string>()
     for (const row of rows as DueReminderRow[]) {
-      if (config.webhookUrl) {
-        const doseKey = String(row.dose_id)
-        if (!webhookHandledDoses.has(doseKey)) {
-          webhookHandledDoses.add(doseKey)
-          if (await sendWebhook(row)) summary.webhookSent = (summary.webhookSent || 0) + 1
-        }
+      const doseKey = String(row.dose_id)
+      if (config.wecomAppConfigured && !wecomHandledDoses.has(doseKey)) {
+        wecomHandledDoses.add(doseKey)
+        if (await sendWecomAppMessage(row)) summary.wecomAppSent = (summary.wecomAppSent || 0) + 1
       }
+      if (config.webhookUrl && !webhookHandledDoses.has(doseKey)) {
+        webhookHandledDoses.add(doseKey)
+        if (await sendWebhook(row)) summary.webhookSent = (summary.webhookSent || 0) + 1
+      }
+      if (!config.subscribeConfigured || !config.openidKey) continue
       const claim = await db.query(
         `INSERT INTO mi_local.medication_reminder_deliveries
            (dose_id, recipient_user_id, recipient_role, template_id, status)
@@ -601,10 +811,11 @@ export function registerMedicationReminders(
   api.get('/reminders/medication/status', async (request, reply) => {
     if (!await authorize(request)) return reply.code(401).send({ code: 'AUTH_REQUIRED', message: '请重新登录' })
     const userId = (request.user as { sub: string }).sub
-    if (!config.enabled || !config.configured) {
+    if (!config.enabled || !config.subscribeConfigured) {
       return {
         enabled: config.enabled,
         configured: false,
+        wecomAppConfigured: config.wecomAppConfigured,
         templateId: '',
         remainingCount: 0,
         hasPushChannel: false,
@@ -633,6 +844,7 @@ export function registerMedicationReminders(
       return {
         enabled: true,
         configured: true,
+        wecomAppConfigured: config.wecomAppConfigured,
         templateId: config.templateId,
         remainingCount: Number(subRes.rows[0]?.remaining_count || 0),
         hasPushChannel: channelRes.rows.length > 0,
@@ -647,7 +859,7 @@ export function registerMedicationReminders(
     bodyLimit: 1024,
   }, async (request, reply) => {
     if (!await authorize(request)) return reply.code(401).send({ code: 'AUTH_REQUIRED', message: '请重新登录' })
-    if (!config.enabled || !config.configured) {
+    if (!config.enabled || !config.subscribeConfigured) {
       return reply.code(409).send({ code: 'REMINDER_NOT_CONFIGURED', message: '微信用药提醒尚未配置模板' })
     }
     const templateId = typeof request.body?.templateId === 'string' ? request.body.templateId.trim() : ''

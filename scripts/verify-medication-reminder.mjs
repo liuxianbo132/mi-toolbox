@@ -28,6 +28,7 @@ async function main() {
     formatWechatTime,
     buildSubscribePayload,
     buildWebhookPayload,
+    buildWecomAppPayload,
     createMedicationReminderService,
     registerMedicationReminders,
   } = mod
@@ -445,7 +446,94 @@ async function main() {
   assert.equal(wh2.webhookSent, 0)
   assert.equal(webhookHits.length, 1)
 
-  console.log('PASS medication-reminder verification (SQL21, AES-GCM, template 4471, cross-day TZ, 45009/43101/40001, concurrent idempotency, HTTP +1 guard, mini subscribe, silent renewal, calendar & webhook)')
+  // 7. 企业微信自建应用（微信插件普通微信永久提醒）：无需小程序模板 ID / OpenID 密钥即可独立调度，42001 自动刷新 token，且同场次幂等
+  assert.throws(() => readMedicationReminderConfig({
+    MI_MED_REMINDER_ENABLED: '1',
+    MI_WECOM_CORP_ID: 'ww1234567890abcdef',
+  }), /MI_WECOM_AGENT_ID/)
+
+  const wecomAppCfg = readMedicationReminderConfig({
+    MI_MED_REMINDER_ENABLED: '1',
+    MI_WECOM_CORP_ID: 'ww1234567890abcdef',
+    MI_WECOM_AGENT_ID: '1000002',
+    MI_WECOM_SECRET: 'wecom_secret_0123456789abcdef',
+    MI_WECOM_TO_USER: '@all',
+    MI_WECOM_API_BASE: 'http://127.0.0.1:3011',
+  })
+  assert.equal(wecomAppCfg.enabled, true)
+  assert.equal(wecomAppCfg.configured, true)
+  assert.equal(wecomAppCfg.subscribeConfigured, false)
+  assert.equal(wecomAppCfg.wecomAppConfigured, true)
+  assert.equal(wecomAppCfg.openidKey, null)
+
+  const appPayload = buildWecomAppPayload(dueRows[0], wecomAppCfg)
+  assert.equal(appPayload.msgtype, 'text', '微信插件普通微信需使用 text 消息类型')
+  assert.equal(appPayload.agentid, 1000002)
+  assert.equal(appPayload.touser, '@all')
+  assert.match(appPayload.text.content, /维生素D/)
+  assert.match(appPayload.text.content, /小明/)
+  assert.match(appPayload.text.content, /2026年12月16日 08:30/)
+
+  let wecomTokenFetches = 0
+  const wecomAppSentPayloads = []
+  const wecomDeliveries = new Map()
+  let nextWecomId = 1
+  const wecomFakeDb = {
+    async query(sql, params = []) {
+      if (sql.includes('find_due_medication_reminders')) {
+        return { rows: [dueRows[0], dueRows[1]], rowCount: 2 } // 同一 dose_id=201 的两个角色行，只应发 1 次应用消息
+      }
+      if (sql.includes('INSERT INTO mi_local.medication_reminder_deliveries')) {
+        const key = `${params[0]}:__wecom_app__`
+        if (wecomDeliveries.has(key)) return { rows: [], rowCount: 0 }
+        const id = nextWecomId++
+        wecomDeliveries.set(key, { id, status: 'sending', errcode: null })
+        return { rows: [{ id }], rowCount: 1 }
+      }
+      if (sql.includes('UPDATE mi_local.medication_reminder_deliveries')) {
+        for (const rec of wecomDeliveries.values()) {
+          if (rec.id === params[0]) {
+            rec.status = sql.includes("status = 'sent'") ? 'sent' : 'failed'
+            rec.errcode = sql.includes('wechat_errcode = 0') ? 0 : params[1]
+          }
+        }
+        return { rows: [], rowCount: 1 }
+      }
+      throw new Error('Unexpected SQL in wecomFakeDb: ' + sql)
+    },
+  }
+
+  const wecomAppService = createMedicationReminderService(wecomFakeDb, wecomAppCfg, {
+    fetchImpl: async (input, init) => {
+      const url = new URL(String(input))
+      if (url.pathname === '/cgi-bin/gettoken') {
+        wecomTokenFetches++
+        return new Response(JSON.stringify({ errcode: 0, access_token: `wecom_tok_${wecomTokenFetches}`, expires_in: 7200 }), { status: 200 })
+      }
+      if (url.pathname === '/cgi-bin/message/send') {
+        const tok = url.searchParams.get('access_token')
+        if (tok === 'wecom_tok_1') {
+          return new Response(JSON.stringify({ errcode: 42001, errmsg: 'access_token expired' }), { status: 200 })
+        }
+        wecomAppSentPayloads.push(JSON.parse(init.body))
+        return new Response(JSON.stringify({ errcode: 0, errmsg: 'ok' }), { status: 200 })
+      }
+      throw new Error('Unexpected WeCom URL: ' + url.href)
+    },
+  })
+
+  const wc1 = await wecomAppService.dispatchDueReminders()
+  assert.equal(wc1.wecomAppSent, 1)
+  assert.equal(wc1.sent, 0)
+  assert.equal(wecomTokenFetches, 2, '42001 过期应自动刷新一次 token')
+  assert.equal(wecomAppSentPayloads.length, 1, '同一 dose_id 多个收件角色行仅发送 1 次企业微信应用消息')
+  assert.equal(wecomDeliveries.get('201:__wecom_app__').status, 'sent')
+
+  const wc2 = await wecomAppService.dispatchDueReminders()
+  assert.equal(wc2.wecomAppSent, 0, '重复调度必须幂等不重发')
+  assert.equal(wecomAppSentPayloads.length, 1)
+
+  console.log('PASS medication-reminder verification (SQL21, AES-GCM, template 4471, cross-day TZ, 45009/43101/40001, concurrent idempotency, HTTP +1 guard, mini subscribe, silent renewal, calendar, webhook & wecom_app)')
 }
 
 main().catch((error) => {

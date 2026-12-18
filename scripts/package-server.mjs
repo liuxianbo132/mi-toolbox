@@ -44,7 +44,10 @@ add('.env.example',[
   'MI_FT_PROJECT=mi-family-trial-new','MI_FT_API_PORT=45510','MI_FT_API_IMAGE=mi-codex:rc6',
   'MI_FT_DB_PASSWORD=','MI_FT_REST_PASSWORD=','MI_FT_JOBS_PASSWORD=','MI_FT_JWT_SECRET=',
   'MI_WECHAT_LOGIN_ENABLED=0','MI_WECHAT_DB_PASSWORD=','MI_WECHAT_APP_ID=','MI_WECHAT_APP_SECRET=',
-  'MI_WECHAT_IDENTITY_HMAC_KEY=','MI_WECHAT_TIMEOUT_MS=5000',''].join('\n'))
+  'MI_WECHAT_IDENTITY_HMAC_KEY=','MI_WECHAT_TIMEOUT_MS=5000',
+  'MI_VISION_PROVIDER=','MI_VISION_API_KEY=','MI_VISION_BASE_URL=','MI_VISION_MODEL=',
+  'MI_VISION_OCR_MODEL=','MI_VISION_ALLOWED_MODELS=','MI_VISION_TIMEOUT_MS=25000',
+  'MI_VISION_ENABLE_THINKING=0',''].join('\n'))
 const version=execFileSync('git',['rev-parse','--short=12','HEAD'],{encoding:'utf8'}).trim()+'-rc6-'+sha(hashes.join('')).slice(0,12)
 add('RELEASE',version+'\n')
 writeFileSync(join(target,'SHA256SUMS'),hashes.join(''),{flag:'wx'})

@@ -152,8 +152,12 @@ async function main() {
   await page3.onRecognize()
   assert.equal(page3.data.name, '已有名称', '识别失败不得清空已有手动输入')
   assert.equal(page3.data.recognizeBannerTone, 'warn')
-  assert.match(page3.data.recognizeBanner, /暂未接入密钥/)
-  assert.equal(toasts.at(-1), '拍照识别服务暂未接入密钥，请手动填写')
+  assert.equal(page3.data.recognizeBanner, '拍照识别暂不可用，请手动填写')
+  assert.equal(page3.data.visionEnabled, false)
+  assert.deepEqual(toasts, [], '已有横幅时不再用弹窗遮挡表单')
+  const retryPage = loadItemForm({})
+  retryPage.applyRecognizeResult({ code: 'VISION_TIMEOUT', error: '识别超时，请重试' })
+  assert.equal(retryPage.data.visionEnabled, true, '临时超时允许重试')
 
   // 6. 后端双协议 AI 识图配置与清洗函数校验
   const visionServer = await import('../server/dist/vision.js')

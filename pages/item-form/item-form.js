@@ -412,11 +412,12 @@ Page({
   applyRecognizeResult(res) {
     if (!res || res.error === '') return // 用户取消
     if (res.error) {
+      const unavailable = res.code === 'VISION_NOT_CONFIGURED' || res.code === 'VISION_QUOTA_STOPPED'
       this.setData({
-        recognizeBanner: res.error,
+        recognizeBanner: unavailable ? '拍照识别暂不可用，请手动填写' : res.error,
         recognizeBannerTone: 'warn',
+        visionEnabled: !unavailable && cloud.visionEnabled !== false,
       })
-      wx.showToast({ title: res.error, icon: 'none' })
       return
     }
     const d = res.data || {}

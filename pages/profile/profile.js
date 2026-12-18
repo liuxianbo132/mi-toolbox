@@ -239,7 +239,7 @@ Page({
       const now = new Date()
       const isJson = kind === 'json'
       const suffix = dateStamp(now) + '-' + now.getTime()
-      const fileName = isJson ? '小咪工具箱备份-' + suffix + '.json' : '小咪工具箱物品-' + suffix + '.csv'
+      const fileName = isJson ? '小咪掌家记备份-' + suffix + '.json' : '小咪掌家记物品-' + suffix + '.csv'
       const content = isJson ? JSON.stringify(result.json, null, 2) : result.itemsCsv
       wx.hideLoading()
       const share = await writeAndShare(fileName, content)
