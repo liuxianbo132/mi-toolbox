@@ -111,6 +111,7 @@
   display: -webkit-box;
   overflow: hidden;
   line-height: 1.24;
+  min-height: 2.48em;
   max-height: 2.48em;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -162,7 +163,7 @@
 .inventory-v3.large-text .inv-family, .inventory-v3.large-text .inv-category,
 .inventory-v3.large-text .inv-status, .inventory-v3.large-text .inv-filter { font-size: 29rpx; }
 .inventory-v3.large-text .inv-grid { grid-template-columns: minmax(0, 1fr); }
-.inventory-v3.large-text .inv-card-name { font-size: 36rpx; padding-right: 70rpx; }
+.inventory-v3.large-text .inv-card-name { font-size: 36rpx; padding-right: 70rpx; min-height: auto; }
 .inventory-v3.large-text .inv-card-meta, .inventory-v3.large-text .inv-badge,
 .inventory-v3.large-text .inv-note, .inventory-v3.large-text .inv-summary { font-size: 28rpx; }
 .inventory-v3.large-text .inv-product { width: 130rpx; height: 120rpx; }

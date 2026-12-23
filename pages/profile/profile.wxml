@@ -2,7 +2,7 @@
   <view class="setting-row preference-row">
     <view class="setting-main">
       <view class="preference-title">长辈关怀模式（大字极简视图）</view>
-      <view class="preference-hint">放大字号、去横向滑动、聚焦吃药与过期提醒</view>
+      <view class="preference-hint">大字极简视图，聚焦吃药与过期提醒</view>
       <view wx:if="{{largeText}}" class="care-mode-status">已开启 · 关闭开关可一键切回标准版</view>
     </view>
     <switch checked="{{largeText}}" color="#1b632e" aria-label="长辈关怀模式（大字极简视图）" bindchange="onlargetextchange" />

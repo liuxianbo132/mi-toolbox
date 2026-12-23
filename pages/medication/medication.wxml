@@ -121,7 +121,7 @@
           <button class="care-fold-btn care-family-toggle" bindtap="toggleFamilyManage" hover-class="row-hover" aria-expanded="{{showFamilyManage}}">
             <view class="care-fold-copy">
               <text class="care-fold-title">家人协助管理</text>
-              <text class="care-fold-hint">新建计划、管理历史计划、依从性报告与提醒设置</text>
+              <text class="care-fold-hint">计划管理、依从性报告与提醒设置</text>
             </view>
             <text class="care-fold-state">{{showFamilyManage ? '收起' : '展开'}}</text>
           </button>
