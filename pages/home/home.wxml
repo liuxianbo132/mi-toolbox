@@ -35,6 +35,108 @@
   </view>
 
   <view wx:else class="home-board">
+    <block wx:if="{{largeText}}">
+      <view class="care-home-head">
+        <view class="care-home-head-copy">
+          <button class="home-control care-family-btn" bindtap="goprofile" aria-label="{{household.name}}，前往家庭管理">
+            <text class="home-family-name">{{household.name}}</text>
+            <text aria-hidden="true">›</text>
+          </button>
+          <view class="care-greeting">{{greeting}}</view>
+          <view class="care-welcome">小咪帮你看家 · 长辈关怀版</view>
+        </view>
+        <image class="care-head-cat" src="/assets/illustrations/v3/mascot/home-welcome-wave.png" mode="aspectFit" aria-hidden="true" />
+      </view>
+
+      <view wx:if="{{medicationSummaryState === 'ready' && missedToday > 0}}" class="care-alert-card care-alert-expired care-missed-banner">
+        <view class="care-card-badge care-badge-red">
+          <image class="care-badge-icon" src="/assets/icons/alertCircle-red.svg" mode="aspectFit" aria-hidden="true" />
+          <text>漏服提醒</text>
+        </view>
+        <view class="care-card-title">今日有 {{missedToday}}{{medicationLimited ? '+' : ''}} 次记为漏服</view>
+        <button class="home-control btn-danger care-full-btn" bindtap="gomedication" hover-class="home-pressed">查看漏服记录</button>
+      </view>
+
+      <view class="care-med-card">
+        <view class="care-card-badge care-badge-green">
+          <image class="care-badge-icon" src="/assets/icons/clock.svg" mode="aspectFit" aria-hidden="true" />
+          <text>今日吃药</text>
+        </view>
+        <view class="care-card-title">
+          <text wx:if="{{medicationSummaryState === 'loading'}}">正在读取今日吃药安排…</text>
+          <text wx:elif="{{medicationSummaryState !== 'ready'}}">今日吃药安排</text>
+          <text wx:elif="{{todayDoseTotal === 0}}">今天没有要吃的药</text>
+          <text wx:elif="{{pendingToday > 0}}">还有 {{pendingToday}} 次待服药</text>
+          <text wx:elif="{{missedToday > 0}}">今日已服 {{takenToday}} / 共 {{todayDoseTotal}} 次</text>
+          <text wx:else>今天 {{todayDoseTotal}} 次药已全部吃完</text>
+        </view>
+        <view wx:if="{{medicationSummaryState === 'ready' && todayDoseTotal > 0}}" class="care-card-sub">
+          已服 {{takenToday}} 次 · 共 {{todayDoseTotal}}{{medicationLimited ? '+' : ''}} 次
+        </view>
+        <button class="home-control btn-primary care-full-btn" bindtap="gomedication" hover-class="home-pressed">
+          {{pendingToday > 0 ? '去吃药打卡' : '查看今日用药'}}
+        </button>
+      </view>
+
+      <view class="care-section-head">
+        <view class="care-section-title">
+          <image class="care-section-icon" src="/assets/icons/calendar-amber.svg" mode="aspectFit" aria-hidden="true" />
+          <text>过期与临期提醒</text>
+        </view>
+        <text wx:if="{{urgentState === 'ready'}}" class="care-section-count">{{urgentTotalCount}}{{urgentLimited ? '+' : ''}} 项</text>
+      </view>
+
+      <button wx:if="{{urgentState === 'error'}}" class="home-control care-state-card" bindtap="retryurgent" hover-class="home-pressed">
+        库存读取失败，点此重试
+      </button>
+      <view wx:elif="{{urgentState === 'loading'}}" class="care-state-card">正在读取过期与临期物品…</view>
+      <view wx:elif="{{!urgentRows.length}}" class="care-alert-card care-alert-safe">
+        <view class="care-card-badge care-badge-green">
+          <image class="care-badge-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true" />
+          <text>状态良好</text>
+        </view>
+        <view class="care-card-title">家里暂无过期或临期物品</view>
+      </view>
+      <view wx:else class="care-alert-list">
+        <button wx:for="{{urgentRows}}" wx:key="id" class="home-control care-alert-card care-alert-{{item.level}}" data-id="{{item.itemId}}" bindtap="godetail" hover-class="home-pressed" aria-label="{{item.level === 'expired' ? '已过期' : '即将到期'}}，{{item.name}}，{{item.daysLabel}}">
+          <view class="care-alert-top">
+            <view class="care-card-badge {{item.level === 'expired' ? 'care-badge-red' : 'care-badge-amber'}}">
+              <image class="care-badge-icon" src="{{item.level === 'expired' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/alertCircle.svg'}}" mode="aspectFit" aria-hidden="true" />
+              <text>{{item.level === 'expired' ? '已过期 · 请勿使用' : '临期提醒 · 尽快用完'}}</text>
+            </view>
+          </view>
+          <view class="care-alert-body">
+            <image class="care-alert-product" src="{{item.illustration}}" mode="aspectFit" aria-hidden="true" />
+            <view class="care-alert-copy">
+              <view class="care-alert-name">{{item.name}}</view>
+              <view class="care-alert-days care-alert-days-{{item.level}}">{{item.daysLabel}}</view>
+            </view>
+            <text class="home-arrow" aria-hidden="true">›</text>
+          </view>
+        </button>
+        <button wx:if="{{urgentHasMore}}" class="home-control btn-ghost care-full-btn" bindtap="loadmoreurgent" hover-class="home-pressed">
+          展开更多提醒（已显示 {{urgentRows.length}} / {{urgentTotalCount}}）
+        </button>
+      </view>
+
+      <view class="care-inventory-card">
+        <view class="care-card-title">家庭全部库存</view>
+        <view wx:if="{{urgentState === 'ready'}}" class="care-card-sub">
+          已过期 {{stats.expired}} · 需留意 {{stats.danger + stats.warn}} · 正常 {{stats.safe}}{{urgentLimited ? '+' : ''}}
+        </view>
+        <view wx:if="{{urgentState === 'ready' && undatedCount > 0}}" class="care-card-sub">
+          另有 {{undatedCount}} 个批次未登记到期日
+        </view>
+        <button class="home-control btn-ghost care-full-btn" data-filter="all" bindtap="goinventory" hover-class="home-pressed">
+          查看全部库存
+        </button>
+        <button wx:if="{{restockCount > 0 || restockState === 'limited' || restockState === 'error' || restockState === 'partial'}}" class="home-control btn-warn care-full-btn" data-filter="low" bindtap="goinventory" hover-class="home-pressed">
+          待补货物品：{{restockCount > 0 ? restockCount + ' 种' + (restockState === 'partial' ? '（部分待核对）' : '') : '查看库存'}}
+        </button>
+      </view>
+    </block>
+
+    <block wx:else>
     <view class="home-hero">
       <view class="home-hero-copy">
         <button class="home-control home-family" bindtap="goprofile" aria-label="{{household.name}}，前往家庭管理"><text class="home-family-name">{{household.name}}</text><text aria-hidden="true">›</text></button>
@@ -92,6 +194,7 @@
       <text class="home-restock-label">{{restockCount > 0 ? restockCount + ' 种' + (restockState === 'partial' ? '（部分待核对）' : '') : '查看库存'}}</text>
       <text class="home-arrow" aria-hidden="true">›</text>
     </button>
+    </block>
   </view>
   <add-item-sheet visible="{{addSheetOpen}}" large-text="{{largeText}}" theme-class="{{themeClass || 'theme-light'}}" bind:close="closeAddSheet" />
 </view>

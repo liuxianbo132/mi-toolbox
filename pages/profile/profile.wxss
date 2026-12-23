@@ -73,6 +73,13 @@
 .preference-row { justify-content: space-between; }
 .preference-title { font-size: var(--font-md); font-weight: 500; }
 .preference-hint, .member-meta { margin-top: 4rpx; color: var(--color-text-2); font-size: var(--font-sm); line-height: 1.45; }
+.care-mode-status {
+  margin-top: 8rpx;
+  color: var(--color-primary-ink);
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
 
 /* 三态主题：分段控件，整行可读屏，选中态用主色浅底 + 深色文字，深浅主题都有足够对比度 */
 .setting-column { flex-direction: column; align-items: stretch; }

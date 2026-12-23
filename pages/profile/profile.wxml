@@ -1,10 +1,11 @@
 <template name="local-preferences">
   <view class="setting-row preference-row">
     <view class="setting-main">
-      <view class="preference-title">大字模式</view>
-      <view class="preference-hint">放大文字和按钮 · 仅此设备</view>
+      <view class="preference-title">长辈关怀模式（大字极简视图）</view>
+      <view class="preference-hint">放大字号、去横向滑动、聚焦吃药与过期提醒</view>
+      <view wx:if="{{largeText}}" class="care-mode-status">已开启 · 关闭开关可一键切回标准版</view>
     </view>
-    <switch checked="{{largeText}}" color="#307041" aria-label="大字模式" bindchange="onlargetextchange" />
+    <switch checked="{{largeText}}" color="#1b632e" aria-label="长辈关怀模式（大字极简视图）" bindchange="onlargetextchange" />
   </view>
   <view class="setting-row setting-column">
     <view class="setting-main">

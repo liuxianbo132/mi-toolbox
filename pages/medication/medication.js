@@ -9,6 +9,7 @@ const {
   addMedicationPlanToPhoneCalendar,
 } = require('../../utils/subscribe')
 const theme = require('../../utils/theme')
+const { triggerCareHaptic } = require('../../utils/care-mode')
 
 const FREQ_LABEL = { daily: '每天', alternate_day: '隔天' }
 const PLAN_STATUS_LABEL = { active: '进行中', finished: '已结束', cancelled: '已取消' }
@@ -36,6 +37,10 @@ Page({
     householdId: null,
     todayText: '',
     timeline: [],
+    careActiveDoses: [],
+    careTakenDoses: [],
+    showTakenInCare: false,
+    showFamilyManage: false,
     activePlans: [],
     historyPlans: [],
     loadState: 'loading',
@@ -223,7 +228,18 @@ Page({
         else historyPlans.push(view)
       })
 
-      this.setData({ loadState: 'ready', allergyState, timeline, activePlans, historyPlans, progress })
+      const careActiveDoses = timeline.filter((d) => d.status === 'pending' || d.status === 'missed')
+      const careTakenDoses = timeline.filter((d) => d.status === 'taken')
+      this.setData({
+        loadState: 'ready',
+        allergyState,
+        timeline,
+        careActiveDoses,
+        careTakenDoses,
+        activePlans,
+        historyPlans,
+        progress,
+      })
       this.refreshReminderStatus(requestId)
     } catch (e) {
       if (requestId !== this.loadId) return
@@ -290,6 +306,7 @@ Page({
     if (this.data.loadState !== 'ready' || this.data.doseBusyId !== null) return
     const dose = this.data.timeline.find((d) => d.id === id)
     if (!dose || !dose.canConfirm) return
+    triggerCareHaptic(this.data.largeText, 'medium')
     // 仅当用户已勾选微信“总是保持以上选择”时，打卡顺手无感续订 1 次，零弹窗打扰。
     if (this.reminderAlwaysAccepted && this.data.reminderConfigured && this.data.reminderHasChannel && this.data.reminderTemplateId) {
       askMedicationSubscribe(cloud, this.data.reminderTemplateId).then((res) => {
@@ -332,6 +349,7 @@ Page({
       })
       if (error) throw error
       if (data === 'ok') {
+        triggerCareHaptic(this.data.largeText, 'medium')
         wx.showToast({ title: targetStatus === 'taken' ? '已确认服药' : '已标记漏服', icon: 'success' })
       } else {
         wx.showToast({ title: RPC_ERRORS[data] || '暂时无法更新打卡', icon: 'none' })
@@ -357,7 +375,18 @@ Page({
   },
 
   toggleHistory() {
+    triggerCareHaptic(this.data.largeText, 'light')
     this.setData({ showHistory: !this.data.showHistory })
+  },
+
+  toggleTakenInCare() {
+    triggerCareHaptic(this.data.largeText, 'light')
+    this.setData({ showTakenInCare: !this.data.showTakenInCare })
+  },
+
+  toggleFamilyManage() {
+    triggerCareHaptic(this.data.largeText, 'light')
+    this.setData({ showFamilyManage: !this.data.showFamilyManage })
   },
 
   openPlanActions(e) {

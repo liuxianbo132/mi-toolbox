@@ -1,5 +1,6 @@
 const { cloud } = require('./utils/cloud')
 const theme = require('./utils/theme')
+const careMode = require('./utils/care-mode')
 
 App({
   sessionPromise: null,
@@ -7,13 +8,15 @@ App({
   storedUserId: '',
   nicknameUserId: '',
   globalData: {
-    largeText: wx.getStorageSync('mi_large_text_v1') === 'large',
+    largeText: careMode.readStoredCareMode(),
+    careModeAutoDetected: false,
     myNickname: '',
     themeMode: 'system',
     theme: 'light',
   },
 
   onLaunch() {
+    this.initCareMode()
     this.initTheme()
     cloud.auth.onAuthStateChange((event, session) => {
       const uid = session && session.user && session.user.id
@@ -106,9 +109,15 @@ App({
     }
   },
 
+  initCareMode() {
+    const resolved = careMode.resolveInitialCareMode()
+    this.globalData.largeText = resolved.enabled
+    this.globalData.careModeAutoDetected = resolved.autoDetected
+  },
+
   setLargeText(enabled) {
-    this.globalData.largeText = !!enabled
-    wx.setStorageSync('mi_large_text_v1', enabled ? 'large' : 'standard')
+    this.globalData.largeText = careMode.writeManualCareMode(enabled)
+    this.globalData.careModeAutoDetected = false
   },
 
   ensureSession() {

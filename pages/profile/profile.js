@@ -1,6 +1,7 @@
 const { cloud } = require('../../utils/cloud')
 const { buildFamilyExport, writeAndShare } = require('../../utils/export')
 const theme = require('../../utils/theme')
+const { triggerCareHaptic } = require('../../utils/care-mode')
 
 function dateStamp(date) {
   const part = (n) => String(n).padStart(2, '0')
@@ -48,12 +49,14 @@ Page({
   onthemodechange(e) {
     const mode = e.currentTarget.dataset.value
     if (theme.THEME_MODES.indexOf(mode) < 0 || mode === this.data.themeMode) return
+    triggerCareHaptic(this.data.largeText, 'light')
     getApp().setThemeMode(mode)
     this.setData({ themeMode: mode })
   },
 
   onlargetextchange(e) {
     const enabled = !!e.detail.value
+    triggerCareHaptic(true, 'medium')
     getApp().setLargeText(enabled)
     this.setData({ largeText: enabled })
     const tabBar = this.getTabBar && this.getTabBar()

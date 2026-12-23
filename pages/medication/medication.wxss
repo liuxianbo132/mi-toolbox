@@ -216,3 +216,195 @@
   background: #331f1e;
   box-shadow: inset 4rpx 0 0 var(--color-red);
 }
+
+/* ===== 长辈关怀模式（P1 用药极简打卡 + 112rpx 防手抖全宽按钮 + 家人协助折叠区） ===== */
+.large-text .task-progress.v3-hero {
+  background: var(--color-card);
+  border: 2rpx solid var(--color-border);
+}
+
+.care-empty-card {
+  border: 2rpx solid var(--color-border);
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.care-dose-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.care-dose-card {
+  padding: 28rpx;
+  border-radius: 28rpx;
+  background: var(--color-card);
+  border: 2rpx solid var(--color-border);
+}
+
+.care-dose-pending { border-left: 14rpx solid var(--color-amber); }
+.care-dose-missed { border-left: 14rpx solid var(--color-red); }
+.care-dose-done { border-left: 14rpx solid var(--color-green); }
+
+.care-dose-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.care-dose-time {
+  color: var(--color-text-1);
+  font-size: 46rpx;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.care-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.care-pill-icon { width: 30rpx; height: 30rpx; flex: none; }
+.care-pill-red { background: var(--color-red-bg); color: var(--color-red); border: 2rpx solid var(--color-red); }
+.care-pill-amber { background: var(--color-amber-bg); color: var(--color-amber); border: 2rpx solid var(--color-amber); }
+.care-pill-green { background: var(--color-green-bg); color: var(--color-green); border: 2rpx solid var(--color-green); }
+
+.care-dose-body {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-top: 20rpx;
+}
+
+.care-dose-illu {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 16rpx;
+  background: var(--color-bg);
+  flex: none;
+}
+
+.care-dose-info { flex: 1; min-width: 0; }
+.care-dose-name {
+  color: var(--color-text-1);
+  font-size: 40rpx;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.care-dose-member,
+.care-dose-note {
+  margin-top: 8rpx;
+  color: var(--color-text-2);
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.care-conflict-box {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.care-conflict-red { background: var(--color-red-bg); color: var(--color-red); border: 2rpx solid var(--color-red); }
+.care-conflict-amber { background: var(--color-amber-bg); color: var(--color-amber); border: 2rpx solid var(--color-amber); }
+
+/* 物理隔离操作区，避免手抖误触 */
+.care-dose-action {
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid var(--color-border);
+}
+
+.care-confirm-btn {
+  width: 100% !important;
+  min-height: 112rpx;
+  margin: 0 !important;
+  font-size: 38rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+}
+
+.care-secondary-btn {
+  width: 100% !important;
+  min-height: 104rpx;
+  margin: 0 !important;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.care-forbid-box {
+  padding: 20rpx;
+  border-radius: 16rpx;
+  background: var(--color-red-bg);
+  color: var(--color-red);
+  border: 2rpx solid var(--color-red);
+  font-size: 32rpx;
+  font-weight: 700;
+  text-align: center;
+}
+
+.care-all-done {
+  padding: 32rpx 28rpx;
+  border-radius: 28rpx;
+  background: var(--color-card);
+  border: 2rpx solid var(--color-border);
+  border-left: 14rpx solid var(--color-green);
+}
+.care-all-done-title {
+  margin-top: 16rpx;
+  color: var(--color-text-1);
+  font-size: 40rpx;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.care-fold-section,
+.care-family-section {
+  margin-top: 28rpx;
+}
+
+.care-fold-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  width: 100% !important;
+  min-height: 116rpx;
+  margin: 0;
+  padding: 24rpx 28rpx;
+  border-radius: 28rpx;
+  background: var(--color-card);
+  border: 2rpx solid var(--color-border);
+  color: var(--color-text-1);
+  text-align: left;
+}
+.care-fold-btn::after { border: 0; }
+.care-fold-copy { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.care-fold-title { font-size: 36rpx; font-weight: 800; line-height: 1.35; color: var(--color-text-1); }
+.care-fold-hint { margin-top: 6rpx; font-size: 28rpx; font-weight: 600; line-height: 1.45; color: var(--color-text-2); }
+.care-fold-state {
+  flex: none;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--color-primary-light);
+  color: var(--color-primary-ink);
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.care-taken-list { margin-top: 20rpx; }
+.care-family-panel { margin-top: 24rpx; }

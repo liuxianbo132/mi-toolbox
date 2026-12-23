@@ -4,6 +4,7 @@ const { askExpirySubscribe } = require('../../utils/subscribe')
 const { itemIllustration } = require('../../utils/constants')
 const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity')
 const theme = require('../../utils/theme')
+const { triggerCareHaptic } = require('../../utils/care-mode')
 
 const BOARD_SUB_ASKED_KEY = 'mi_board_sub_asked_v1'
 const URGENT_PAGE_SIZE = 12
@@ -41,10 +42,13 @@ Page({
     urgentState: 'loading',
     urgentLimited: false,
     urgentRows: [],
+    urgentHasMore: false,
+    urgentTotalCount: 0,
     stats: { expired: 0, danger: 0, warn: 0, safe: 0 },
     undatedCount: 0,
     missedToday: 0,
     takenToday: 0,
+    pendingToday: 0,
     todayDoseTotal: 0,
     medicationSummaryState: 'loading',
     medicationLimited: false,
@@ -216,12 +220,15 @@ Page({
       const priority = { expired: 0, danger: 1, warn: 2 }
       risks.sort((a, b) => priority[a.level] - priority[b.level] || a.days - b.days)
       this.urgentRisks = risks
+      const initialRows = this.mapUrgentRows(risks.slice(0, URGENT_PAGE_SIZE))
       this.setData({
         stats,
         undatedCount,
         urgentLimited,
         urgentState: 'ready',
-        urgentRows: this.mapUrgentRows(risks.slice(0, URGENT_PAGE_SIZE)),
+        urgentRows: initialRows,
+        urgentTotalCount: risks.length,
+        urgentHasMore: risks.length > initialRows.length,
       })
       const items = await itemQuery
       if (this.boardContext !== context) return
@@ -277,8 +284,10 @@ Page({
   loadmoreurgent() {
     const start = this.data.urgentRows.length
     if (this.data.urgentState !== 'ready' || start >= this.urgentRisks.length) return
+    triggerCareHaptic(this.data.largeText, 'light')
     const next = this.mapUrgentRows(this.urgentRisks.slice(start, start + URGENT_PAGE_SIZE))
-    this.setData({ urgentRows: this.data.urgentRows.concat(next) })
+    const merged = this.data.urgentRows.concat(next)
+    this.setData({ urgentRows: merged, urgentHasMore: merged.length < this.urgentRisks.length })
   },
 
   async loadTodayDoses(context) {
@@ -303,6 +312,7 @@ Page({
         todayDoseTotal: doses.length,
         takenToday: doses.filter((d) => d.status === 'taken').length,
         missedToday: doses.filter((d) => d.status === 'missed').length,
+        pendingToday: doses.filter((d) => d.status === 'pending').length,
         medicationLimited: rows.length > MAX_DOSES,
         medicationSummaryState: 'ready',
       })
@@ -311,12 +321,19 @@ Page({
     }
   },
 
-  gomedication() { wx.switchTab({ url: '/pages/medication/medication' }) },
-  goprofile() { wx.switchTab({ url: '/pages/profile/profile' }) },
+  gomedication() {
+    triggerCareHaptic(this.data.largeText, 'medium')
+    wx.switchTab({ url: '/pages/medication/medication' })
+  },
+  goprofile() {
+    triggerCareHaptic(this.data.largeText, 'light')
+    wx.switchTab({ url: '/pages/profile/profile' })
+  },
 
   goinventory(e) {
     const household = this.data.household
     if (!household) return
+    triggerCareHaptic(this.data.largeText, 'medium')
     const app = getApp()
     const intent = { householdId: String(household.id), filter: e.currentTarget.dataset.filter }
     app.globalData.pendingInventoryFilter = intent
@@ -330,7 +347,10 @@ Page({
 
   godetail(e) {
     const id = e.currentTarget.dataset.id
-    if (id) wx.navigateTo({ url: '/pages/item/item?id=' + encodeURIComponent(id) })
+    if (id) {
+      triggerCareHaptic(this.data.largeText, 'light')
+      wx.navigateTo({ url: '/pages/item/item?id=' + encodeURIComponent(id) })
+    }
   },
 
   oncreatenameinput(e) { this.setData({ createName: e.detail.value }) },

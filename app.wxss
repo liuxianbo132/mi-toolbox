@@ -666,3 +666,107 @@ page {
 .theme-dark .btn-primary { background-color: var(--warm-action); }
 .theme-dark .btn-ghost,
 .theme-dark .ipt { background-color: #2c2823; color: var(--warm-ink); }
+
+/* ============================================================
+   长辈关怀模式（P0 WCAG AAA 高对比度令牌 + 字重加粗 + 防手抖大触控）
+   仅在 .large-text 作用域下生效，严格兼容浅色与深色模式，不影响标准模式。
+   ============================================================ */
+.large-text,
+.theme-light.large-text {
+  --warm-ink: #14100d;
+  --warm-muted: #3f352e;
+  --warm-danger: #a81b14;
+  --warm-warning: #7c3e00;
+  --warm-success: #165c29;
+  --warm-action: #1b632e;
+  --color-text-1: #14100d;
+  --color-text-2: #3f352e;
+  --color-text-3: #3f352e;
+  --color-border: #c8b8a6;
+  --card-border: #c8b8a6;
+  --color-primary-ink: #165c29;
+  --color-primary-light: #e2f2e6;
+  --color-red: #a81b14;
+  --color-red-bg: #ffe5e3;
+  --color-amber: #7c3e00;
+  --color-amber-bg: #fff3df;
+  --color-green: #165c29;
+  --color-green-bg: #e2f2e6;
+  --home-ink: #14100d;
+  --home-ink-soft: #3f352e;
+  font-weight: 500;
+}
+
+.theme-dark.large-text {
+  --warm-bg: #12100e;
+  --warm-surface: #1f1c18;
+  --warm-apricot: #35291e;
+  --warm-ink: #ffffff;
+  --warm-muted: #e6ddd5;
+  --warm-danger: #ffaba5;
+  --warm-warning: #ffd08a;
+  --warm-success: #a8e6a3;
+  --warm-action: #2b6b3a;
+  --color-bg: #12100e;
+  --color-card: #1f1c18;
+  --color-text-1: #ffffff;
+  --color-text-2: #e6ddd5;
+  --color-text-3: #e6ddd5;
+  --color-border: #6e6256;
+  --card-border: #6e6256;
+  --color-primary-ink: #a8e6a3;
+  --color-primary-light: #203d25;
+  --color-red: #ffaba5;
+  --color-red-bg: #4a1c19;
+  --color-amber: #ffd08a;
+  --color-amber-bg: #4a3214;
+  --color-green: #a8e6a3;
+  --color-green-bg: #1b3b21;
+  --home-ink: #ffffff;
+  --home-ink-soft: #e6ddd5;
+  font-weight: 500;
+}
+
+.large-text .card,
+.large-text .v3-hero {
+  border: 2rpx solid var(--color-border);
+}
+
+/* 关怀模式去除花哨低对比渐变，保持纯色高对比卡片表面 */
+.large-text .v3-hero {
+  background: var(--warm-surface);
+}
+
+.large-text .btn-primary,
+.large-text .btn-ghost,
+.large-text .btn-warn,
+.large-text .btn-danger {
+  min-height: 108rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.large-text .btn-primary {
+  background: var(--warm-action);
+  color: #ffffff;
+}
+
+.large-text .btn-ghost {
+  border: 2rpx solid var(--color-border);
+  color: var(--color-text-1);
+}
+
+.large-text .tag-red,
+.large-text .tag-amber,
+.large-text .tag-green {
+  font-weight: 700;
+  border: 2rpx solid currentColor;
+}
+
+.large-text .card-title,
+.large-text .section-title,
+.large-text .preference-title,
+.large-text .dose-name,
+.large-text .plan-name {
+  font-weight: 700;
+}

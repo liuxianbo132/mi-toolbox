@@ -181,3 +181,188 @@
 .home-v3.theme-dark .home-stat-safe { background: linear-gradient(#203023, #243d28); }
 .home-v3.theme-dark .home-expiry { background: #4a3520; }
 .home-v3.theme-dark .home-expiry-expired { background: #4a2422; }
+
+/* ===== 长辈关怀模式（P1 单列极简视图 + NHS Care Card 警示体系） ===== */
+.home-v3.large-text {
+  background: var(--warm-bg);
+}
+
+.care-home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-top: 16rpx;
+  margin-bottom: 24rpx;
+  padding: 24rpx 28rpx;
+  border-radius: 28rpx;
+  background: var(--warm-surface);
+  border: 2rpx solid var(--color-border);
+}
+.care-home-head-copy { flex: 1; min-width: 0; }
+.home-v3 .care-family-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  min-height: 72rpx;
+  max-width: 100%;
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: 30rpx;
+  font-weight: 700;
+}
+.care-greeting {
+  margin-top: 4rpx;
+  color: var(--color-text-1);
+  font-size: 56rpx;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.care-welcome {
+  margin-top: 8rpx;
+  color: var(--color-text-2);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.care-head-cat { width: 140rpx; height: 140rpx; flex: none; }
+
+.care-med-card,
+.care-inventory-card,
+.care-state-card,
+.care-alert-card {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 24rpx;
+  padding: 28rpx;
+  border-radius: 28rpx;
+  background: var(--warm-surface);
+  border: 2rpx solid var(--color-border);
+  text-align: left;
+}
+
+.care-med-card {
+  border-left: 14rpx solid var(--color-green);
+}
+
+.care-alert-expired {
+  border-left: 14rpx solid var(--color-red);
+}
+
+.care-alert-danger,
+.care-alert-warn {
+  border-left: 14rpx solid var(--color-amber);
+}
+
+.care-alert-safe {
+  border-left: 14rpx solid var(--color-green);
+}
+
+.care-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.care-badge-icon { width: 32rpx; height: 32rpx; flex: none; }
+.care-badge-red { background: var(--color-red-bg); color: var(--color-red); border: 2rpx solid var(--color-red); }
+.care-badge-amber { background: var(--color-amber-bg); color: var(--color-amber); border: 2rpx solid var(--color-amber); }
+.care-badge-green { background: var(--color-green-bg); color: var(--color-green); border: 2rpx solid var(--color-green); }
+
+.care-card-title {
+  margin-top: 16rpx;
+  color: var(--color-text-1);
+  font-size: 42rpx;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.care-card-sub {
+  margin-top: 10rpx;
+  color: var(--color-text-2);
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.home-v3 .care-full-btn {
+  width: 100%;
+  min-height: 112rpx;
+  margin-top: 24rpx;
+  padding: 0 28rpx;
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.care-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 12rpx 4rpx 20rpx;
+}
+.care-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  color: var(--color-text-1);
+  font-size: 40rpx;
+  font-weight: 800;
+}
+.care-section-icon { width: 42rpx; height: 42rpx; flex: none; }
+.care-section-count {
+  color: var(--color-text-2);
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.care-alert-list {
+  display: flex;
+  flex-direction: column;
+}
+.home-v3 .care-alert-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28rpx;
+}
+.care-alert-top { margin-bottom: 16rpx; }
+.care-alert-body {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  width: 100%;
+}
+.care-alert-product {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 16rpx;
+  background: var(--warm-bg);
+  flex: none;
+}
+.care-alert-copy { flex: 1; min-width: 0; }
+.care-alert-name {
+  color: var(--color-text-1);
+  font-size: 38rpx;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.care-alert-days {
+  margin-top: 8rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.care-alert-days-expired { color: var(--color-red); }
+.care-alert-days-danger,
+.care-alert-days-warn { color: var(--color-amber); }
+
+.care-state-card {
+  text-align: center;
+  color: var(--color-text-2);
+  font-size: 34rpx;
+  font-weight: 700;
+  padding: 36rpx 24rpx;
+}
