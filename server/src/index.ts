@@ -1,5 +1,6 @@
 import { registerPhotos } from './photos.js'
-import { registerVision } from './vision.js'
+import { readVisionDailyQuota, registerVision } from './vision.js'
+import { readVoiceConfig, registerVoice } from './voice.js'
 import { createHash, randomUUID } from 'node:crypto'
 import type { FastifyRequest } from 'fastify'
 import Fastify from 'fastify'
@@ -23,6 +24,8 @@ const api = Fastify({
 })
 const wechat = readWechatConfig(process.env)
 const reminderConfig = readMedicationReminderConfig(process.env)
+const visionDailyQuota = readVisionDailyQuota(process.env)
+const voiceConfig = readVoiceConfig(process.env)
 if (staging && (wechat || process.env.NODE_ENV === 'production')) throw new Error('Incompatible staging profile')
 const audience = staging ? 'mi-toolbox-staging-local' : 'mi-toolbox-local'
 const issuer = 'urn:mi-toolbox:staging-local'
@@ -102,7 +105,11 @@ if (wechat) {
   })
   identities.on('error', () => api.log.warn('WeChat identity database connection closed'))
   try {
-    await identities.query('SELECT 1 FROM mi_stage.bind_wechat_identity(NULL, NULL)')
+    if (wechat.autoRegister) {
+      await identities.query('SELECT 1 FROM mi_stage.bind_or_register_wechat_identity(NULL, NULL, NULL)')
+    } else {
+      await identities.query('SELECT 1 FROM mi_stage.bind_wechat_identity(NULL, NULL)')
+    }
   } catch {
     await identities.end()
     throw new Error('WeChat identity database unavailable')
@@ -174,7 +181,7 @@ if (wechat) api.post('/auth/logout', async (request, reply) => {
   return reply.code(204).send()
 })
 registerPhotos(api, upstream, authorize)
-registerVision(api, authorize)
+registerVision(api, authorize, sessions, visionDailyQuota)
 registerMedicationReminders(api, sessions, authorize, reminderConfig)
 
 api.get('/health', async (_, reply) => {
@@ -233,6 +240,7 @@ api.route({
 
 const jobs = new pg.Pool({ connectionString: required('MI_JOB_URL'), max: 1, connectionTimeoutMillis: 3000 })
 jobs.on('error', () => api.log.warn('Missed-dose database connection closed'))
+registerVoice(api, jobs, voiceConfig)
 let working = false
 async function markMissed() {
   if (working) return

@@ -22,6 +22,14 @@ export function readWechatConfig(env) {
     throw new Error('Invalid MI_WECHAT_TIMEOUT_MS')
   }
 
+  const autoRegisterRaw = env.MI_WECHAT_AUTO_REGISTER === undefined || env.MI_WECHAT_AUTO_REGISTER === ''
+    ? '0'
+    : env.MI_WECHAT_AUTO_REGISTER
+  if (autoRegisterRaw !== '0' && autoRegisterRaw !== '1') {
+    throw new Error('Invalid MI_WECHAT_AUTO_REGISTER')
+  }
+  const autoRegister = autoRegisterRaw === '1'
+
   let databaseUrl
   try {
     databaseUrl = new URL(env.MI_WECHAT_DB_URL ?? '')
@@ -34,7 +42,7 @@ export function readWechatConfig(env) {
     || databaseUrl.searchParams.has('user') || databaseUrl.searchParams.has('password')) {
     throw new Error('Invalid MI_WECHAT_DB_URL')
   }
-  return { appId, appSecret, identityKey: Buffer.from(identityKey, 'hex'), timeoutMs, databaseUrl: databaseUrl.href }
+  return { appId, appSecret, identityKey: Buffer.from(identityKey, 'hex'), timeoutMs, autoRegister, databaseUrl: databaseUrl.href }
 }
 
 /**

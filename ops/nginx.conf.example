@@ -19,7 +19,7 @@ server {
   add_header X-Content-Type-Options nosniff always;
   add_header Strict-Transport-Security max-age=2592000 always;
   if ($host != api.example.org) { return 421; }
-  location ~ ^/(health$|auth/(wechat|logout)$|data/|photos/[0-9]+$) {
+  location ~ ^/(health$|auth/(wechat|logout)$|data/|photos/[0-9]+$|reminders/medication/(status|subscribe)$) {
     limit_req zone=mi_requests burst=24 nodelay;
     limit_req_status 429;
     proxy_set_header Host $host;

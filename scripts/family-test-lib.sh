@@ -62,11 +62,21 @@ ft_load_env() {
     elif [[ "$key" == MI_MED_REMINDER_WEBHOOK_URL ]]; then
       local webhook_re='^[A-Za-z0-9_./:@?&=%-]*$'
       [[ "$value" =~ $webhook_re ]] || { echo "invalid webhook url" >&2; return 1; }
-    elif [[ ! "$key" =~ ^MI_((FT|WECHAT)_[A-Z_]+|MED_REMINDER_(ENABLED|TEMPLATE_ID|OPENID_KEY|MINIPROGRAM_STATE|LEAD_MINUTES|TIMEZONE|WEBHOOK_TYPE)|WECOM_(CORP_ID|AGENT_ID|SECRET)|VISION_(PROVIDER|API_KEY|MODEL|OCR_MODEL|BASE_URL|TIMEOUT_MS|ENABLE_THINKING))$ || ! "$value" =~ ^[A-Za-z0-9_./:@-]*$ ]]; then
+    elif [[ ! "$key" =~ ^MI_((FT|WECHAT)_[A-Z_]+|MED_REMINDER_(ENABLED|TEMPLATE_ID|OPENID_KEY|MINIPROGRAM_STATE|LEAD_MINUTES|TIMEZONE|WEBHOOK_TYPE)|WECOM_(CORP_ID|AGENT_ID|SECRET)|VISION_(PROVIDER|API_KEY|MODEL|OCR_MODEL|BASE_URL|TIMEOUT_MS|ENABLE_THINKING|DAILY_QUOTA)|VOICE_(API_KEY|HOUSEHOLD_ID))$ || ! "$value" =~ ^[A-Za-z0-9_./:@-]*$ ]]; then
       echo "invalid runtime configuration" >&2; return 1
     fi
     export "$key=$value"
   done < "$ft_env_file"
+  if [ -n "${MI_WECHAT_AUTO_REGISTER:-}" ]; then
+    [[ "$MI_WECHAT_AUTO_REGISTER" == "0" || "$MI_WECHAT_AUTO_REGISTER" == "1" ]] || { echo "invalid MI_WECHAT_AUTO_REGISTER" >&2; return 1; }
+  fi
+  if [ -n "${MI_VISION_DAILY_QUOTA:-}" ]; then
+    [[ "$MI_VISION_DAILY_QUOTA" =~ ^[0-9]+$ ]] && (( 10#$MI_VISION_DAILY_QUOTA >= 0 && 10#$MI_VISION_DAILY_QUOTA <= 1000 )) || { echo "invalid MI_VISION_DAILY_QUOTA" >&2; return 1; }
+  fi
+  if [ -n "${MI_VOICE_API_KEY:-}" ] || [ -n "${MI_VOICE_HOUSEHOLD_ID:-}" ]; then
+    [[ -n "${MI_VOICE_API_KEY:-}" && ${#MI_VOICE_API_KEY} -ge 32 ]] || { echo "invalid MI_VOICE_API_KEY" >&2; return 1; }
+    [[ "${MI_VOICE_HOUSEHOLD_ID:-}" =~ ^[1-9][0-9]{0,18}$ ]] || { echo "invalid MI_VOICE_HOUSEHOLD_ID" >&2; return 1; }
+  fi
   if [ -s "$FT_STATE_DIR/current-image" ]; then
     MI_FT_API_IMAGE="$(cat "$FT_STATE_DIR/current-image")"
     export MI_FT_API_IMAGE

@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-17T12:38:15.652Z",
+  "generated_at": "2026-12-23T09:23:05.865Z",
   "scope": "injected wx fixture + local contract server (test process only); family backend contract per accepted item 62",
   "contract_base": "http://127.0.0.1:45540",
   "summary": {
-    "total": 48,
-    "passed": 48
+    "total": 50,
+    "passed": 50
   },
   "results": [
     {
@@ -93,7 +93,17 @@
       "detail": "develop requires devtools"
     },
     {
-      "name": "family_release_unrecognized",
+      "name": "family_release_https_selected",
+      "pass": true,
+      "detail": "binding={\"appId\":\"wxfa4e5e5e00000001\",\"origin\":\"https://family-trial.example\"}"
+    },
+    {
+      "name": "family_release_http_rejected",
+      "pass": true,
+      "detail": "release requires https"
+    },
+    {
+      "name": "family_release_appid_mismatch_rejected",
       "pass": true,
       "detail": "rejected=FAMILY_ENV_UNRECOGNIZED"
     },

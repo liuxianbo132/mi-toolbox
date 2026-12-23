@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { validateFamilyConfig } from '../utils/family-trial-config.js'
 const root = fileURLToPath(new URL('../',import.meta.url))
 const [profile,endpoint,destination] = process.argv.slice(2)
-assert.ok(['simulator','trial'].includes(profile) && destination,'build-mini.mjs simulator|trial origin NEW_OUTPUT_DIRECTORY')
+assert.ok(['simulator','trial','release'].includes(profile) && destination,'build-mini.mjs simulator|trial|release origin NEW_OUTPUT_DIRECTORY')
 const out = resolve(destination)
 const local = profile === 'simulator'
 const project = JSON.parse(readFileSync(join(root,'project.config.json')))

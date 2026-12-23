@@ -10,6 +10,82 @@ export interface VisionConfig {
   allowedModels: string[]
   enableThinking: boolean
   timeoutMs: number
+  dailyQuota: number
+}
+
+export interface VisionQueryable {
+  query: (sql: string, params?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>>; rowCount?: number | null }>
+}
+
+export function readVisionDailyQuota(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.MI_VISION_DAILY_QUOTA
+  if (raw === undefined || raw.trim() === '') return 15
+  const trimmed = raw.trim()
+  if (!/^\d+$/.test(trimmed)) throw new Error('Invalid MI_VISION_DAILY_QUOTA')
+  const quota = Number(trimmed)
+  if (!Number.isSafeInteger(quota) || quota < 0 || quota > 1000) {
+    throw new Error('Invalid MI_VISION_DAILY_QUOTA')
+  }
+  return quota
+}
+
+export function getShanghaiDateString(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
+
+export async function getVisionDailyUsed(
+  db: VisionQueryable,
+  userId: string,
+  usageDay: string = getShanghaiDateString(),
+): Promise<number> {
+  const { rows } = await db.query(
+    'SELECT used_count FROM mi_local.vision_daily_usage WHERE user_id = $1 AND usage_day = $2::date',
+    [userId, usageDay],
+  )
+  return rows.length > 0 ? Number(rows[0].used_count ?? 0) : 0
+}
+
+export async function consumeVisionDailyQuota(
+  db: VisionQueryable,
+  userId: string,
+  dailyQuota: number,
+  usageDay: string = getShanghaiDateString(),
+): Promise<{ allowed: boolean; usedToday: number; remainingToday: number }> {
+  if (dailyQuota <= 0) {
+    return { allowed: true, usedToday: 0, remainingToday: 0 }
+  }
+  const { rows } = await db.query(
+    `INSERT INTO mi_local.vision_daily_usage (user_id, usage_day, used_count, updated_at)
+     VALUES ($1, $2::date, 1, now())
+     ON CONFLICT (user_id, usage_day)
+     DO UPDATE SET used_count = mi_local.vision_daily_usage.used_count + 1, updated_at = now()
+     WHERE mi_local.vision_daily_usage.used_count < $3
+     RETURNING used_count`,
+    [userId, usageDay, dailyQuota],
+  )
+  if (rows.length === 0) {
+    return { allowed: false, usedToday: dailyQuota, remainingToday: 0 }
+  }
+  const usedToday = Number(rows[0].used_count ?? 1)
+  return { allowed: true, usedToday, remainingToday: Math.max(0, dailyQuota - usedToday) }
+}
+
+export async function refundVisionDailyQuota(
+  db: VisionQueryable,
+  userId: string,
+  usageDay: string = getShanghaiDateString(),
+): Promise<void> {
+  await db.query(
+    `UPDATE mi_local.vision_daily_usage
+     SET used_count = GREATEST(0, used_count - 1), updated_at = now()
+     WHERE user_id = $1 AND usage_day = $2::date`,
+    [userId, usageDay],
+  )
 }
 
 export interface UncertainField {
@@ -58,6 +134,7 @@ export function readVisionConfig(env: NodeJS.ProcessEnv = process.env): VisionCo
   const timeoutRaw = Number(env.MI_VISION_TIMEOUT_MS || 25000)
   const timeoutMs = Number.isFinite(timeoutRaw) && timeoutRaw >= 3000 && timeoutRaw <= 60000 ? timeoutRaw : 25000
   const enableThinking = (env.MI_VISION_ENABLE_THINKING || '').trim() === '1'
+  const dailyQuota = readVisionDailyQuota(env)
 
   if (rawProvider === 'gemini') {
     const model = (env.MI_VISION_MODEL || 'gemini-2.5-flash').trim()
@@ -72,6 +149,7 @@ export function readVisionConfig(env: NodeJS.ProcessEnv = process.env): VisionCo
       allowedModels,
       enableThinking,
       timeoutMs,
+      dailyQuota,
     }
   }
 
@@ -91,6 +169,7 @@ export function readVisionConfig(env: NodeJS.ProcessEnv = process.env): VisionCo
     allowedModels,
     enableThinking,
     timeoutMs,
+    dailyQuota,
   }
 }
 
@@ -318,18 +397,36 @@ async function callGeminiNative(config: VisionConfig, jpegBase64: string, dateJp
   return respParts.map(p => (typeof p?.text === 'string' ? p.text : '')).join('')
 }
 
-export function registerVision(api: FastifyInstance, authorize: (r: FastifyRequest) => Promise<boolean>) {
+export function registerVision(
+  api: FastifyInstance,
+  authorize: (r: FastifyRequest) => Promise<boolean>,
+  db?: VisionQueryable,
+  dailyQuotaOverride?: number,
+) {
   let processing = 0
   let quotaBreakerTripped = false
 
   api.get('/vision/status', async (request, reply) => {
     if (!await authorize(request)) return reply.code(401).send({ code: 'AUTH_REQUIRED', message: '请重新登录' })
     const config = readVisionConfig()
+    const dailyQuota = dailyQuotaOverride !== undefined ? dailyQuotaOverride : (config ? config.dailyQuota : readVisionDailyQuota())
+    const userId = (request.user as { sub?: string } | undefined)?.sub
+    let usedToday = 0
+    if (db && userId && dailyQuota > 0) {
+      try {
+        usedToday = await getVisionDailyUsed(db, userId)
+      } catch {
+        request.log.warn('Failed to query vision daily usage')
+      }
+    }
     return {
       enabled: Boolean(config) && !quotaBreakerTripped,
       provider: config ? config.provider : null,
       model: config ? config.model : null,
       breakerTripped: quotaBreakerTripped,
+      dailyQuota,
+      usedToday,
+      remainingToday: dailyQuota > 0 ? Math.max(0, dailyQuota - usedToday) : null,
     }
   })
 
@@ -354,12 +451,41 @@ export function registerVision(api: FastifyInstance, authorize: (r: FastifyReque
       return reply.code(429).send({ code: 'BUSY', message: '识别请求较多，请稍后再试' })
     }
 
+    const dailyQuota = dailyQuotaOverride !== undefined ? dailyQuotaOverride : config.dailyQuota
+    const userId = (request.user as { sub?: string } | undefined)?.sub
+    const usageDay = getShanghaiDateString()
+    let quotaConsumed = false
+    let quotaSnapshot: { dailyQuota: number; usedToday: number; remainingToday: number | null } = {
+      dailyQuota,
+      usedToday: 0,
+      remainingToday: dailyQuota > 0 ? dailyQuota : null,
+    }
+
     processing++
     try {
       const mainJpeg = await normalizeBase64Image(request.body?.image, 1024, 80)
       const hasDateImg = typeof request.body?.dateImage === 'string' && request.body.dateImage.length > 0
       const dateJpeg = hasDateImg ? await normalizeBase64Image(request.body?.dateImage, 1600, 88) : undefined
       const requestedMode = request.body?.mode === 'ocr_fusion' ? 'ocr_fusion' : (hasDateImg ? 'ocr_fusion' : 'fast')
+
+      if (db && userId && dailyQuota > 0) {
+        const result = await consumeVisionDailyQuota(db, userId, dailyQuota, usageDay)
+        if (!result.allowed) {
+          return reply.code(429).send({
+            code: 'VISION_DAILY_QUOTA_EXCEEDED',
+            message: '今日免费识图次数已用完，请明日再试或手动录入',
+            dailyQuota,
+            usedToday: result.usedToday,
+            remainingToday: 0,
+          })
+        }
+        quotaConsumed = true
+        quotaSnapshot = {
+          dailyQuota,
+          usedToday: result.usedToday,
+          remainingToday: result.remainingToday,
+        }
+      }
 
       let rawText = ''
       let modeUsed: 'A_fast' | 'C_ocr_fusion' = 'A_fast'
@@ -395,10 +521,16 @@ export function registerVision(api: FastifyInstance, authorize: (r: FastifyReque
 
       const parsed = extractJsonObject(rawText)
       if (!parsed) {
+        if (quotaConsumed && db && userId) {
+          await refundVisionDailyQuota(db, userId, usageDay).catch(() => {})
+        }
         return reply.code(502).send({ code: 'VISION_PARSE_FAILED', message: '识别结果无法解析，请手动填写' })
       }
-      return { ok: true, modeUsed, data: sanitizeRecognized(parsed) }
+      return { ok: true, modeUsed, data: sanitizeRecognized(parsed), quota: quotaSnapshot }
     } catch (err) {
+      if (quotaConsumed && db && userId) {
+        await refundVisionDailyQuota(db, userId, usageDay).catch(() => {})
+      }
       const e = err as { statusCode?: number; code?: string; message?: string; name?: string; tripBreaker?: boolean }
       if (e?.tripBreaker) {
         quotaBreakerTripped = true

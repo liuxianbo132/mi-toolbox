@@ -133,8 +133,13 @@ function makeWxFixture({ storage, loginMode = 'ok', codeFactory, appId = FAMILY_
   check('family_trial_http_rejected', trialHttp.rejected === 'FAMILY_ENV_UNRECOGNIZED', 'trial requires https')
   const noDevice = rejected({ enabled: true, appId: FAMILY_APPID, apiBaseUrl: BASE }, { getAccountInfoSync: () => ({ miniProgram: { appId: FAMILY_APPID, envVersion: 'develop' } }) })
   check('family_develop_needs_devtools', noDevice.rejected === 'FAMILY_ENV_UNRECOGNIZED', 'develop requires devtools')
-  const releaseFamily = rejected({ enabled: true, appId: FAMILY_APPID, apiBaseUrl: HTTPS_ORIGIN }, devtoolsWx(FAMILY_APPID, 'release'))
-  check('family_release_unrecognized', releaseFamily.rejected === 'FAMILY_ENV_UNRECOGNIZED', `rejected=${releaseFamily.rejected}`)
+  const releaseHttps = rejected({ enabled: true, appId: FAMILY_APPID, apiBaseUrl: HTTPS_ORIGIN }, devtoolsWx(FAMILY_APPID, 'release'))
+  check('family_release_https_selected', releaseHttps.provider === 'family' && releaseHttps.binding?.origin === HTTPS_ORIGIN &&
+    releaseHttps.binding?.appId === FAMILY_APPID, `binding=${JSON.stringify(releaseHttps.binding)}`)
+  const releaseHttp = rejected({ enabled: true, appId: FAMILY_APPID, apiBaseUrl: BASE }, devtoolsWx(FAMILY_APPID, 'release'))
+  check('family_release_http_rejected', releaseHttp.rejected === 'FAMILY_ENV_UNRECOGNIZED', 'release requires https')
+  const releaseAppIdDiff = rejected({ enabled: true, appId: FAMILY_APPID, apiBaseUrl: HTTPS_ORIGIN }, devtoolsWx(NORMAL_DEV_APPID, 'release'))
+  check('family_release_appid_mismatch_rejected', releaseAppIdDiff.rejected === 'FAMILY_ENV_UNRECOGNIZED', `rejected=${releaseAppIdDiff.rejected}`)
   const trialHttps = rejected({ enabled: true, appId: FAMILY_APPID, apiBaseUrl: HTTPS_ORIGIN }, devtoolsWx(FAMILY_APPID, 'trial'))
   check('family_trial_https_selected', trialHttps.provider === 'family' && trialHttps.binding?.origin === HTTPS_ORIGIN &&
     trialHttps.binding?.appId === FAMILY_APPID, `binding=${JSON.stringify(trialHttps.binding)}`)
@@ -232,7 +237,7 @@ function makeWxFixture({ storage, loginMode = 'ok', codeFactory, appId = FAMILY_
   rejectStorage.reads = 0
   rejectStorage.set('mi_family_session_v1', { user: { id: 'old' }, accessToken: 'old', expiresAt: Date.now() + 3600_000, binding: { appId: FAMILY_APPID, origin: HTTPS_ORIGIN } })
   const countingWx = {
-    getAccountInfoSync: () => ({ miniProgram: { appId: FAMILY_APPID, envVersion: 'release' } }),
+    getAccountInfoSync: () => ({ miniProgram: { appId: NORMAL_DEV_APPID, envVersion: 'release' } }),
     getDeviceInfo: () => ({ platform: 'devtools' }),
     getStorageSync: k => { if (k === 'mi_family_session_v1') rejectStorage.reads += 1; return rejectStorage.get(k) },
     setStorageSync: (k, v) => rejectStorage.set(k, v),
