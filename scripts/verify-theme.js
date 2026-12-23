@@ -25,6 +25,7 @@ function launch({ stored, systemTheme }) {
     getStorageSync: store.getStorageSync,
     setStorageSync: store.setStorageSync,
     getUpdateManager() { return { onUpdateReady() {}, onUpdateFailed() {} } },
+    getAppBaseInfo: () => ({ theme: systemTheme }),
     getSystemInfoSync: () => ({ theme: systemTheme }),
     onThemeChange(fn) { calls.listeners.push(fn) },
     setNavigationBarColor(options) { calls.nav.push(options) },
@@ -34,7 +35,9 @@ function launch({ stored, systemTheme }) {
   }
   global.wx = wx
   delete require.cache[require.resolve('../utils/theme')]
+  delete require.cache[require.resolve('../utils/care-mode')]
   const theme = require('../utils/theme')
+  const careMode = require('../utils/care-mode')
   let app
   const context = {
     wx,
@@ -43,6 +46,7 @@ function launch({ stored, systemTheme }) {
     setTimeout,
     require(request) {
       if (request === './utils/theme') return theme
+      if (request === './utils/care-mode') return careMode
       return { cloud: { auth: { onAuthStateChange() {} }, database: { from() {} } } }
     },
   }

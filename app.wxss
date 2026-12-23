@@ -65,7 +65,7 @@ page,
 }
 
 /* 全局交互反馈与统一页面节奏 */
-button { transition: opacity 0.15s ease, background-color 0.15s ease; }
+button { box-sizing: border-box; transition: opacity 0.15s ease, background-color 0.15s ease; }
 input, picker { box-sizing: border-box; }
 .hint-sm { line-height: 1.6; }
 
@@ -109,7 +109,7 @@ button[size="mini"] {
 
 .btn-ghost {
   background: rgba(120, 120, 128, 0.12);
-  color: #3C3C43;
+  color: var(--color-text-1);
 }
 
 .btn-warn {

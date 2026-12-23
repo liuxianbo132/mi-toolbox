@@ -285,3 +285,15 @@
 @media (prefers-reduced-motion: reduce) {
   .scan-laser { animation: none; }
 }
+
+/* 长辈关怀模式（大字适配） */
+.large-text .scan-fallback-btn { font-size: 32rpx; }
+.large-text .torch-label { font-size: 30rpx; }
+.large-text .manual-code-btn { min-height: 108rpx; }
+.large-text .manual-code-text { font-size: 36rpx; }
+.large-text .scan-footer-hint { font-size: 28rpx; }
+.large-text .result-title { font-size: 40rpx; }
+.large-text .result-msg { font-size: 32rpx; }
+.large-text .result-code { font-size: 28rpx; }
+.large-text .code-ipt { min-height: 100rpx; font-size: 32rpx; }
+.large-text .result-actions button { min-height: 100rpx; font-size: 32rpx; }

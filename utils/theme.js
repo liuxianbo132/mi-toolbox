@@ -54,6 +54,11 @@ function writeMode(mode) {
 function systemTheme() {
   try {
     const wxApi = api()
+    if (wxApi && typeof wxApi.getAppBaseInfo === 'function') {
+      const info = wxApi.getAppBaseInfo()
+      if (info && info.theme === 'dark') return 'dark'
+      if (info && typeof info.theme === 'string') return 'light'
+    }
     if (wxApi && typeof wxApi.getSystemInfoSync === 'function') {
       const info = wxApi.getSystemInfoSync()
       if (info && info.theme === 'dark') return 'dark'

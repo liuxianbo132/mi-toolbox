@@ -25,7 +25,7 @@
 .home-avatar { width: 68rpx; height: 68rpx; flex: none; }
 .home-brand-copy { min-width: 0; }
 .home-name { font-size: 35rpx; font-weight: 800; line-height: 1.15; }
-.home-subtitle { margin-top: 5rpx; color: var(--warm-muted); font-size: 21rpx; line-height: 1.25; }
+.home-subtitle { margin-top: 5rpx; color: var(--warm-muted); font-size: 22rpx; line-height: 1.25; }
 .home-board { padding: 0 26rpx; }
 .home-hero {
   position: relative;
@@ -102,7 +102,7 @@
 .home-v3 .home-stat-expired { background: linear-gradient(#fff8f7, #fbe8e5); color: var(--warm-danger); }
 .home-v3 .home-stat-soon { background: linear-gradient(#fffbf5, #fff0d7); color: var(--warm-warning); }
 .home-v3 .home-stat-safe { background: linear-gradient(#f9fcf6, #e7f4e2); color: var(--warm-success); }
-.home-note { margin: -8rpx 0 10rpx; color: var(--warm-muted); font-size: 20rpx; text-align: right; }
+.home-note { margin: -8rpx 0 10rpx; color: var(--warm-muted); font-size: 22rpx; text-align: right; }
 .home-pill {
   flex: none;
   position: relative;

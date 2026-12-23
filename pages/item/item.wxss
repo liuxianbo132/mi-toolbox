@@ -114,7 +114,8 @@
   margin-top: var(--space-2);
 }
 
-.del-btn {
+.del-btn,
+button.del-btn:not([size='mini']) {
   width: 100%;
 }
 
@@ -198,7 +199,7 @@
   color: var(--color-primary-ink);
   border-radius: var(--radius-sm);
   padding: 2rpx 10rpx;
-  font-size: 20rpx;
+  font-size: 22rpx;
 }
 
 /* ===== V2 Step1：在库批次卡片组 ===== */

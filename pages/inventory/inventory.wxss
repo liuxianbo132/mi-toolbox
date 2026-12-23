@@ -16,7 +16,7 @@
 .inv-avatar { flex: none; width: 64rpx; height: 64rpx; }
 .inv-brand-copy { min-width: 0; }
 .inv-brand-name { font-size: 34rpx; font-weight: 800; line-height: 1.14; }
-.inv-brand-sub { margin-top: 5rpx; font-size: 21rpx; line-height: 1.25; color: var(--warm-muted); }
+.inv-brand-sub { margin-top: 5rpx; font-size: 22rpx; line-height: 1.25; color: var(--warm-muted); }
 .inv-hero {
   position: relative;
   isolation: isolate;
@@ -117,7 +117,7 @@
 }
 .inv-card-meta { max-width: 100%; color: var(--warm-muted); font-size: 23rpx; overflow-wrap: anywhere; }
 .inv-badges { display: flex; flex-wrap: wrap; gap: 4rpx 6rpx; margin-top: 2rpx; max-width: 100%; }
-.inv-badge { box-sizing: border-box; max-width: 100%; padding: 4rpx 11rpx; border-radius: 40rpx; font-size: 21rpx; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; }
+.inv-badge { box-sizing: border-box; max-width: 100%; padding: 4rpx 11rpx; border-radius: 40rpx; font-size: 22rpx; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; }
 .inv-badge-expired { background: #fce1de; color: var(--warm-danger); }
 .inv-badge-soon { background: #ffedcf; color: var(--warm-warning); }
 .inv-badge-safe { background: #e3f1de; color: var(--warm-success); }

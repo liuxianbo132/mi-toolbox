@@ -85,17 +85,11 @@ function block(css, selector) {
   assert.ok(!itemJs.includes('decorated.sort'), '不应再保留页内散落的排序实现')
 }
 
-// ---------- 4. 未登录导航：登录引导说明可解锁功能；回收站与全局一致 ----------
+// ---------- 4. 未登录导航：极简登录引导组件统一挂载；回收站与全局一致 ----------
 {
   const panel = read('components/wechat-login-panel/wechat-login-panel.wxml')
-  assert.ok(panel.includes('登录后可使用'), '登录引导应说明登录后可用的功能')
-  assert.ok(panel.includes('库存') && panel.includes('用药'), '功能说明应覆盖库存与用药')
-  const panelWxss = read('components/wechat-login-panel/wechat-login-panel.wxss')
-  assert.ok(panelWxss.includes('.welcome-unlock'), '功能说明行应有样式')
-  const appWxss = read('app.wxss')
-  const darkStart = appWxss.indexOf('.theme-dark {')
-  const darkBlock = appWxss.slice(darkStart, appWxss.indexOf('\n}', darkStart))
-  assert.ok(darkBlock.includes('--welcome-unlock-ink'), '深色作用域应提供功能说明行颜色令牌')
+  assert.ok(panel.includes('微信一键登录'), '登录引导应保留微信一键登录按钮')
+  assert.ok(!panel.includes('welcome-desc') && !panel.includes('welcome-unlock'), '登录引导已精简为仅保留标题与登录按钮')
 
   // 除扫码页（相机流内轻提示）外，所有带未登录态的页面统一使用登录引导组件
   const panelPages = []
