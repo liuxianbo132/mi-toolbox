@@ -32,9 +32,21 @@
         <view wx:if="{{timeline.length}}" class="progress-track" aria-hidden="true">
           <view class="progress-fill" style="width: {{progress.percent}}%"></view>
         </view>
-        <text wx:if="{{progress.missed}}" class="progress-missed">{{progress.missed}} 项标记漏服</text>
+        <text wx:if="{{progress.missed}}" class="progress-missed">{{progress.missed}} 项未确认</text>
         </view>
         <image class="v3-hero-art" src="/assets/illustrations/v3/mascot/mascot-medication-nurse.png" mode="aspectFit" aria-hidden="true" />
+      </view>
+
+      <view wx:if="{{pendingCheckCount > 0 && !doseFeedback}}" class="dose-feedback dose-feedback-warn" role="alert">
+        <view class="dose-feedback-title">有 {{pendingCheckCount}} 条记录保存结果待核对</view>
+        <view class="dose-feedback-desc">请先查询服务器保存结果，避免重复提交。</view>
+        <button class="btn-ghost medication-control dose-feedback-btn" bindtap="retryload">查询保存结果</button>
+      </view>
+
+      <view wx:if="{{doseFeedback}}" class="dose-feedback {{doseFeedback.kind === 'confirmed' ? 'dose-feedback-ok' : 'dose-feedback-warn'}}" role="alert">
+        <view class="dose-feedback-title">{{doseFeedback.title}}</view>
+        <view class="dose-feedback-desc">{{doseFeedback.desc}}</view>
+        <button wx:if="{{doseFeedback.kind === 'unconfirmed'}}" class="btn-ghost medication-control dose-feedback-btn" bindtap="retryload">查询保存结果</button>
       </view>
 
       <view wx:if="{{allergyState === 'error'}}" class="allergy-alert">
@@ -45,7 +57,7 @@
       <block wx:if="{{largeText}}">
         <view wx:if="{{!timeline.length}}" class="medication-group medication-empty care-empty-card">
           <image class="medication-empty-icon" src="/assets/illustrations/v3/scenes/medication.png" mode="aspectFit" aria-hidden="true" />
-          <text>今天没有需要吃的药</text>
+          <text>今天没有已登记的用药计划</text>
         </view>
 
         <block wx:else>
@@ -55,7 +67,7 @@
                 <text class="care-dose-time">{{d.time}}</text>
                 <view class="care-status-pill {{d.status === 'missed' ? 'care-pill-red' : 'care-pill-amber'}}">
                   <image class="care-pill-icon" src="{{d.status === 'missed' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/clock.svg'}}" mode="aspectFit" aria-hidden="true" />
-                  <text>{{d.status === 'missed' ? '已漏服' : '待服药'}}</text>
+                  <text>{{d.status === 'missed' ? '尚未确认' : '待确认'}}</text>
                 </view>
               </view>
               <view class="care-dose-body">
@@ -64,6 +76,10 @@
                   <view class="care-dose-name">{{d.itemName}}</view>
                   <view class="care-dose-member">服药人：{{d.memberName}}</view>
                   <view wx:if="{{d.status === 'pending' && d.cannotConfirm}}" class="care-dose-note">{{d.cannotConfirm}}</view>
+                  <view wx:elif="{{d.status === 'pending' && d.allergyCheckNote}}" class="care-dose-note">
+                    <text>{{d.allergyCheckNote}}</text>
+                    <button size="mini" class="btn-ghost" bindtap="goallergy">查看过敏档案</button>
+                  </view>
                 </view>
               </view>
               <view wx:if="{{d.status === 'pending' && d.conflictKind}}" class="care-conflict-box {{d.conflictKind === 'forbidden' ? 'care-conflict-red' : 'care-conflict-amber'}}">
@@ -71,7 +87,7 @@
                 <text>{{d.conflictLabel}}</text>
               </view>
               <view wx:if="{{d.canConfirm || (d.status === 'pending' && d.conflictKind === 'forbidden')}}" class="care-dose-action">
-                <button wx:if="{{d.canConfirm}}" class="btn-primary care-confirm-btn" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" hover-class="button-hover" aria-label="确认 {{d.memberName}} 已服用 {{d.itemName}}">确认已服药</button>
+                <button wx:if="{{d.canConfirm}}" class="btn-primary care-confirm-btn" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" hover-class="button-hover" aria-label="记录 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 已服用">记录已服药</button>
                 <view wx:elif="{{d.status === 'pending' && d.conflictKind === 'forbidden'}}" class="care-forbid-box">档案匹配禁用关联 · 不可打卡</view>
               </view>
             </view>
@@ -82,14 +98,14 @@
               <image class="care-pill-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true" />
               <text>全部完成</text>
             </view>
-            <view class="care-all-done-title">今天 {{progress.taken}} 次药已全部吃完</view>
+            <view class="care-all-done-title">今天 {{progress.taken}} 次用药均已记录</view>
           </view>
 
           <view wx:if="{{careTakenDoses.length}}" class="care-fold-section">
             <button class="care-fold-btn" bindtap="toggleTakenInCare" hover-class="row-hover" aria-expanded="{{showTakenInCare}}">
               <view class="care-fold-copy">
-                <text class="care-fold-title">已服药物（{{careTakenDoses.length}} 项）</text>
-                <text class="care-fold-hint">{{showTakenInCare ? '点击收起已服记录' : '默认折叠，点击展开查看或更正'}}</text>
+                <text class="care-fold-title">已记录 {{careTakenDoses.length}} 次{{careLatestConfirmedTime ? ' · 最近记录 ' + careLatestConfirmedTime : (careLatestTakenTime ? ' · 最近计划时段 ' + careLatestTakenTime : '')}}</text>
+                <text class="care-fold-hint">{{showTakenInCare ? '点击收起已记录条目' : '展开查看记录或更正'}}</text>
               </view>
               <text class="care-fold-state">{{showTakenInCare ? '收起' : '展开'}}</text>
             </button>
@@ -99,7 +115,7 @@
                   <text class="care-dose-time">{{d.time}}</text>
                   <view class="care-status-pill care-pill-green">
                     <image class="care-pill-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true" />
-                    <text>已服药</text>
+                    <text>已记录</text>
                   </view>
                 </view>
                 <view class="care-dose-body">
@@ -110,7 +126,7 @@
                   </view>
                 </view>
                 <view wx:if="{{d.canCorrect}}" class="care-dose-action care-secondary-action">
-                  <button class="btn-ghost care-secondary-btn" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="correctDose" hover-class="button-hover" aria-label="更正 {{d.memberName}} 的 {{d.itemName}} 打卡记录">点错了？更正为漏服</button>
+                  <button class="btn-ghost care-secondary-btn" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="correctDose" hover-class="button-hover" aria-label="更正 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 记录">点错了？更正为未确认</button>
                 </view>
               </view>
             </view>
@@ -120,8 +136,8 @@
         <view class="care-family-section">
           <button class="care-fold-btn care-family-toggle" bindtap="toggleFamilyManage" hover-class="row-hover" aria-expanded="{{showFamilyManage}}">
             <view class="care-fold-copy">
-              <text class="care-fold-title">家人协助管理</text>
-              <text class="care-fold-hint">计划管理、依从性报告与提醒设置</text>
+              <text class="care-fold-title">管理计划与提醒</text>
+              <text class="care-fold-hint">计划管理、用药记录统计与提醒设置</text>
             </view>
             <text class="care-fold-state">{{showFamilyManage ? '收起' : '展开'}}</text>
           </button>
@@ -163,7 +179,12 @@
             </view>
 
             <view class="medication-group medication-section">
-              <button wx:if="{{reminderConfigured}}" class="medication-link" disabled="{{reminderBusy}}" bindtap="subscribeMedicationReminder" hover-class="row-hover">
+              <button wx:if="{{reminderStatusError}}" class="medication-link" bindtap="retryload" hover-class="row-hover">
+                <image class="medication-link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true" />
+                <text>提醒状态暂时无法查询 · 点此重试</text>
+                <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+              </button>
+              <button wx:elif="{{reminderConfigured}}" class="medication-link" disabled="{{reminderBusy}}" bindtap="subscribeMedicationReminder" hover-class="row-hover">
                 <image class="medication-link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true" />
                 <text>{{reminderStatusLabel}}</text>
                 <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
@@ -175,7 +196,7 @@
               </button>
               <button class="medication-link" bindtap="goadherence" hover-class="row-hover">
                 <image class="medication-link-icon" src="/assets/icons/clock.svg" mode="aspectFit" aria-hidden="true" />
-                <text>依从性报告</text>
+                <text>用药记录统计</text>
                 <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
               </button>
             </view>
@@ -191,6 +212,7 @@
             <view class="medication-name-line"><image class="medication-item-illu" src="{{d.itemIllu}}" mode="aspectFit" aria-hidden="true" /><text class="dose-name">{{d.itemName}}</text></view>
             <view class="dose-meta">{{d.memberName}}</view>
             <view wx:if="{{d.status === 'pending' && d.cannotConfirm}}" class="dose-meta">{{d.cannotConfirm}}</view>
+            <view wx:elif="{{d.status === 'pending' && d.allergyCheckNote}}" class="dose-meta">{{d.allergyCheckNote}} <text bindtap="goallergy" style="text-decoration: underline;">查看过敏档案</text></view>
             <view wx:if="{{d.status === 'pending' && d.conflictKind}}" class="conflict-line {{d.conflictKind === 'forbidden' ? 'conflict-forbidden' : ''}}">
               <image class="conflict-ico" src="{{d.conflictKind === 'forbidden' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/alertCircle.svg'}}" mode="aspectFit" aria-hidden="true" />
               <text>{{d.conflictLabel}}</text>
@@ -198,9 +220,9 @@
           </view>
           <view class="dose-side">
             <text class="{{d.statusClass}}">{{d.statusLabel}}</text>
-            <button wx:if="{{d.canConfirm}}" class="btn-primary medication-control" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" aria-label="确认 {{d.memberName}} 已服用 {{d.itemName}}">确认已服</button>
+            <button wx:if="{{d.canConfirm}}" class="btn-primary medication-control" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" aria-label="记录 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 已服用">记录已服药</button>
             <text wx:elif="{{d.status === 'pending' && d.conflictKind === 'forbidden'}}" class="conflict-forbidden">不可打卡</text>
-            <button wx:if="{{d.canCorrect}}" class="btn-ghost medication-control" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="correctDose" aria-label="更正 {{d.memberName}} 的 {{d.itemName}} 打卡记录">更正</button>
+            <button wx:if="{{d.canCorrect}}" class="btn-ghost medication-control" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="correctDose" aria-label="更正 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 记录">更正</button>
           </view>
         </view>
       </view>
@@ -258,7 +280,7 @@
         </button>
         <button class="medication-link" bindtap="goadherence" hover-class="row-hover">
           <image class="medication-link-icon" src="/assets/icons/clock.svg" mode="aspectFit" aria-hidden="true" />
-          <text>依从性报告</text>
+          <text>用药记录统计</text>
           <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
         </button>
       </view>

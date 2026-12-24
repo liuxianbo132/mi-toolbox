@@ -9,6 +9,7 @@ App({
   nicknameUserId: '',
   globalData: {
     largeText: careMode.readStoredCareMode(),
+    careMode: careMode.readMode(),
     careModeAutoDetected: false,
     myNickname: '',
     themeMode: 'system',
@@ -24,6 +25,10 @@ App({
       if (event === 'SIGNED_OUT' || event === 'SIGNED_IN') this.resetSession()
     })
     this.watchForUpdates()
+  },
+
+  onShow() {
+    if (this.getCareMode() === 'system') this.initCareMode()
   },
 
   watchForUpdates() {
@@ -111,13 +116,26 @@ App({
 
   initCareMode() {
     const resolved = careMode.resolveInitialCareMode()
+    this.globalData.careMode = resolved.mode
     this.globalData.largeText = resolved.enabled
     this.globalData.careModeAutoDetected = resolved.autoDetected
   },
 
+  getCareMode() {
+    return this.globalData.careMode || careMode.readMode()
+  },
+
+  setCareMode(mode) {
+    const resolved = careMode.writeMode(mode)
+    this.globalData.careMode = resolved.mode
+    this.globalData.largeText = resolved.enabled
+    this.globalData.careModeAutoDetected = resolved.autoDetected
+    return resolved
+  },
+
   setLargeText(enabled) {
-    this.globalData.largeText = careMode.writeManualCareMode(enabled)
-    this.globalData.careModeAutoDetected = false
+    const resolved = this.setCareMode(enabled ? 'on' : 'off')
+    return resolved.enabled
   },
 
   ensureSession() {

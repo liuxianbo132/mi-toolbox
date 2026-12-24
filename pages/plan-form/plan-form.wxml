@@ -38,6 +38,7 @@
       <view wx:elif="{{hitsWorst}}" class="conflict-banner {{hitsWorst === 'forbidden' ? 'conflict-danger' : 'conflict-warn'}}">
         <text>{{memberNames[memberIndex]}}的档案匹配已登记关联。{{hitsSummary}}{{hitsWorst === 'forbidden' ? '。无法保存计划。' : ''}}</text>
       </view>
+      <view wx:elif="{{conflictState === 'ready' && !hitsWorst}}" class="form-hint">未发现与已记录过敏原的匹配，不代表可以安全服用。</view>
       <view class="form-hint">提示来自登记的文字关联，具体用药请遵医嘱。</view>
     </view>
 
@@ -83,7 +84,7 @@
           <view class="ipt">{{thresholdOptions[thresholdIndex]}} 分钟</view>
         </picker>
       </view>
-      <view class="form-hint">超过所设时间仍未确认，记录将自动标记为漏服。</view>
+      <view class="form-hint">超过所设时间仍未确认，记录将转为「未确认」状态（不代表实际未服药）。</view>
     </view>
 
     <view wx:if="{{reminderConfigured}}" class="card plan-form-group">

@@ -133,20 +133,21 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 5rpx;
-  min-height: 55px;
+  gap: 6rpx;
+  min-height: 58px;
+  padding-top: 2px;
   border: 2rpx solid #fff8e7;
   border-radius: 50% 50% 46% 46%;
   color: white;
   background: linear-gradient(145deg, #45743f, #2f5c39);
   box-shadow: 0 5rpx 11rpx rgba(53, 77, 34, .23);
-  font-size: 25rpx;
+  font-size: 23rpx;
   font-weight: 700;
 }
-.add-plus { position: relative; width: 32rpx; height: 32rpx; }
+.add-plus { position: relative; width: 26rpx; height: 26rpx; }
 .add-plus-h, .add-plus-v { position: absolute; left: 50%; top: 50%; background: #fff; border-radius: 3rpx; transform: translate(-50%, -50%); }
-.add-plus-h { width: 28rpx; height: 4rpx; }
-.add-plus-v { width: 4rpx; height: 28rpx; }
+.add-plus-h { width: 24rpx; height: 4rpx; }
+.add-plus-v { width: 4rpx; height: 24rpx; }
 .tab-pressed { opacity: .78; }
 .tab-button.tab-pressed, .scan-button.tab-pressed .scan-face { transform: scale(.96); }
 @media (max-width: 340px) {

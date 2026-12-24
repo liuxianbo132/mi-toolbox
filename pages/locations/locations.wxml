@@ -40,6 +40,7 @@
         </block>
       </view>
     </view>
+    <view class="data-note">删除位置前需处理关联物品（移至其他位置或未设置位置），不会删除物品本身。</view>
     <view wx:if="{{countsState === 'unavailable'}}" class="data-note">暂时无法统计位置内的物品种数，仍可管理位置。</view>
   </view>
 </view>

@@ -42,6 +42,7 @@ async function verify() {
     },
     require(request) {
       if (request === './utils/theme') return require('../utils/theme')
+      if (request === './utils/care-mode') return require('../utils/care-mode')
       return { cloud: { auth, database: { from() { return membershipQuery } } } }
     },
   })

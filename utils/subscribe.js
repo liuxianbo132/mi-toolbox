@@ -27,6 +27,7 @@ const DEFAULT_MEDICATION_REMINDER_STATUS = {
   remainingCount: 0,
   hasPushChannel: false,
   recentSkippedNoQuota: 0,
+  loadError: false,
 }
 
 async function getMedicationReminderStatus(cloud) {
@@ -35,7 +36,7 @@ async function getMedicationReminderStatus(cloud) {
   }
   try {
     const res = await cloud.reminders.medicationStatus()
-    if (!res || res.error || !res.data) return { ...DEFAULT_MEDICATION_REMINDER_STATUS }
+    if (!res || res.error || !res.data) return { ...DEFAULT_MEDICATION_REMINDER_STATUS, loadError: true }
     return {
       enabled: !!res.data.enabled,
       configured: !!res.data.configured,
@@ -43,9 +44,10 @@ async function getMedicationReminderStatus(cloud) {
       remainingCount: Number(res.data.remainingCount || 0),
       hasPushChannel: !!res.data.hasPushChannel,
       recentSkippedNoQuota: Number(res.data.recentSkippedNoQuota || 0),
+      loadError: false,
     }
   } catch (e) {
-    return { ...DEFAULT_MEDICATION_REMINDER_STATUS }
+    return { ...DEFAULT_MEDICATION_REMINDER_STATUS, loadError: true }
   }
 }
 
@@ -67,15 +69,17 @@ function askMedicationSubscribe(cloud, templateId) {
             return
           }
           let remainingCount = null
+          let registered = false
           if (cloud && cloud.reminders && typeof cloud.reminders.recordMedicationSubscribe === 'function') {
             try {
               const saved = await cloud.reminders.recordMedicationSubscribe(id)
               if (saved && !saved.error && saved.data && typeof saved.data.remainingCount === 'number') {
                 remainingCount = saved.data.remainingCount
+                registered = true
               }
             } catch (e) {}
           }
-          resolve({ asked: true, accepted: true, remainingCount, reason: 'accept' })
+          resolve({ asked: true, accepted: true, registered, remainingCount, reason: registered ? 'accept' : 'register_unconfirmed' })
         },
         fail: () => resolve({ asked: false, accepted: false, remainingCount: null, reason: 'fail' }),
       })
@@ -85,24 +89,27 @@ function askMedicationSubscribe(cloud, templateId) {
   })
 }
 
-// 长期规律服药的强提醒补充：由用户主动点击写入手机系统日历（微信原生 API，不支持时优雅降级）。
-function addMedicationPlanToPhoneCalendar(plan) {
-  if (typeof wx === 'undefined' || (!wx.addPhoneRepeatCalendar && !wx.addPhoneCalendar)) {
-    return Promise.resolve({ ok: false, reason: 'unsupported' })
-  }
-  const title = '服药提醒：' + (plan && plan.itemName ? plan.itemName : '家庭药品')
-  const description = (plan && plan.memberName ? '服药人：' + plan.memberName + '；' : '') +
-    (plan && plan.timesText ? '时间：' + plan.timesText + '；' : '') +
-    '来自小咪掌家记（请以医嘱为准）'
-  const firstTime = plan && Array.isArray(plan.times) && plan.times[0] ? plan.times[0] : '08:00'
-  const [hh, mm] = firstTime.split(':').map((n) => Number(n) || 0)
-  const baseDate = plan && plan.startDate ? new Date(plan.startDate + 'T00:00:00') : new Date()
+// 长期规律服药的强提醒补充：逐时段写入手机系统日历（禁止为已结束疗程新增提醒，隔天严格对齐偶数日差）。
+function addSingleCalendarEvent(plan, timeStr, description, title) {
+  const [hh, mm] = String(timeStr || '08:00').split(':').map((n) => Number(n) || 0)
   const now = new Date()
-  const start = Number.isNaN(baseDate.getTime()) ? new Date(now) : baseDate
+  const baseDate = plan && plan.startDate ? new Date(plan.startDate + 'T00:00:00') : new Date(now)
+  const start = Number.isNaN(baseDate.getTime()) ? new Date(now) : new Date(baseDate)
   start.setHours(hh, mm, 0, 0)
+  const endDateObj = plan && plan.endDate ? new Date(plan.endDate + 'T23:59:59') : null
+  const hasEnd = endDateObj && !Number.isNaN(endDateObj.getTime())
+  if (hasEnd && endDateObj.getTime() < now.getTime()) {
+    return Promise.resolve({ ok: false, isRepeat: false, expired: true })
+  }
+  const stepDays = plan && plan.freq === 'alternate_day' ? 2 : 1
   if (start.getTime() < now.getTime()) {
-    start.setFullYear(now.getFullYear(), now.getMonth(), now.getDate())
-    if (start.getTime() < now.getTime()) start.setDate(start.getDate() + 1)
+    const diffMs = now.getTime() - start.getTime()
+    const stepMs = stepDays * 24 * 60 * 60 * 1000
+    const steps = Math.ceil(diffMs / stepMs)
+    start.setDate(start.getDate() + steps * stepDays)
+  }
+  if (hasEnd && start.getTime() > endDateObj.getTime()) {
+    return Promise.resolve({ ok: false, isRepeat: false, expired: true })
   }
   const startTime = Math.floor(start.getTime() / 1000)
   const endTime = startTime + 15 * 60
@@ -110,7 +117,6 @@ function addMedicationPlanToPhoneCalendar(plan) {
   return new Promise((resolve) => {
     try {
       if (wx.addPhoneRepeatCalendar && plan && plan.freq === 'daily') {
-        const repeatEnd = plan.endDate ? new Date(plan.endDate + 'T23:59:59') : null
         wx.addPhoneRepeatCalendar({
           title,
           startTime,
@@ -119,9 +125,9 @@ function addMedicationPlanToPhoneCalendar(plan) {
           alarm: true,
           alarmOffset: 0,
           repeatInterval: 'day',
-          ...(repeatEnd && !Number.isNaN(repeatEnd.getTime()) ? { repeatEndTime: Math.floor(repeatEnd.getTime() / 1000) } : {}),
-          success: () => resolve({ ok: true, reason: 'added_repeat' }),
-          fail: () => resolve({ ok: false, reason: 'cancelled_or_denied' }),
+          ...(hasEnd ? { repeatEndTime: Math.floor(endDateObj.getTime() / 1000) } : {}),
+          success: () => resolve({ ok: true, isRepeat: true }),
+          fail: () => resolve({ ok: false, isRepeat: true }),
         })
         return
       }
@@ -132,13 +138,44 @@ function addMedicationPlanToPhoneCalendar(plan) {
         description,
         alarm: true,
         alarmOffset: 0,
-        success: () => resolve({ ok: true, reason: 'added_single' }),
-        fail: () => resolve({ ok: false, reason: 'cancelled_or_denied' }),
+        success: () => resolve({ ok: true, isRepeat: false }),
+        fail: () => resolve({ ok: false, isRepeat: false }),
       })
     } catch (e) {
-      resolve({ ok: false, reason: 'error' })
+      resolve({ ok: false, isRepeat: false })
     }
   })
+}
+
+async function addMedicationPlanToPhoneCalendar(plan) {
+  if (typeof wx === 'undefined' || (!wx.addPhoneRepeatCalendar && !wx.addPhoneCalendar)) {
+    return { ok: false, addedCount: 0, failedCount: 0, totalCount: 0, isRepeat: false, reason: 'unsupported' }
+  }
+  const times = plan && Array.isArray(plan.times) && plan.times.length ? plan.times.filter(Boolean) : ['08:00']
+  const title = '服药提醒：' + (plan && plan.itemName ? plan.itemName : '家庭药品')
+  const baseDesc = (plan && plan.memberName ? '服药人：' + plan.memberName + '；' : '') + '来自小咪掌家记（请以医嘱为准）'
+  let addedCount = 0
+  let failedCount = 0
+  let expiredCount = 0
+  let isRepeat = false
+  for (const t of times) {
+    const res = await addSingleCalendarEvent(plan, t, `时段：${t}；${baseDesc}`, title)
+    if (res.isRepeat) isRepeat = true
+    if (res.expired) expiredCount += 1
+    else if (res.ok) addedCount += 1
+    else failedCount += 1
+  }
+  if (addedCount === 0 && expiredCount === times.length) {
+    return { ok: false, addedCount: 0, failedCount: 0, totalCount: times.length, isRepeat: false, reason: 'expired' }
+  }
+  return {
+    ok: addedCount > 0,
+    addedCount,
+    failedCount,
+    totalCount: times.length,
+    isRepeat,
+    reason: addedCount === 0 ? 'cancelled_or_denied' : (failedCount > 0 ? 'partial' : (isRepeat ? 'added_repeat' : 'added_single')),
+  }
 }
 
 // 查询用户是否已勾选“总是保持以上选择”，仅勾选时允许在打卡时无感静默续订（不弹窗打扰）。

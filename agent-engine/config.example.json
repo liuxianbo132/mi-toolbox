@@ -1,0 +1,22 @@
+{
+  "projectName": "御书房（示例配置）",
+  "repoDir": "/path/to/yushufang",
+  "maxRounds": 3,
+  "testCommands": [
+    "npm test"
+  ],
+  "developer": {
+    "mode": "command",
+    "command": ""
+  },
+  "reviewer": {
+    "provider": "codex-cli",
+    "codexPath": "",
+    "model": "",
+    "timeoutMs": 300000
+  },
+  "evidenceDir": "./evidence",
+  "reviewReportPath": "./review-baseline.md",
+  "archiveDir": "./archive",
+  "stateDir": "./.state"
+}

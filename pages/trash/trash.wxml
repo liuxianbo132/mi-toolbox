@@ -9,6 +9,7 @@
 
   <view wx:else class="{{!contentLimited && !itemRows.length && !batchRows.length ? 'viewport-center' : 'trash-page'}}">
     <view wx:if="{{contentLimited}}" class="trash-note">回收站记录较多，当前仅显示最新记录。</view>
+    <view wx:if="{{itemRows.length > 0 || batchRows.length > 0}}" class="trash-note">永久删除不可撤销；恢复前请核对是否有同名新记录。</view>
 
     <view wx:if="{{itemRows.length > 0}}" class="trash-section">
       <view class="trash-heading">物品（{{itemRows.length}}）</view>

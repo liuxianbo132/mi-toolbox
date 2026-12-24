@@ -21,6 +21,8 @@ function stockThreshold(value) {
 Page({
   data: {
     largeText: false,
+    careModeAutoDetected: false,
+    careBannerDismissed: false,
     brandTop: 0,
     brandRight: 0,
     greeting: '',
@@ -69,7 +71,12 @@ Page({
     theme.applyPage(this)
     const hour = new Date().getHours()
     const greeting = hour < 6 || hour >= 19 ? "晚上好！" : hour < 11 ? "早上好！" : hour < 14 ? "中午好！" : "下午好！"
-    this.setData({ largeText: getApp().globalData.largeText, greeting })
+    const app = getApp()
+    this.setData({
+      largeText: app.globalData.largeText,
+      careModeAutoDetected: !!app.globalData.careModeAutoDetected,
+      greeting,
+    })
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync("home")
     this.restore()
@@ -319,6 +326,10 @@ Page({
     } catch (error) {
       if (this.boardContext === context) this.setData({ medicationSummaryState: 'error' })
     }
+  },
+
+  dismisscarebanner() {
+    this.setData({ careBannerDismissed: true })
   },
 
   gomedication() {

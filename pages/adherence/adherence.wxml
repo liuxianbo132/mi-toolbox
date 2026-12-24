@@ -15,7 +15,7 @@
 
   <view wx:else class="adherence-page">
     <view class="report-heading">
-      <view class="report-title">服药记录概览</view>
+      <view class="report-title">用药记录统计</view>
       <text>{{memberName}}</text>
     </view>
     <view class="range-tabs">
@@ -37,8 +37,8 @@
       </view>
       <view class="rate-card v3-rate-totals">
         <view class="rate-sub">
-          <view>已确认 {{taken}}</view>
-          <view>标记漏服 {{missed}}</view>
+          <view>已记录 {{taken}}</view>
+          <view>未确认 {{missed}}</view>
           <view>待确认 {{pending}}</view>
         </view>
       </view>
@@ -57,11 +57,11 @@
       </view>
       <view wx:else class="report-note">范围内没有可计入确认率的记录。</view>
 
-      <view class="report-note">记录确认率 = 已确认 ÷（已确认 + 标记漏服）。</view>
+      <view class="report-note">这是记录情况，不是实际服药率；未确认不代表实际未服药。记录确认率 = 已记录 ÷（已记录 + 未确认）。</view>
     </view>
 
     <view class="card report-group">
-      <view class="card-title">标记漏服的记录</view>
+      <view class="card-title">未确认的记录</view>
       <view wx:if="{{missedList.length === 0}}" class="report-note">所选范围内暂无记录</view>
       <view wx:elif="{{missed > missedList.length}}" class="report-note">显示最近 {{missedList.length}} 条，共 {{missed}} 条</view>
       <view wx:for="{{missedList}}" wx:key="id" class="missed-row">

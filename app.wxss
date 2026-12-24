@@ -675,23 +675,23 @@ page {
 .theme-light.large-text {
   --warm-ink: #14100d;
   --warm-muted: #3f352e;
-  --warm-danger: #a81b14;
+  --warm-danger: #8c1510;
   --warm-warning: #7c3e00;
   --warm-success: #165c29;
-  --warm-action: #1b632e;
+  --warm-action: #1b5429;
   --color-text-1: #14100d;
   --color-text-2: #3f352e;
   --color-text-3: #3f352e;
   --color-border: #c8b8a6;
   --card-border: #c8b8a6;
   --color-primary-ink: #165c29;
-  --color-primary-light: #e2f2e6;
-  --color-red: #a81b14;
+  --color-primary-light: #e8f5eb;
+  --color-red: #8c1510;
   --color-red-bg: #ffe5e3;
   --color-amber: #7c3e00;
   --color-amber-bg: #fff3df;
   --color-green: #165c29;
-  --color-green-bg: #e2f2e6;
+  --color-green-bg: #e8f5eb;
   --home-ink: #14100d;
   --home-ink-soft: #3f352e;
   font-weight: 500;
@@ -706,7 +706,7 @@ page {
   --warm-danger: #ffaba5;
   --warm-warning: #ffd08a;
   --warm-success: #a8e6a3;
-  --warm-action: #2b6b3a;
+  --warm-action: #21572e;
   --color-bg: #12100e;
   --color-card: #1f1c18;
   --color-text-1: #ffffff;
@@ -741,7 +741,7 @@ page {
 .large-text .btn-ghost,
 .large-text .btn-warn,
 .large-text .btn-danger {
-  min-height: 108rpx;
+  min-height: 112rpx;
   font-size: 36rpx;
   font-weight: 700;
 }

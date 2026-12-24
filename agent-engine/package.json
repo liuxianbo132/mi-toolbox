@@ -1,0 +1,14 @@
+{
+  "name": "yushufang-agent-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent dual-agent orchestration engine (Developer + Independent Codex Reviewer) reusable across projects including 御书房.",
+  "scripts": {
+    "start": "node engine.mjs start --config mi-toolbox.config.json",
+    "review": "node engine.mjs review-only --config mi-toolbox.config.json",
+    "resume": "node engine.mjs resume --config mi-toolbox.config.json",
+    "status": "node engine.mjs status --config mi-toolbox.config.json",
+    "stop": "node engine.mjs stop --config mi-toolbox.config.json"
+  }
+}

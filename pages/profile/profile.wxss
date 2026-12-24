@@ -134,5 +134,5 @@
 .large-text .group-title,
 .large-text .setting-detail { font-size: 30rpx; }
 .large-text .setting-row { min-height: 104rpx; font-size: 34rpx; }
-.large-text .theme-option { min-height: 88rpx; font-size: 28rpx; }
+.large-text .theme-option { min-height: 108rpx; font-size: 32rpx; }
 .large-text .member-row { align-items: flex-start; flex-direction: column; }

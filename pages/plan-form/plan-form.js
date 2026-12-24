@@ -306,15 +306,16 @@ Page({
     this.setData({ reminderBusy: true })
     try {
       const result = await askMedicationSubscribe(cloud, this.data.reminderTemplateId)
-      if (result.accepted) {
-        const nextCount = typeof result.remainingCount === 'number'
-          ? result.remainingCount
-          : this.data.reminderRemaining + 1
+      if (result.accepted && result.registered && typeof result.remainingCount === 'number') {
+        const nextCount = result.remainingCount
         this.setData({
           reminderRemaining: nextCount,
           reminderStatusText: '已获授权（剩余 ' + nextCount + ' 次）',
         })
         wx.showToast({ title: '已开启提醒（余 ' + nextCount + ' 次）', icon: 'none' })
+      } else if (result.accepted && !result.registered) {
+        this.setData({ reminderStatusText: '微信已授权，提醒资格尚未确认' })
+        wx.showToast({ title: '微信已授权，提醒资格尚未确认', icon: 'none' })
       } else if (result.asked) {
         wx.showToast({ title: '未开启提醒，不影响保存计划', icon: 'none' })
       }

@@ -1,11 +1,23 @@
 <template name="local-preferences">
-  <view class="setting-row preference-row">
+  <view class="setting-row setting-column">
     <view class="setting-main">
-      <view class="preference-title">长辈关怀模式（大字极简视图）</view>
-      <view class="preference-hint">大字极简视图，聚焦吃药与过期提醒</view>
-      <view wx:if="{{largeText}}" class="care-mode-status">已开启 · 关闭开关可一键切回标准版</view>
+      <view class="preference-title">关怀模式（大字、简洁操作）</view>
+      <view class="preference-hint">跟随系统时按微信字号自动启用 · 仅此设备，不影响其他成员</view>
+      <view wx:if="{{largeText}}" class="care-mode-status">{{careMode === 'system' ? '已随系统字号自动开启 · 可切换为始终关闭' : '已开启 · 可随时切回标准模式'}}</view>
     </view>
-    <switch checked="{{largeText}}" color="#1b632e" aria-label="长辈关怀模式（大字极简视图）" bindchange="onlargetextchange" />
+    <view class="theme-options" aria-role="radiogroup" aria-label="关怀模式">
+      <button
+        wx:for="{{careModeOptions}}"
+        wx:key="value"
+        class="theme-option {{careMode === item.value ? 'theme-option-active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="oncaremodechange"
+        hover-class="theme-option-pressed"
+        aria-role="radio"
+        aria-checked="{{careMode === item.value}}"
+        aria-label="{{item.label}}"
+      >{{item.label}}</button>
+    </view>
   </view>
   <view class="setting-row setting-column">
     <view class="setting-main">
@@ -34,7 +46,7 @@
   <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
     <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onwechatlogin" />
     <view class="settings-group signed-out-preferences">
-      <template is="local-preferences" data="{{largeText: largeText, themeMode: themeMode, themeOptions: themeOptions}}" />
+      <template is="local-preferences" data="{{largeText: largeText, careMode: careMode, careModeAutoDetected: careModeAutoDetected, careModeOptions: careModeOptions, themeMode: themeMode, themeOptions: themeOptions}}" />
     </view>
   </view>
 
@@ -105,9 +117,9 @@
     <view class="settings-section">
       <view class="group-title">偏好与数据</view>
       <view class="settings-group">
-        <template is="local-preferences" data="{{largeText: largeText, themeMode: themeMode, themeOptions: themeOptions}}" />
+        <template is="local-preferences" data="{{largeText: largeText, careMode: careMode, careModeAutoDetected: careModeAutoDetected, careModeOptions: careModeOptions, themeMode: themeMode, themeOptions: themeOptions}}" />
         <button wx:if="{{household}}" class="setting-row setting-button" loading="{{exportBusy}}" disabled="{{exportBusy}}" hover-class="row-hover" bindtap="chooseexport">
-          <text class="setting-title">导出数据</text><text class="setting-detail">JSON / CSV</text><text class="entry-arrow">›</text>
+          <text class="setting-title">导出数据</text><text class="setting-detail">家庭完整备份 / 物品表格</text><text class="entry-arrow">›</text>
         </button>
         <button wx:if="{{lastExportName}}" class="setting-row setting-button" disabled="{{exportBusy}}" hover-class="row-hover" bindtap="resharelast">
           <text class="setting-title">重新分享上次文件</text><text class="entry-arrow">›</text>

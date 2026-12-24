@@ -62,7 +62,7 @@
         <input class="ipt" value="{{newAllergen}}" bindinput="onNewInput" placeholder="如花生" maxlength="20" disabled="{{saving || loadState !== 'ready'}}" aria-label="请输入一个过敏原" />
         <button class="btn-primary allergy-action" disabled="{{saving || loadState !== 'ready'}}" bindtap="addAllergen">添加</button>
       </view>
-      <view class="form-hint">每次登记一种。提示依据过敏原与药品关联的文本匹配，具体用药请遵医嘱。</view>
+      <view class="form-hint">每次登记一种。未发现与已记录过敏原的匹配，不代表可以安全服用；资料不全时无法完成核对，具体用药请遵医嘱。</view>
     </view>
   </view>
 </view>

@@ -1,0 +1,24 @@
+{
+  "projectName": "小咪掌家记 V1.0",
+  "repoDir": "..",
+  "maxRounds": 3,
+  "testCommands": [
+    "npm test",
+    "node scripts/verify-56-matrix.js",
+    "node scripts/verify-codex-round2.js"
+  ],
+  "developer": {
+    "mode": "command",
+    "command": ""
+  },
+  "reviewer": {
+    "provider": "codex-cli",
+    "codexPath": "",
+    "model": "",
+    "timeoutMs": 300000
+  },
+  "evidenceDir": "../docs/evidence/v1-review-20261224",
+  "reviewReportPath": "",
+  "archiveDir": "./archive",
+  "stateDir": "./.state"
+}

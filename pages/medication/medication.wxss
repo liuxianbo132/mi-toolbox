@@ -408,3 +408,37 @@
 
 .care-taken-list { margin-top: 20rpx; }
 .care-family-panel { margin-top: 24rpx; }
+
+.dose-feedback {
+  margin: 0 0 24rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 20rpx;
+  border: 2rpx solid var(--color-border);
+}
+.dose-feedback-ok {
+  background: var(--color-green-bg);
+  color: var(--color-green);
+  border-color: var(--color-green);
+}
+.dose-feedback-warn {
+  background: var(--color-amber-bg);
+  color: var(--color-amber);
+  border-color: var(--color-amber);
+}
+.dose-feedback-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.dose-feedback-desc {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: var(--color-text-1);
+}
+.dose-feedback-btn {
+  margin-top: 16rpx;
+  width: 100%;
+}
+.large-text .dose-feedback-title { font-size: 36rpx; }
+.large-text .dose-feedback-desc { font-size: 32rpx; }

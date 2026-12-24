@@ -48,13 +48,19 @@
         <image class="care-head-cat" src="/assets/illustrations/v3/mascot/home-welcome-wave.png" mode="aspectFit" aria-hidden="true" />
       </view>
 
+      <view wx:if="{{careModeAutoDetected && !careBannerDismissed}}" class="care-alert-card care-alert-safe">
+        <view class="care-card-sub">已按系统大字号自动开启关怀模式，可前往「我的」随时切换回标准模式。</view>
+        <button class="home-control btn-ghost care-full-btn" bindtap="goprofile" hover-class="home-pressed">前往设置切换</button>
+        <button class="home-control btn-ghost care-full-btn" bindtap="dismisscarebanner" hover-class="home-pressed">知道了</button>
+      </view>
+
       <view wx:if="{{medicationSummaryState === 'ready' && missedToday > 0}}" class="care-alert-card care-alert-expired care-missed-banner">
         <view class="care-card-badge care-badge-red">
           <image class="care-badge-icon" src="/assets/icons/alertCircle-red.svg" mode="aspectFit" aria-hidden="true" />
-          <text>漏服提醒</text>
+          <text>待核对提醒</text>
         </view>
-        <view class="care-card-title">今日有 {{missedToday}}{{medicationLimited ? '+' : ''}} 次记为漏服</view>
-        <button class="home-control btn-danger care-full-btn" bindtap="gomedication" hover-class="home-pressed">查看漏服记录</button>
+        <view class="care-card-title">今日有 {{missedToday}}{{medicationLimited ? '+' : ''}} 次用药尚未确认</view>
+        <button class="home-control btn-danger care-full-btn" bindtap="gomedication" hover-class="home-pressed">查看未确认记录</button>
       </view>
 
       <view class="care-med-card">
@@ -65,16 +71,16 @@
         <view class="care-card-title">
           <text wx:if="{{medicationSummaryState === 'loading'}}">正在读取今日吃药安排…</text>
           <text wx:elif="{{medicationSummaryState !== 'ready'}}">今日吃药安排</text>
-          <text wx:elif="{{todayDoseTotal === 0}}">今天没有要吃的药</text>
-          <text wx:elif="{{pendingToday > 0}}">还有 {{pendingToday}} 次待服药</text>
-          <text wx:elif="{{missedToday > 0}}">今日已服 {{takenToday}} / 共 {{todayDoseTotal}} 次</text>
-          <text wx:else>今天 {{todayDoseTotal}} 次药已全部吃完</text>
+          <text wx:elif="{{todayDoseTotal === 0}}">今天暂无已登记的用药安排</text>
+          <text wx:elif="{{pendingToday > 0}}">还有 {{pendingToday}} 次用药待确认</text>
+          <text wx:elif="{{missedToday > 0 || medicationLimited}}">今日已记录 {{takenToday}} / 共 {{todayDoseTotal}}{{medicationLimited ? '+' : ''}} 次</text>
+          <text wx:else>今天 {{todayDoseTotal}} 次用药已全部记录</text>
         </view>
         <view wx:if="{{medicationSummaryState === 'ready' && todayDoseTotal > 0}}" class="care-card-sub">
-          已服 {{takenToday}} 次 · 共 {{todayDoseTotal}}{{medicationLimited ? '+' : ''}} 次
+          已记录 {{takenToday}} 次 · 共 {{todayDoseTotal}}{{medicationLimited ? '+' : ''}} 次
         </view>
         <button class="home-control btn-primary care-full-btn" bindtap="gomedication" hover-class="home-pressed">
-          {{pendingToday > 0 ? '去吃药打卡' : '查看今日用药'}}
+          {{pendingToday > 0 ? '去记录已服药' : '查看今日用药'}}
         </button>
       </view>
 
@@ -150,7 +156,7 @@
 
     <button wx:if="{{medicationSummaryState === 'ready' && missedToday > 0}}" class="home-control home-missed" bindtap="gomedication" hover-class="home-pressed">
       <image class="home-missed-cat" src="/assets/illustrations/v3/mascot/home-missed-avatar.png" mode="aspectFit" aria-hidden="true" />
-      <text class="home-main-label">今日 {{missedToday}}{{medicationLimited ? '+' : ''}} 次记为漏服</text>
+      <text class="home-main-label">今日 {{missedToday}}{{medicationLimited ? '+' : ''}} 次用药尚未确认</text>
       <text class="home-arrow" aria-hidden="true">›</text>
     </button>
 

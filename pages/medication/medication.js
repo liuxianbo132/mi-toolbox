@@ -13,7 +13,7 @@ const { triggerCareHaptic } = require('../../utils/care-mode')
 
 const FREQ_LABEL = { daily: '每天', alternate_day: '隔天' }
 const PLAN_STATUS_LABEL = { active: '进行中', finished: '已结束', cancelled: '已取消' }
-const DOSE_STATUS_LABEL = { pending: '待确认', taken: '已确认', missed: '标记漏服' }
+const DOSE_STATUS_LABEL = { pending: '待确认', taken: '已记录', missed: '未确认' }
 const RPC_ERRORS = {
   forbidden_allergy: '服药人的档案匹配禁用关联，打卡未记录',
   invalid_transition: '记录状态已变化，请查看最新记录',
@@ -21,6 +21,54 @@ const RPC_ERRORS = {
   not_found: '记录不存在或已移除',
   forbidden_household: '无权操作该记录',
   not_signed_in: '登录状态已失效，请重新登录',
+}
+
+const PENDING_DOSE_CHECKS_KEY = 'mi_pending_dose_checks_v1'
+
+function readPendingDoseChecks() {
+  try {
+    if (typeof wx !== 'undefined' && typeof wx.getStorageSync === 'function') {
+      const raw = wx.getStorageSync(PENDING_DOSE_CHECKS_KEY)
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+    }
+  } catch (_) {}
+  return {}
+}
+
+function writePendingDoseChecks(map) {
+  try {
+    if (typeof wx !== 'undefined' && typeof wx.setStorageSync === 'function') {
+      const keys = Object.keys(map || {})
+      wx.setStorageSync(PENDING_DOSE_CHECKS_KEY, keys.length ? map : '')
+    }
+  } catch (_) {}
+}
+
+function addPendingDoseCheck(entry) {
+  const map = readPendingDoseChecks()
+  map[entry.householdId + ':' + entry.doseId] = {
+    householdId: entry.householdId,
+    doseId: entry.doseId,
+    targetStatus: entry.targetStatus,
+    time: entry.time || '',
+  }
+  writePendingDoseChecks(map)
+  return map
+}
+
+function removePendingDoseCheck(householdId, doseId) {
+  const map = readPendingDoseChecks()
+  const key = householdId + ':' + doseId
+  if (key in map) {
+    delete map[key]
+    writePendingDoseChecks(map)
+  }
+  return map
+}
+
+function listPendingChecksForHousehold(householdId) {
+  const map = readPendingDoseChecks()
+  return Object.values(map).filter((e) => e && String(e.householdId) === String(householdId))
 }
 
 function formatHM(iso) {
@@ -39,6 +87,10 @@ Page({
     timeline: [],
     careActiveDoses: [],
     careTakenDoses: [],
+    careLatestTakenTime: '',
+    careLatestConfirmedTime: '',
+    doseFeedback: null,
+    pendingCheckCount: 0,
     showTakenInCare: false,
     showFamilyManage: false,
     activePlans: [],
@@ -51,6 +103,7 @@ Page({
     showHistory: false,
     progress: { taken: 0, pending: 0, missed: 0, percent: 0 },
     reminderConfigured: false,
+    reminderStatusError: false,
     reminderTemplateId: '',
     reminderRemaining: 0,
     reminderHasChannel: false,
@@ -139,7 +192,7 @@ Page({
         // 软删除药品仍用于历史记录的名称映射。
         cloud.database.from('items').select('id, name, is_deleted').eq('household_id', hid),
         cloud.database.from('medication_doses')
-          .select('id, plan_id, scheduled_at, status')
+          .select('id, plan_id, scheduled_at, status, confirmed_at')
           .eq('household_id', hid)
           .gte('scheduled_at', start)
           .lt('scheduled_at', end)
@@ -164,6 +217,8 @@ Page({
       const allergyState = allergyRes.error || linkRes.error ||
         !Array.isArray(allergyRes.data) || !Array.isArray(linkRes.data) ? 'error' : 'ready'
       const matches = allergyState === 'ready' ? indexAllergyMatches(allergyRes.data, linkRes.data) : new Map()
+      const memberAllergySet = new Set(allergyState === 'ready' ? allergyRes.data.map((a) => String(a.member_id)) : [])
+      const itemLinkSet = new Set(allergyState === 'ready' ? linkRes.data.map((l) => String(l.item_id)) : [])
 
       function describePlan(plan) {
         const p = plan || {}
@@ -172,6 +227,11 @@ Page({
         const kind = allergyState === 'ready' && item && member
           ? matches.get(p.item_id + '|' + p.member_id) || ''
           : 'unknown'
+        let allergyCheckNote = ''
+        if (allergyState === 'ready' && !kind) {
+          if (!memberAllergySet.has(String(p.member_id))) allergyCheckNote = '该成员尚未建立过敏档案'
+          else if (!itemLinkSet.has(String(p.item_id))) allergyCheckNote = '该药品尚未登记过敏关联'
+        }
         return {
           itemName: item ? item.name : '未知药品',
           itemIllu: itemIllustration(item && item.name, 'medicine'),
@@ -180,6 +240,7 @@ Page({
           memberArchived: !!(member && member.left_at),
           conflictKind: kind,
           conflictLabel: { forbidden: '档案匹配禁用关联', caution: '档案匹配慎用关联', unknown: '关联未核对' }[kind] || '',
+          allergyCheckNote,
         }
       }
 
@@ -194,6 +255,8 @@ Page({
           ...info,
           id: d.id,
           time: formatHM(d.scheduled_at),
+          confirmedAt: d.confirmed_at || '',
+          confirmedTime: d.confirmed_at ? formatHM(d.confirmed_at) : '',
           status: d.status,
           statusLabel: DOSE_STATUS_LABEL[d.status] || '状态未知',
           statusClass: d.status === 'taken' ? 'tag-green' : d.status === 'missed' ? 'tag-red' : 'dose-status',
@@ -230,12 +293,64 @@ Page({
 
       const careActiveDoses = timeline.filter((d) => d.status === 'pending' || d.status === 'missed')
       const careTakenDoses = timeline.filter((d) => d.status === 'taken')
+      const careLatestTakenTime = careTakenDoses.length ? careTakenDoses[careTakenDoses.length - 1].time : ''
+      const confirmedSorted = careTakenDoses
+        .filter((d) => d.confirmedAt)
+        .sort((a, b) => String(b.confirmedAt).localeCompare(String(a.confirmedAt)))
+      const careLatestConfirmedTime = confirmedSorted.length ? confirmedSorted[0].confirmedTime : ''
+      let nextDoseFeedback = this.data.doseFeedback
+      if (this.feedbackHouseholdId && String(this.feedbackHouseholdId) !== String(hid)) {
+        this.feedbackHouseholdId = null
+        nextDoseFeedback = null
+      }
+      const pendingList = listPendingChecksForHousehold(hid)
+      for (const pendingCheck of pendingList) {
+        let matched = timeline.find((d) => String(d.id) === String(pendingCheck.doseId))
+        // 跨日查询兜底：当天时间线未包含该记录时，按 ID 直接核对服务器状态。
+        if (!matched) {
+          try {
+            const single = await cloud.database.from('medication_doses')
+              .select('id, status, confirmed_at')
+              .eq('household_id', hid)
+              .eq('id', pendingCheck.doseId)
+              .limit(1)
+            if (requestId !== this.loadId) return
+            const row = single && !single.error && Array.isArray(single.data) ? single.data[0] : null
+            if (row) matched = { id: row.id, status: row.status, statusLabel: DOSE_STATUS_LABEL[row.status] || '状态未知' }
+          } catch (_) {
+            if (requestId !== this.loadId) return
+          }
+        }
+        if (matched && matched.status === pendingCheck.targetStatus) {
+          removePendingDoseCheck(hid, pendingCheck.doseId)
+          this.feedbackHouseholdId = hid
+          nextDoseFeedback = {
+            kind: 'confirmed',
+            title: pendingCheck.targetStatus === 'taken'
+              ? `已确认 ${pendingCheck.time || ''} 的用药记录已保存`
+              : `已确认 ${pendingCheck.time || ''} 的记录已更正为未确认`,
+            desc: '服务器已确认保存。这表示记录已保存，不代表系统能确认实际服药行为。',
+          }
+        } else if (matched) {
+          nextDoseFeedback = {
+            kind: 'unconfirmed',
+            title: '服务器当前状态与本次操作不一致',
+            desc: `当前状态为「${matched.statusLabel}」。若网络仍在延迟写入，请稍后再次点击查询保存结果。`,
+          }
+        }
+      }
+      const pendingCheckCount = listPendingChecksForHousehold(hid).length
+      if (requestId !== this.loadId) return
       this.setData({
         loadState: 'ready',
         allergyState,
         timeline,
         careActiveDoses,
         careTakenDoses,
+        careLatestTakenTime,
+        careLatestConfirmedTime,
+        doseFeedback: nextDoseFeedback,
+        pendingCheckCount,
         activePlans,
         historyPlans,
         progress,
@@ -257,11 +372,16 @@ Page({
   async refreshReminderStatus(requestId) {
     const status = await getMedicationReminderStatus(cloud)
     if (requestId !== this.loadId) return
+    if (status.loadError) {
+      this.setData({ reminderStatusError: true })
+      return
+    }
     const configured = !!(status.enabled && status.configured && status.templateId)
     const remaining = Number(status.remainingCount || 0)
     const hasChannel = !!status.hasPushChannel
     const skipped = Number(status.recentSkippedNoQuota || 0)
     this.setData({
+      reminderStatusError: false,
       reminderConfigured: configured,
       reminderTemplateId: status.templateId || '',
       reminderRemaining: remaining,
@@ -283,16 +403,16 @@ Page({
     this.setData({ reminderBusy: true })
     try {
       const result = await askMedicationSubscribe(cloud, this.data.reminderTemplateId)
-      if (result.accepted) {
-        const nextCount = typeof result.remainingCount === 'number'
-          ? result.remainingCount
-          : this.data.reminderRemaining + 1
+      if (result.accepted && result.registered && typeof result.remainingCount === 'number') {
+        const nextCount = result.remainingCount
         this.setData({
           reminderRemaining: nextCount,
           reminderStatusLabel: this.buildReminderLabel(true, nextCount, this.data.reminderSkippedNoQuota),
         })
         this.reminderAlwaysAccepted = await isMedicationReminderAlwaysAccepted(this.data.reminderTemplateId)
         wx.showToast({ title: '已续订 1 次提醒（余 ' + nextCount + ' 次）', icon: 'none' })
+      } else if (result.accepted && !result.registered) {
+        wx.showToast({ title: '微信已授权，提醒资格尚未确认', icon: 'none' })
       } else if (result.asked) {
         wx.showToast({ title: '未开启本次提醒', icon: 'none' })
       }
@@ -324,9 +444,11 @@ Page({
   correctDose(e) {
     const id = e.currentTarget.dataset.id
     if (this.data.loadState !== 'ready' || this.data.doseBusyId !== null) return
+    const dose = this.data.timeline.find((d) => d.id === id)
+    if (!dose) return
     wx.showModal({
-      title: '更正打卡',
-      content: '此条记录将标记为漏服。确认这次打卡是误操作后再更正。',
+      title: '更正记录',
+      content: `将 ${dose.memberName} ${dose.time} 的「${dose.itemName}」更正为未确认状态（不代表实际未服药）。确认是误操作后再更正。`,
       confirmText: '确认更正',
       confirmColor: '#C4271E',
       success: (res) => {
@@ -347,15 +469,49 @@ Page({
         p_dose_id: id,
         p_target_status: targetStatus,
       })
+      if (String(this.data.householdId) !== String(householdId)) return
       if (error) throw error
       if (data === 'ok') {
+        removePendingDoseCheck(householdId, id)
+        this.feedbackHouseholdId = householdId
         triggerCareHaptic(this.data.largeText, 'medium')
-        wx.showToast({ title: targetStatus === 'taken' ? '已确认服药' : '已标记漏服', icon: 'success' })
+        const title = targetStatus === 'taken'
+          ? `已记录 ${dose.memberName} ${dose.time} 的用药（${dose.itemName}）`
+          : `已更正 ${dose.memberName} ${dose.time} 的记录为未确认`
+        this.setData({
+          pendingCheckCount: listPendingChecksForHousehold(householdId).length,
+          doseFeedback: {
+            kind: 'confirmed',
+            title,
+            desc: '这表示记录已保存，不代表系统能确认实际服药行为。可随时展开查看或更正。',
+          },
+        })
+        wx.showToast({ title: targetStatus === 'taken' ? '已记录' : '已更正为未确认', icon: 'success' })
       } else {
-        wx.showToast({ title: RPC_ERRORS[data] || '暂时无法更新打卡', icon: 'none' })
+        removePendingDoseCheck(householdId, id)
+        const msg = RPC_ERRORS[data] || '暂时无法更新记录'
+        this.setData({
+          pendingCheckCount: listPendingChecksForHousehold(householdId).length,
+          doseFeedback: {
+            kind: 'unconfirmed',
+            title: '本次记录未保存',
+            desc: msg,
+          },
+        })
+        wx.showToast({ title: msg, icon: 'none' })
       }
     } catch (e) {
-      wx.showToast({ title: '同步结果未确认，正在刷新记录', icon: 'none' })
+      if (String(this.data.householdId) !== String(householdId)) return
+      addPendingDoseCheck({ householdId, doseId: id, targetStatus, time: dose.time })
+      this.setData({
+        pendingCheckCount: listPendingChecksForHousehold(householdId).length,
+        doseFeedback: {
+          kind: 'unconfirmed',
+          title: '本次记录尚未确认保存',
+          desc: '网络连接异常。请先查询保存结果，避免重复提交。',
+        },
+      })
+      wx.showToast({ title: '同步结果未确认，请先查询记录', icon: 'none' })
     } finally {
       if (this.data.householdId === householdId) await this.loadAll(householdId)
       this.setData({ doseBusyId: null })
@@ -406,7 +562,10 @@ Page({
   async addPlanToCalendar(plan) {
     const result = await addMedicationPlanToPhoneCalendar(plan)
     if (result.ok) {
-      wx.showToast({ title: '已加入手机日历提醒', icon: 'success' })
+      const freqNote = result.isRepeat ? '每日提醒' : '单次提醒（隔天需按需补充）'
+      wx.showToast({ title: `已写入 ${result.addedCount}/${result.totalCount} 个时段的${freqNote}`, icon: 'none' })
+    } else if (result.reason === 'expired') {
+      wx.showToast({ title: '该疗程已结束，未写入新日程', icon: 'none' })
     } else if (result.reason === 'unsupported') {
       wx.showToast({ title: '当前设备暂不支持写入日历，请手动设闹钟', icon: 'none' })
     } else {
@@ -421,7 +580,7 @@ Page({
   cancelPlan(id) {
     wx.showModal({
       title: '取消用药计划',
-      content: '取消后将停止未来提醒，历史记录保留。',
+      content: '取消后将停止小程序内未来提醒，历史记录保留。如曾加入手机日历，请同步检查并删除旧日程。',
       confirmText: '取消计划',
       cancelText: '返回',
       confirmColor: '#C4271E',

@@ -1,7 +1,7 @@
 const { cloud } = require('../../utils/cloud')
 const { buildFamilyExport, writeAndShare } = require('../../utils/export')
 const theme = require('../../utils/theme')
-const { triggerCareHaptic } = require('../../utils/care-mode')
+const { CARE_MODES, CARE_MODE_LABELS, triggerCareHaptic } = require('../../utils/care-mode')
 
 function dateStamp(date) {
   const part = (n) => String(n).padStart(2, '0')
@@ -9,6 +9,7 @@ function dateStamp(date) {
 }
 
 const THEME_OPTIONS = ['system', 'light', 'dark'].map((value) => ({ value, label: theme.THEME_LABELS[value] }))
+const CARE_MODE_OPTIONS = CARE_MODES.map((value) => ({ value, label: CARE_MODE_LABELS[value] }))
 
 Page({
   data: {
@@ -31,6 +32,9 @@ Page({
     loginError: '',
     loginLoading: false,
     largeText: false,
+    careMode: 'system',
+    careModeAutoDetected: false,
+    careModeOptions: CARE_MODE_OPTIONS,
     themeOptions: THEME_OPTIONS,
     themeMode: 'system',
     exportBusy: false,
@@ -41,7 +45,13 @@ Page({
     theme.applyPage(this)
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync('profile')
-    this.setData({ largeText: getApp().globalData.largeText, themeMode: getApp().getThemeMode() })
+    const app = getApp()
+    this.setData({
+      largeText: app.globalData.largeText,
+      careMode: typeof app.getCareMode === 'function' ? app.getCareMode() : 'system',
+      careModeAutoDetected: !!app.globalData.careModeAutoDetected,
+      themeMode: app.getThemeMode(),
+    })
     this.restore()
   },
 
@@ -54,11 +64,28 @@ Page({
     this.setData({ themeMode: mode })
   },
 
+  oncaremodechange(e) {
+    const mode = e.currentTarget.dataset.value
+    if (CARE_MODES.indexOf(mode) < 0 || mode === this.data.careMode) return
+    const app = getApp()
+    const resolved = typeof app.setCareMode === 'function'
+      ? app.setCareMode(mode)
+      : { mode, enabled: mode === 'on', autoDetected: false }
+    triggerCareHaptic(resolved.enabled, 'light')
+    this.setData({
+      careMode: resolved.mode,
+      largeText: resolved.enabled,
+      careModeAutoDetected: !!resolved.autoDetected,
+    })
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.sync('profile')
+  },
+
   onlargetextchange(e) {
     const enabled = !!e.detail.value
     triggerCareHaptic(true, 'medium')
     getApp().setLargeText(enabled)
-    this.setData({ largeText: enabled })
+    this.setData({ largeText: enabled, careMode: enabled ? 'on' : 'off', careModeAutoDetected: false })
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync('profile')
   },
