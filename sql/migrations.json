@@ -27,7 +27,8 @@
   "excluded": {
     "00-extensions": "pg_cron 等扩展只在具备条件的宿主安装，不进入自动迁移",
     "04-cron-jobs": "依赖 pg_cron，按部署环境单独启用",
-    "13-cron-reduce-frequency": "历史应急预案，文件头标注当前不建议执行，需用户重新授权"
+    "13-cron-reduce-frequency": "历史应急预案，文件头标注当前不建议执行，需用户重新授权",
+    "23-dose-reconfirm-audit": "草案待验收：已完成 text 身份类型修正及隔离库事务干跑，待前端开放 missed->taken、并发/权限矩阵与增量漂移规则完备后再正式迁入 late"
   },
   "drift": {
     "15-item-photos": "to_regclass('mi_local.item_photos') IS NOT NULL",

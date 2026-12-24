@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS public.dose_transition_audit (
   id bigserial PRIMARY KEY,
   household_id bigint NOT NULL REFERENCES public.households(id) ON DELETE CASCADE,
   dose_id bigint NOT NULL REFERENCES public.medication_doses(id) ON DELETE CASCADE,
-  actor_id uuid NOT NULL,
+  actor_id text NOT NULL,
   from_status text NOT NULL,
   to_status text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp()
@@ -23,7 +23,7 @@ CREATE POLICY dose_transition_audit_select ON public.dose_transition_audit
 CREATE OR REPLACE FUNCTION public.transition_dose(p_dose_id bigint, p_target_status text)
 RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $fn$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor text := auth.uid();
   v_plan public.medication_plans%ROWTYPE;
   v_dose public.medication_doses%ROWTYPE;
 BEGIN

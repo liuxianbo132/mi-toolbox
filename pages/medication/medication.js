@@ -44,9 +44,20 @@ function writePendingDoseChecks(map) {
   } catch (_) {}
 }
 
+function currentUserId() {
+  try {
+    const app = typeof getApp === 'function' ? getApp() : null
+    return (app && app.storedUserId) ? String(app.storedUserId) : 'anon'
+  } catch (_) {
+    return 'anon'
+  }
+}
+
 function addPendingDoseCheck(entry) {
   const map = readPendingDoseChecks()
-  map[entry.householdId + ':' + entry.doseId] = {
+  const uid = entry.userId || currentUserId()
+  map[uid + ':' + entry.householdId + ':' + entry.doseId] = {
+    userId: uid,
     householdId: entry.householdId,
     doseId: entry.doseId,
     targetStatus: entry.targetStatus,
@@ -56,19 +67,22 @@ function addPendingDoseCheck(entry) {
   return map
 }
 
-function removePendingDoseCheck(householdId, doseId) {
+function removePendingDoseCheck(householdId, doseId, userId) {
   const map = readPendingDoseChecks()
-  const key = householdId + ':' + doseId
-  if (key in map) {
-    delete map[key]
-    writePendingDoseChecks(map)
-  }
+  const uid = userId || currentUserId()
+  const key = uid + ':' + householdId + ':' + doseId
+  const legacyKey = householdId + ':' + doseId
+  let changed = false
+  if (key in map) { delete map[key]; changed = true }
+  if (legacyKey in map) { delete map[legacyKey]; changed = true }
+  if (changed) writePendingDoseChecks(map)
   return map
 }
 
-function listPendingChecksForHousehold(householdId) {
+function listPendingChecksForHousehold(householdId, userId) {
   const map = readPendingDoseChecks()
-  return Object.values(map).filter((e) => e && String(e.householdId) === String(householdId))
+  const uid = userId || currentUserId()
+  return Object.values(map).filter((e) => e && String(e.householdId) === String(householdId) && (!e.userId || String(e.userId) === uid))
 }
 
 function formatHM(iso) {
@@ -426,7 +440,6 @@ Page({
     if (this.data.loadState !== 'ready' || this.data.doseBusyId !== null) return
     const dose = this.data.timeline.find((d) => d.id === id)
     if (!dose || !dose.canConfirm) return
-    triggerCareHaptic(this.data.largeText, 'medium')
     // 仅当用户已勾选微信“总是保持以上选择”时，打卡顺手无感续订 1 次，零弹窗打扰。
     if (this.reminderAlwaysAccepted && this.data.reminderConfigured && this.data.reminderHasChannel && this.data.reminderTemplateId) {
       askMedicationSubscribe(cloud, this.data.reminderTemplateId).then((res) => {

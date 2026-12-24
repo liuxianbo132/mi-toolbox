@@ -2,7 +2,7 @@
 
 由 node scripts/verify-route-matrix.mjs 生成。@ 后为 WXML 行号。只确认事件引用与源码符号，交互验证另见 TEST-REPORT.md。
 
-14 个路由，7 个组件，285 处事件绑定。
+14 个路由，7 个组件，286 处事件绑定。
 
 |路径|检查范围|处理函数与行号|
 |---|---|---|
@@ -13,7 +13,7 @@
 |pages/photo-recognize/photo-recognize|组件|onCameraError@4 · onChooseAlbum@30 · onShutterTap@40 · onFlipCamera@44|
 |pages/item/item|编辑、照片、批次、位置、药品关联、流水、回收站|retryload@4,136,208,224 · startEdit@24 · chooseInventoryAction@30,31,32 · choosePhoto@42 · onEditName@47 · onEditCategory@51 · onEditUnit@60 · onEditBrand@65 · onEditSpec@69 · onEditLowStockThreshold@74 · onEditPaoDays@79 · cancelEdit@83 · saveEdit@84 · toggleAddBatch@92 · clearBatchAction@99 · saveNewBatch@107 · onEditBatchExpiry@114 · onEditBatchQuantity@121 · onEditBatchUnit@126 · cancelBatchEdit@129 · saveBatchEdit@130 · relocateActionBatch@154 · chooseActionBatch@157 · markOpened@161 · setBatchStatus@162,163 · onBatchTap@164,176 · togglehistory@171 · loadItemRecords@189 · goNewPlan@203 · goPlanEdit@211 · removeLink@235 · onLinkAllergenInput@238 · onLinkKindChange@239 · addLink@243 · deleteItem@249|
 |pages/item-form/item-form|校验、拍照降级、原子录入、重试|onWechatLogin@4 · restore@9 · onRecognize@18 · onNameInput@32 · onCategoryChange@37 · onBrandInput@52,193 · onSpecInput@56,197 · retryLocations@71 · onToggleBatchExpand@78,88,93 · onRemoveBatch@82,94 · onBatchQuantityInput@103 · onBatchUnitInput@108 · onBatchDateMode@118,119,120 · onBatchExpiryChange@124 · onBatchProductionChange@137 · onBatchDaysInput@146 · onToggleBatchExtra@155 · onBatchLocationChange@160 · onAddBatch@171 · toggleMoreSettings@181 · onBarcodeInput@203 · onLowStockThresholdInput@207 · onPaoDaysInput@212 · checkSaveResult@220 · onSaveTap@221|
-|pages/medication/medication|计划、确认、补记、漏服、历史|onWechatLogin@5 · gohome@8 · retryload@10,23,43,49,54,182 · goallergy@81,192,215,276 · confirmDose@90,223 · toggleTakenInCare@105 · correctDose@129,225 · toggleFamilyManage@137 · goNewPlan@149,238 · openPlanActions@160,174,249,263 · toggleHistory@162,251 · subscribeMedicationReminder@187,271 · goadherence@197,281 · closeAddSheet@290|
+|pages/medication/medication|计划、确认、补记、漏服、历史|onWechatLogin@5 · gohome@8 · retryload@10,23,43,49,54,182,271 · goallergy@81,192,215,281 · confirmDose@90,223 · toggleTakenInCare@105 · correctDose@129,225 · toggleFamilyManage@137 · goNewPlan@149,238 · openPlanActions@160,174,249,263 · toggleHistory@162,251 · subscribeMedicationReminder@187,276 · goadherence@197,286 · closeAddSheet@295|
 |pages/plan-form/plan-form|频次、时间、成员、幂等|onWechatLogin@5 · restore@12 · onMedicineChange@22 · onMemberChange@29 · checkSelection@36 · onFreqChange@49 · onStartChange@55 · onEndChange@61 · onTimeChange@70 · removeTime@73 · addTime@75 · onThresholdChange@83 · onSubscribeReminder@96 · onSave@102|
 |pages/adherence/adherence|周月统计、漏服明细|onwechatlogin@5 · retryload@13 · switchrange@22,23,24,25|
 |pages/trash/trash|恢复、彻底删除确认|onWechatLogin@4 · retrytrash@7 · onrestoreitem@23 · onpurgeitem@24 · onrestorebatch@42 · onpurgebatch@43 · goInventory@49|

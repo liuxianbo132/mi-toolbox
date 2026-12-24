@@ -679,6 +679,7 @@ page {
   --warm-warning: #7c3e00;
   --warm-success: #165c29;
   --warm-action: #1b5429;
+  --welcome-login-bg: #1b5429;
   --color-text-1: #14100d;
   --color-text-2: #3f352e;
   --color-text-3: #3f352e;
@@ -707,6 +708,7 @@ page {
   --warm-warning: #ffd08a;
   --warm-success: #a8e6a3;
   --warm-action: #21572e;
+  --welcome-login-bg: #21572e;
   --color-bg: #12100e;
   --color-card: #1f1c18;
   --color-text-1: #ffffff;

@@ -37,7 +37,7 @@
         <image class="v3-hero-art" src="/assets/illustrations/v3/mascot/mascot-medication-nurse.png" mode="aspectFit" aria-hidden="true" />
       </view>
 
-      <view wx:if="{{pendingCheckCount > 0 && !doseFeedback}}" class="dose-feedback dose-feedback-warn" role="alert">
+      <view wx:if="{{pendingCheckCount > 0}}" class="dose-feedback dose-feedback-warn" role="alert">
         <view class="dose-feedback-title">有 {{pendingCheckCount}} 条记录保存结果待核对</view>
         <view class="dose-feedback-desc">请先查询服务器保存结果，避免重复提交。</view>
         <button class="btn-ghost medication-control dose-feedback-btn" bindtap="retryload">查询保存结果</button>
@@ -268,7 +268,12 @@
       </view>
 
       <view class="medication-group medication-section">
-        <button wx:if="{{reminderConfigured}}" class="medication-link" disabled="{{reminderBusy}}" bindtap="subscribeMedicationReminder" hover-class="row-hover">
+        <button wx:if="{{reminderStatusError}}" class="medication-link" bindtap="retryload" hover-class="row-hover">
+          <image class="medication-link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true" />
+          <text>提醒状态暂时无法查询 · 点此重试</text>
+          <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+        </button>
+        <button wx:elif="{{reminderConfigured}}" class="medication-link" disabled="{{reminderBusy}}" bindtap="subscribeMedicationReminder" hover-class="row-hover">
           <image class="medication-link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true" />
           <text>{{reminderStatusLabel}}</text>
           <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />

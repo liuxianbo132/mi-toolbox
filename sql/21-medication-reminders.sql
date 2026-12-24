@@ -99,7 +99,7 @@ AS $$
     FROM due_doses dd
     JOIN public.members admin_m
       ON admin_m.household_id = dd.household_id
-     AND admin_m.role = 'admin'
+     AND admin_m.role = 'owner'
      AND admin_m.left_at IS NULL
     WHERE admin_m.owner_id IS NOT NULL AND btrim(admin_m.owner_id) <> ''
   ),

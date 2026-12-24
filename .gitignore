@@ -1,5 +1,7 @@
 # 依赖
 node_modules/
+# Local isolated mini-program preview builds
+.preview/
 server/dist/
 .env
 .env.*
