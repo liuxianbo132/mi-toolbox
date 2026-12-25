@@ -212,7 +212,7 @@ Page({
           .lt('scheduled_at', end)
           .order('scheduled_at', { ascending: true }),
         cloud.database.from('medication_plans')
-          .select('id, item_id, member_id, times, freq, start_date, end_date, status')
+          .select('id, item_id, member_id, times, freq, start_date, end_date, status, spec, dose_amount, dose_unit')
           .eq('household_id', hid)
           .order('created_at', { ascending: false }),
         cloud.database.from('allergies').select('member_id, allergen').eq('household_id', hid),

@@ -3,7 +3,7 @@ const { buildDoseTimes, courseDays, MAX_COURSE_DAYS } = require('../../utils/pla
 const { matchAllergies, hitsText, hasForbidden } = require('../../utils/allergy')
 const { toDateOnly } = require('../../utils/date')
 const { makeRequestId } = require('../../utils/request-id')
-const { getMedicationReminderStatus, askMedicationSubscribe } = require('../../utils/subscribe')
+const { getMedicationReminderStatus, askMedicationSubscribe, addMedicationPlanToPhoneCalendar } = require('../../utils/subscribe')
 const theme = require('../../utils/theme')
 
 const THRESHOLD_OPTIONS = Array.from({ length: 23 }, (_, index) => String(10 + index * 5))
@@ -44,6 +44,9 @@ Page({
     timeList: [''],
     freqIndex: 0,
     freqOptions: ['每天', '隔天'],
+    spec: '',
+    doseAmount: '',
+    doseUnit: '',
     startDate: '',
     endDate: '',
     thresholdOptions: THRESHOLD_OPTIONS,
@@ -133,7 +136,7 @@ Page({
         .eq('category', 'medicine')
         .eq('is_deleted', false),
       planId ? cloud.database.from('medication_plans')
-        .select('id, item_id, member_id, times, freq, start_date, end_date, miss_threshold_minutes, status, updated_at')
+        .select('id, item_id, member_id, times, freq, start_date, end_date, miss_threshold_minutes, status, updated_at, spec, dose_amount, dose_unit')
         .eq('id', planId).eq('household_id', hid).limit(1) : null,
     ])
     if (this.unloaded) return
@@ -172,6 +175,9 @@ Page({
       this.planUpdatedAt = p.updated_at
       next.timeList = Array.isArray(p.times) ? p.times : []
       next.freqIndex = p.freq === 'alternate_day' ? 1 : 0
+      next.spec = p.spec || ''
+      next.doseAmount = p.dose_amount || ''
+      next.doseUnit = p.dose_unit || ''
       next.startDate = p.start_date
       next.endDate = p.end_date || ''
       const thresholdIndex = THRESHOLD_OPTIONS.indexOf(String(p.miss_threshold_minutes))
@@ -268,6 +274,18 @@ Page({
 
   onFreqChange(e) {
     this.setData({ freqIndex: Number(e.detail.value) })
+  },
+
+  onSpecInput(e) {
+    this.setData({ spec: e.detail.value })
+  },
+
+  onDoseAmountInput(e) {
+    this.setData({ doseAmount: e.detail.value })
+  },
+
+  onDoseUnitInput(e) {
+    this.setData({ doseUnit: e.detail.value })
   },
 
   onStartChange(e) {
@@ -386,6 +404,9 @@ Page({
           start_date: d.startDate,
           end_date: d.endDate,
           miss_threshold_minutes: Number(THRESHOLD_OPTIONS[d.thresholdIndex]),
+          spec: (d.spec || '').trim() || null,
+          dose_amount: (d.doseAmount || '').trim() || null,
+          dose_unit: (d.doseUnit || '').trim() || null,
         }
         const requestId = await makeRequestId()
         if (!this.canSaveWithSession(app)) return
@@ -398,6 +419,7 @@ Page({
         }
       }
 
+      const isNewPlan = !this.pendingSave.p_plan_id
       const { data, error } = await cloud.database.rpc('save_med_plan_atomic', this.pendingSave)
       if (!this.canSaveWithSession(app)) return
       if (error || !data || typeof data.ok !== 'boolean') throw error || new Error('Unconfirmed save result')
@@ -410,6 +432,34 @@ Page({
 
       this.setData({ saveUnconfirmed: false })
       wx.showToast({ title: '计划已保存', icon: 'success' })
+      if (isNewPlan && typeof wx !== 'undefined' && typeof wx.showModal === 'function') {
+        const savedPlan = {
+          itemName: (this.data.medicines[this.data.medicineIndex] && this.data.medicines[this.data.medicineIndex].name) || '家庭药品',
+          memberName: (this.data.members[this.data.memberIndex] && this.data.members[this.data.memberIndex].nickname) || '',
+          freq: this.data.freqIndex === 1 ? 'alternate_day' : 'daily',
+          times: [...this.data.timeList].sort(),
+          startDate: this.data.startDate,
+          endDate: this.data.endDate,
+        }
+        wx.showModal({
+          title: '同时加入手机日历？',
+          content: savedPlan.freq === 'alternate_day'
+            ? '隔天计划会按当前时段写入单次日历提醒，后续需按需补充。'
+            : '写入系统日历闹钟作为强提醒，漏收微信通知时也能按时提醒。',
+          confirmText: '加入日历',
+          cancelText: '稍后',
+          success: async (res) => {
+            if (res && res.confirm) {
+              const cal = await addMedicationPlanToPhoneCalendar(savedPlan)
+              if (cal.ok) wx.showToast({ title: `已写入 ${cal.addedCount}/${cal.totalCount} 个时段`, icon: 'none' })
+              else if (cal.reason === 'unsupported') wx.showToast({ title: '当前设备暂不支持写入日历', icon: 'none' })
+            }
+            if (!this.unloaded) wx.navigateBack()
+          },
+          fail: () => { if (!this.unloaded) wx.navigateBack() },
+        })
+        return
+      }
       wx.navigateBack()
     } catch (e) {
       if (!this.canSaveWithSession(app)) return

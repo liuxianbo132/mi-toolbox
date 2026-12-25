@@ -19,6 +19,7 @@ import {
 } from './medication-reminder.js'
 
 const api = Fastify({
+  trustProxy: ['127.0.0.1', '::1'],
   logger: { redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'] },
   disableRequestLogging: true,
 })
@@ -224,7 +225,8 @@ api.route({
       const body = await response.text()
       if (!response.ok) {
         request.log.info({ path, status: response.status }, 'Database request rejected')
-        const code = JSON.parse(body || '{}')?.code
+        let code: unknown
+        try { code = JSON.parse(body || '{}')?.code } catch { code = undefined }
         return reply.code(response.status).send({
           code: typeof code === 'string' && /^[A-Z0-9_]{3,32}$/.test(code) ? code : 'DATA_REJECTED',
           message: '操作未完成，请核对输入或家庭权限',

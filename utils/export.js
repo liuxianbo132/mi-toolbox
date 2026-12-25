@@ -26,7 +26,7 @@ const TABLES = [
   {
     key: 'records',
     table: 'records',
-    max: 1000,
+    max: 5000,
     columns: 'id,household_id,batch_id,action,quantity,note,owner_id,owner_name,created_at',
   },
   {
@@ -34,11 +34,12 @@ const TABLES = [
     table: 'medication_plans',
     max: 200,
     columns: 'id,household_id,item_id,member_id,times,freq,start_date,end_date,miss_threshold_minutes,status,created_at',
+    optionalColumns: 'spec,dose_amount,dose_unit',
   },
   {
     key: 'medication_doses',
     table: 'medication_doses',
-    max: 1000,
+    max: 5000,
     columns: 'id,household_id,plan_id,scheduled_at,confirmed_at,status,created_at',
   },
   {
@@ -82,8 +83,14 @@ async function fetchTable(def, hid) {
       .eq('household_id', hid)
       .order('id', { ascending: true })
       .range(from, to)
-    let res = await read(def.key === 'allergies' ? def.columns + ',category' : def.columns)
-    if (def.key === 'allergies' && isMissingAllergyCategory(res?.error)) {
+    let res = await read(
+      def.key === 'allergies'
+        ? def.columns + ',category'
+        : def.optionalColumns
+          ? def.columns + ',' + def.optionalColumns
+          : def.columns
+    )
+    if ((def.key === 'allergies' || def.optionalColumns) && isMissingAllergyCategory(res?.error)) {
       res = await read(def.columns)
     }
     if (res && res.error) {

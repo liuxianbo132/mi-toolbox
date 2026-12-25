@@ -359,7 +359,7 @@ async function main() {
     },
   }
   const subAccept = await subscribe.askMedicationSubscribe(mockCloud, 'tmpl_med_01')
-  assert.deepEqual(subAccept, { asked: true, accepted: true, remainingCount: 3, reason: 'accept' })
+  assert.deepEqual(subAccept, { asked: true, accepted: true, registered: true, remainingCount: 3, reason: 'accept' })
   assert.deepEqual(recorded, { tmpl: 'tmpl_med_01' })
 
   global.wx = {
@@ -381,7 +381,7 @@ async function main() {
   // 手机日历写入：不支持降级与支持重复日程
   delete global.wx
   const calUnsupported = await subscribe.addMedicationPlanToPhoneCalendar({ itemName: '维生素D', freq: 'daily' })
-  assert.deepEqual(calUnsupported, { ok: false, reason: 'unsupported' })
+  assert.deepEqual(calUnsupported, { ok: false, addedCount: 0, failedCount: 0, totalCount: 0, isRepeat: false, reason: 'unsupported' })
 
   let calPayload = null
   global.wx = {
@@ -394,7 +394,7 @@ async function main() {
     itemName: '降压药', memberName: '奶奶', freq: 'daily', times: ['08:00'], timesText: '08:00',
     startDate: '2026-12-17', endDate: '2026-12-30',
   })
-  assert.deepEqual(calAdded, { ok: true, reason: 'added_repeat' })
+  assert.deepEqual(calAdded, { ok: true, addedCount: 1, failedCount: 0, totalCount: 1, isRepeat: true, reason: 'added_repeat' })
   assert.match(calPayload.title, /降压药/)
   assert.equal(calPayload.repeatInterval, 'day')
 

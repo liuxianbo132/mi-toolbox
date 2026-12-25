@@ -135,7 +135,22 @@ async function main() {
   assert.ok(read('pages/home/home.wxml').includes('careModeAutoDetected && !careBannerDismissed'))
   assert.ok(read('sql/23-dose-reconfirm-audit.sql').includes('dose_transition_audit'))
   assert.ok(read('sql/24-plan-dosage-fields.sql').includes('dose_amount'))
-  assert.ok(read('sql/migrations.json').includes('24-plan-dosage-fields'))
+  const manifest = JSON.parse(read('sql/migrations.json'))
+  for (const name of manifest.late) {
+    if (name === '14-wechat-identity') continue
+    assert.ok(manifest.drift && manifest.drift[name], `migrations.json.drift missing probe for ${name}`)
+  }
+  const allowsMissedReconfirm = medJs.includes("d.status === 'missed'") && medJs.includes("canConfirm: (d.status === 'pending' || d.status === 'missed')")
+  assert.equal(
+    allowsMissedReconfirm,
+    manifest.late.includes('23-dose-reconfirm-audit'),
+    'frontend missed->taken toggle must match sql/23 enablement in migrations.json.late',
+  )
+  if (manifest.late.includes('24-plan-dosage-fields')) {
+    assert.ok(medJs.includes('dose_amount') && medJs.includes('dose_unit'), 'medication.js must select dosage columns when sql/24 is enabled')
+    assert.ok(read('pages/plan-form/plan-form.js').includes('dose_amount'), 'plan-form.js must persist dosage fields when sql/24 is enabled')
+    assert.ok(read('utils/export.js').includes('dose_amount'), 'export.js must export dosage columns when sql/24 is enabled')
+  }
   assert.ok(read('pages/plan-form/plan-form.js').includes('未建立成员过敏档案，且该药品未登记过敏关联'))
   assert.ok(read('pages/medication/medication.js').includes('剂量未登记，请核对原计划'))
   assert.ok(read('pages/profile/profile.js').includes('仅家庭管理员可导出完整家庭数据'))

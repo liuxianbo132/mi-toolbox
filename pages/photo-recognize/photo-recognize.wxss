@@ -118,6 +118,28 @@
   font-weight: 600;
 }
 
+.photo-gate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24rpx;
+  max-width: 560rpx;
+  padding: 36rpx 40rpx;
+  border-radius: 24rpx;
+  background: rgba(30, 26, 23, 0.92);
+  color: #ffffff;
+  text-align: center;
+}
+
+.photo-gate-text {
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.photo-gate-btn {
+  min-width: 260rpx;
+}
+
 /* 底部白色操作栏 */
 .photo-controls {
   display: flex;

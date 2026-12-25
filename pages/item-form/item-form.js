@@ -161,6 +161,7 @@ Page({
 
   onUnload() {
     this.unloaded = true
+    this.pendingPhotoPath = ''
     clearTimeout(this.backTimer)
   },
 
@@ -197,7 +198,12 @@ Page({
       if (this.fromCapture && !this.unloaded) {
         this.fromCapture = false
         const pending = app && app.globalData && app.globalData.pendingRecognizeResult
-        if (app && app.globalData) app.globalData.pendingRecognizeResult = null
+        const photoPath = app && app.globalData && app.globalData.pendingRecognizePhotoPath
+        if (app && app.globalData) {
+          app.globalData.pendingRecognizeResult = null
+          app.globalData.pendingRecognizePhotoPath = ''
+        }
+        if (photoPath) this.pendingPhotoPath = photoPath
         if (pending) this.applyRecognizeResult(pending)
       } else if (this.autoTriggerPhoto && !this.unloaded) {
         this.autoTriggerPhoto = false
@@ -626,6 +632,11 @@ Page({
         }
         rememberEntryOptions(entryUserId, item.category, { quantity: firstBatch.quantity, unit: firstBatch.unit, spec: item.spec })
       }
+      if (this.pendingPhotoPath && cloud.photos && typeof cloud.photos.save === 'function') {
+        const photoPath = this.pendingPhotoPath
+        this.pendingPhotoPath = ''
+        this.uploadCapturedPhoto(data.item_id, photoPath).catch(() => {})
+      }
       this.setData({ saveUnknown: false, saveComplete: true })
       askExpirySubscribe()
       wx.showToast({ title: '已保存', icon: 'success' })
@@ -639,6 +650,20 @@ Page({
     } finally {
       if (!this.unloaded) this.setData({ saving: false })
     }
+  },
+
+  async uploadCapturedPhoto(itemId, filePath) {
+    if (!itemId || !filePath || typeof wx === 'undefined' || typeof wx.getFileSystemManager !== 'function') return
+    const image = await new Promise((resolve, reject) => {
+      wx.getFileSystemManager().readFile({
+        filePath,
+        encoding: 'base64',
+        success: (r) => resolve(r && r.data),
+        fail: reject,
+      })
+    })
+    if (!image || image.length > 2796204) return
+    await cloud.photos.save(itemId, image)
   },
 
   checkSaveResult() {

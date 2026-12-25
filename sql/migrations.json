@@ -22,14 +22,14 @@
     "19-restore-attestation",
     "20-multi-batch-and-nullable-expiry",
     "21-medication-reminders",
-    "22-public-wechat-auto-register"
+    "22-public-wechat-auto-register",
+    "23-dose-reconfirm-audit",
+    "24-plan-dosage-fields"
   ],
   "excluded": {
     "00-extensions": "pg_cron 等扩展只在具备条件的宿主安装，不进入自动迁移",
     "04-cron-jobs": "依赖 pg_cron，按部署环境单独启用",
-    "13-cron-reduce-frequency": "历史应急预案，文件头标注当前不建议执行，需用户重新授权",
-    "23-dose-reconfirm-audit": "草案待验收：已完成 text 身份类型修正及隔离库事务干跑，待前端开放 missed->taken、并发/权限矩阵与增量漂移规则完备后再正式迁入 late",
-    "24-plan-dosage-fields": "草案待验收：为 medication_plans 增加可空 spec/dose_amount/dose_unit 列，历史保持 NULL 显示「剂量未登记，请核对原计划」，不自动推断剂量"
+    "13-cron-reduce-frequency": "历史应急预案，文件头标注当前不建议执行，需用户重新授权"
   },
   "drift": {
     "15-item-photos": "to_regclass('mi_local.item_photos') IS NOT NULL",
@@ -39,6 +39,8 @@
     "19-restore-attestation": "to_regclass('mi_local.restore_attestation') IS NOT NULL",
     "20-multi-batch-and-nullable-expiry": "to_regprocedure('public.create_stock_batches_atomic(uuid,jsonb,jsonb)') IS NOT NULL",
     "21-medication-reminders": "to_regclass('mi_local.medication_reminder_deliveries') IS NOT NULL",
-    "22-public-wechat-auto-register": "to_regclass('mi_local.vision_daily_usage') IS NOT NULL OR to_regprocedure('mi_stage.bind_or_register_wechat_identity(text,text,text)') IS NOT NULL"
+    "22-public-wechat-auto-register": "to_regclass('mi_local.vision_daily_usage') IS NOT NULL OR to_regprocedure('mi_stage.bind_or_register_wechat_identity(text,text,text)') IS NOT NULL",
+    "23-dose-reconfirm-audit": "to_regclass('public.dose_transition_audit') IS NOT NULL",
+    "24-plan-dosage-fields": "EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='medication_plans' AND column_name='dose_amount')"
   }
 }

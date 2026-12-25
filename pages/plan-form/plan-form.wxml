@@ -43,6 +43,18 @@
         <text>{{memberNames[memberIndex]}}的档案匹配已登记关联。{{hitsSummary}}{{hitsWorst === 'forbidden' ? '。无法保存计划。' : ''}}</text>
       </view>
       <view wx:elif="{{conflictState === 'ready' && !hitsWorst}}" class="form-hint">{{allergyCheckNote || '未发现与已记录过敏原的匹配，不代表可以安全服用。'}}</view>
+      <view class="form-row">
+        <text class="f-label">药品规格</text>
+        <input class="ipt" maxlength="60" value="{{spec}}" disabled="{{saving || saveUnconfirmed}}" placeholder="选填，如 0.25g×20粒" bindinput="onSpecInput" aria-label="药品规格" />
+      </view>
+      <view class="form-row">
+        <text class="f-label">单次剂量</text>
+        <input class="ipt" maxlength="24" value="{{doseAmount}}" disabled="{{saving || saveUnconfirmed}}" placeholder="选填，如 1" bindinput="onDoseAmountInput" aria-label="单次剂量" />
+      </view>
+      <view class="form-row">
+        <text class="f-label">剂量单位</text>
+        <input class="ipt" maxlength="16" value="{{doseUnit}}" disabled="{{saving || saveUnconfirmed}}" placeholder="选填，如 片 / 粒 / mL" bindinput="onDoseUnitInput" aria-label="剂量单位" />
+      </view>
       <view class="form-hint">提示来自登记的文字关联，具体用药请遵医嘱。</view>
     </view>
 

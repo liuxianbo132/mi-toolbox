@@ -15,6 +15,8 @@ CREATE INDEX IF NOT EXISTS idx_dose_transition_audit_dose
   ON public.dose_transition_audit (dose_id, created_at DESC);
 
 ALTER TABLE public.dose_transition_audit ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.dose_transition_audit FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.dose_transition_audit TO authenticated;
 
 DROP POLICY IF EXISTS dose_transition_audit_select ON public.dose_transition_audit;
 CREATE POLICY dose_transition_audit_select ON public.dose_transition_audit
@@ -62,3 +64,6 @@ BEGIN
   RETURN 'ok';
 END;
 $fn$;
+
+REVOKE ALL ON FUNCTION public.transition_dose(bigint, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.transition_dose(bigint, text) TO authenticated;

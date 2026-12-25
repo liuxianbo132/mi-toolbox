@@ -121,6 +121,7 @@ Page({
         .from('members')
         .select('id, household_id, role, nickname, households(id, name, invite_code)')
         .eq('owner_id', user.id)
+        .is('left_at', null)
         .limit(1)
       if (request !== this.profileRequest) return
       if (error) throw error
@@ -238,7 +239,7 @@ Page({
         if (this.data.isOwner && result.tapIndex === 0) {
           wx.showModal({
             title: '确认导出敏感家庭数据',
-            content: 'JSON 文件包含当前家庭全部库存、用药计划、服药记录与过敏档案，请妥善保管并避免转发给无关人员。',
+            content: 'JSON 文件包含当前家庭全部库存、用药计划、服药记录与过敏档案（不含成员账号与实物照片），请妥善保管并避免转发给无关人员。',
             confirmText: '确认导出',
             success: (res) => {
               if (res.confirm && this.profileContext === context) this.doExport(context, 'json')

@@ -23,6 +23,14 @@
     <view wx:if="{{busy}}" class="photo-busy-mask">
       <view class="photo-busy-card">{{statusText || '正在识别…'}}</view>
     </view>
+
+    <!-- 前置门禁：未登录 / 未入家 / 服务不可用，避免白拍一张 -->
+    <view wx:elif="{{gateState}}" class="photo-busy-mask">
+      <view class="photo-gate-card" role="alert">
+        <text class="photo-gate-text">{{gateText}}</text>
+        <button class="btn-primary photo-gate-btn" bindtap="onGateAction">{{gateState === 'unavailable' ? '改用手动录入' : '前往首页'}}</button>
+      </view>
+    </view>
   </view>
 
   <!-- 下半部：白色操作栏（相册 / 绿色快门 / 翻转） -->

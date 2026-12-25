@@ -39,7 +39,7 @@
 .task-progress .progress-header { flex-wrap: wrap; }
 .progress-fraction { display: block; font-size: 52rpx; font-weight: 700; line-height: 1.1; }
 .large-text .progress-fraction { font-size: 58rpx; }
-.medication-group .dose-missed { background: #fff3ee; }
+.medication-group .dose-missed { background: var(--color-red-bg); }
 .progress-track {
   margin-top: var(--space-2);
   height: 10rpx;

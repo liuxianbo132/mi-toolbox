@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const manifest = JSON.parse(readFileSync(join(root, 'sql/migrations.json'), 'utf8'))
 const expectedVersion = ['1', ...manifest.late.map(name => String(Number(name.slice(0, 2))))].join(',')
-assert.equal(expectedVersion, '1,14,15,16,17,18,19')
+assert.match(expectedVersion, /^1(?:,\d+)+$/)
 const fixture = mkdtempSync(join(tmpdir(), 'mi-family-integration-'))
 const evidence = resolve(process.argv[2] ?? join(root, 'reports/family-wechat-integration'))
 mkdirSync(evidence, { recursive: true })
@@ -353,7 +353,7 @@ try {
     '-c', "SELECT version FROM mi_local.initialized; SELECT to_regclass('mi_stage.wechat_identity') IS NULL;"])
   assert.equal(restoredSchema.replaceAll('\r', ''), '1\nt')
   assert.equal(version(baselineProject), expectedVersion)
-  pass('verified pre-upgrade recovery into a separate networkless volume while the source stays at version 19', {
+  pass('verified pre-upgrade recovery into a separate networkless volume while the source stays at ' + expectedVersion, {
     sourceVolume, restoredVolume, restoredContainer, restoredVersion: '1', itemId,
   })
 

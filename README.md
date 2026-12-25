@@ -2,7 +2,7 @@
 
 家庭物品**保质期 + 用药管理**微信小程序，支持家庭成员共享库存、极简多批次录入、AI 拍照识图、药品过敏冲突预警、用药计划打卡及微信用药提醒。
 
-**当前版本：`v1.0.1`**（独立后端 Fastify + PostgREST + PostgreSQL 17，SQL 迁移至 21）。
+**当前版本：`v1.0.1`（包版本 `3.0.0`）**（独立后端 Fastify + PostgREST + PostgreSQL 17，SQL 迁移至 24）。
 [更新日志](CHANGELOG.md) · [项目综合报告](docs/PROJECT-STATUS.md) · [架构说明](docs/ARCHITECTURE.md) · [部署手册](docs/DEPLOYMENT.md)
 
 ---
@@ -67,6 +67,7 @@ components/    add-item-sheet 猫耳录入弹层 · batch-form 批次表单 · e
 server/        Fastify API（微信认证、PostgREST 代理、图片处理、AI 识图、微信用药提醒）
 utils/         API 客户端、微信会话与续期、订阅授权与手机日历、日期/过敏/疗程/主题工具
 sql/           01–12 业务基线与事务 · 14–19 独立部署安全加固 · 20 多批次与无到期日 · 21 微信用药提醒
+               22 公开微信自动注册与识图配额 · 23 漏服补记审计 · 24 用药计划剂量字段
 scripts/       全量静态/业务/前端/迁移/加密/用药提醒自动化验证与运维脚本
 docs/          架构、部署、备份恢复、数据契约、UI 复审与验收证据
 ```

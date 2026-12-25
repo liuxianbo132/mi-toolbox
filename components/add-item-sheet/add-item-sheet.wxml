@@ -44,7 +44,7 @@
         </view>
         <view class="option-copy">
           <text class="option-title">扫码录入</text>
-          <text class="option-desc">扫描商品条形码，快速填写信息</text>
+          <text class="option-desc">扫描条码查库存，或带入条码录入</text>
         </view>
         <image class="option-arrow" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
       </view>
