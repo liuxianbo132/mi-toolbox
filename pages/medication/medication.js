@@ -243,9 +243,14 @@ Page({
           : 'unknown'
         let allergyCheckNote = ''
         if (allergyState === 'ready' && !kind) {
-          if (!memberAllergySet.has(String(p.member_id))) allergyCheckNote = '该成员尚未建立过敏档案'
-          else if (!itemLinkSet.has(String(p.item_id))) allergyCheckNote = '该药品尚未登记过敏关联'
+          const hasProfile = memberAllergySet.has(String(p.member_id))
+          const hasLink = itemLinkSet.has(String(p.item_id))
+          if (!hasProfile && !hasLink) allergyCheckNote = '未建立过敏档案且药品未登记关联，无法完成核对'
+          else if (!hasProfile) allergyCheckNote = '该成员尚未建立过敏档案，无法完成核对'
+          else if (!hasLink) allergyCheckNote = '该药品尚未登记过敏关联，无法完成核对'
         }
+        const dosageParts = [p.spec, p.dose_amount ? p.dose_amount + (p.dose_unit || '') : ''].filter(Boolean)
+        const dosageText = dosageParts.length ? dosageParts.join(' · ') : '剂量未登记，请核对原计划'
         return {
           itemName: item ? item.name : '未知药品',
           itemIllu: itemIllustration(item && item.name, 'medicine'),
@@ -255,6 +260,7 @@ Page({
           conflictKind: kind,
           conflictLabel: { forbidden: '档案匹配禁用关联', caution: '档案匹配慎用关联', unknown: '关联未核对' }[kind] || '',
           allergyCheckNote,
+          dosageText,
         }
       }
 

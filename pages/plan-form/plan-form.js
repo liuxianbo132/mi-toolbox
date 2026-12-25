@@ -240,7 +240,16 @@ Page({
       }
       const hits = matchAllergies(allergyRes.data.map((a) => a.allergen), linkRes.data)
       const hitsWorst = hasForbidden(hits) ? 'forbidden' : hits.length ? 'caution' : ''
-      this.setData({ conflictState: 'ready', hitsSummary: hitsText(hits), hitsWorst })
+      let allergyCheckNote = ''
+      if (!hitsWorst) {
+        const hasProfile = allergyRes.data.length > 0
+        const hasLinks = linkRes.data.length > 0
+        if (!hasProfile && !hasLinks) allergyCheckNote = '未建立成员过敏档案，且该药品未登记过敏关联，无法完成核对'
+        else if (!hasProfile) allergyCheckNote = '未建立成员过敏档案，无法完成核对'
+        else if (!hasLinks) allergyCheckNote = '该药品未登记过敏关联，无法完成核对'
+        else allergyCheckNote = '未发现与已记录过敏原的匹配，不代表可以安全服用'
+      }
+      this.setData({ conflictState: 'ready', hitsSummary: hitsText(hits), hitsWorst, allergyCheckNote })
     } catch (e) {
       if (requestId !== this.conflictRequestId) return
       this.setData({ conflictState: 'error' })

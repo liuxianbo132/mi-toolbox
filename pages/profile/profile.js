@@ -228,12 +228,25 @@ Page({
   chooseexport() {
     const context = this.profileContext
     if (!context || this.data.exportBusy) return
+    const items = this.data.isOwner
+      ? ['家庭完整数据 JSON（含用药与过敏）', '物品表格 CSV']
+      : ['物品表格 CSV（仅共享库存）']
     wx.showActionSheet({
-      itemList: ['家庭数据备份 JSON', '物品表格 CSV'],
+      itemList: items,
       success: (result) => {
         if (this.profileContext !== context) return
-        if (result.tapIndex === 0) this.doExport(context, 'json')
-        if (result.tapIndex === 1) this.doExport(context, 'csv')
+        if (this.data.isOwner && result.tapIndex === 0) {
+          wx.showModal({
+            title: '确认导出敏感家庭数据',
+            content: 'JSON 文件包含当前家庭全部库存、用药计划、服药记录与过敏档案，请妥善保管并避免转发给无关人员。',
+            confirmText: '确认导出',
+            success: (res) => {
+              if (res.confirm && this.profileContext === context) this.doExport(context, 'json')
+            },
+          })
+          return
+        }
+        this.doExport(context, 'csv')
       },
     })
   },
@@ -260,6 +273,10 @@ Page({
 
   async doExport(context, kind) {
     if (this.data.exportBusy || this.data.signOutBusy || this.data.memberBusy) return
+    if (kind === 'json' && !this.data.isOwner) {
+      wx.showToast({ title: '仅家庭管理员可导出完整家庭数据', icon: 'none' })
+      return
+    }
     this.setData({ exportBusy: true })
     wx.showLoading({ title: '导出中…', mask: true })
     try {

@@ -134,6 +134,11 @@ async function main() {
   assert.ok(read('pages/profile/profile.wxss').includes('min-height: 108rpx;'))
   assert.ok(read('pages/home/home.wxml').includes('careModeAutoDetected && !careBannerDismissed'))
   assert.ok(read('sql/23-dose-reconfirm-audit.sql').includes('dose_transition_audit'))
+  assert.ok(read('sql/24-plan-dosage-fields.sql').includes('dose_amount'))
+  assert.ok(read('sql/migrations.json').includes('24-plan-dosage-fields'))
+  assert.ok(read('pages/plan-form/plan-form.js').includes('未建立成员过敏档案，且该药品未登记过敏关联'))
+  assert.ok(read('pages/medication/medication.js').includes('剂量未登记，请核对原计划'))
+  assert.ok(read('pages/profile/profile.js').includes('仅家庭管理员可导出完整家庭数据'))
 
   // P0-06: getMedicationReminderStatus returns loadError: true on failure
   const errStatus = await subscribe.getMedicationReminderStatus({
