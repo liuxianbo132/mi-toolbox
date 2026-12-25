@@ -325,7 +325,17 @@
 .home-v3 .care-alert-card {
   display: flex;
   flex-direction: column;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   padding: 28rpx;
+  box-sizing: border-box;
+}
+.home-v3 .care-state-card {
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 .care-alert-top { margin-bottom: 16rpx; }
 .care-alert-body {

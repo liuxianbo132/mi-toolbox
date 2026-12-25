@@ -275,7 +275,7 @@ Page({
           statusLabel: DOSE_STATUS_LABEL[d.status] || '状态未知',
           statusClass: d.status === 'taken' ? 'tag-green' : d.status === 'missed' ? 'tag-red' : 'dose-status',
           cannotConfirm: info.itemUnavailable ? '药品已移入回收站' : info.memberArchived ? '服药人已退出家庭' : '',
-          canConfirm: d.status === 'pending' && !info.itemUnavailable && !info.memberArchived &&
+          canConfirm: (d.status === 'pending' || d.status === 'missed') && !info.itemUnavailable && !info.memberArchived &&
             info.conflictKind !== 'forbidden' && info.conflictKind !== 'unknown',
           canCorrect: d.status === 'taken',
         }

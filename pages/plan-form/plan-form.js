@@ -52,6 +52,7 @@ Page({
     hitsSummary: '',
     hitsWorst: '',
     reminderConfigured: false,
+    reminderStatusError: false,
     reminderTemplateId: '',
     reminderRemaining: 0,
     reminderHasChannel: false,
@@ -188,25 +189,33 @@ Page({
 
     this.loadedSessionVersion = sessionVersion
     this.setData(next)
-    getMedicationReminderStatus(cloud).then((status) => {
-      if (this.unloaded) return
-      const configured = !!(status.enabled && status.configured && status.templateId)
-      const remaining = Number(status.remainingCount || 0)
-      const hasChannel = !!status.hasPushChannel
-      const statusText = !configured || !hasChannel
-        ? '微信提醒不可用（请使用微信登录）'
-        : remaining > 0
-          ? '已获授权（剩余 ' + remaining + ' 次）'
-          : '需要再次订阅'
-      this.setData({
-        reminderConfigured: configured,
-        reminderTemplateId: status.templateId || '',
-        reminderRemaining: remaining,
-        reminderHasChannel: hasChannel,
-        reminderStatusText: statusText,
-      })
-    })
+    this.refreshReminderStatus()
     await this.checkSelection()
+  },
+
+  async refreshReminderStatus() {
+    const status = await getMedicationReminderStatus(cloud)
+    if (this.unloaded) return
+    if (status.loadError) {
+      this.setData({ reminderStatusError: true })
+      return
+    }
+    const configured = !!(status.enabled && status.configured && status.templateId)
+    const remaining = Number(status.remainingCount || 0)
+    const hasChannel = !!status.hasPushChannel
+    const statusText = !configured || !hasChannel
+      ? '微信提醒不可用（请使用微信登录）'
+      : remaining > 0
+        ? '已获授权（剩余 ' + remaining + ' 次）'
+        : '需要再次订阅'
+    this.setData({
+      reminderStatusError: false,
+      reminderConfigured: configured,
+      reminderTemplateId: status.templateId || '',
+      reminderRemaining: remaining,
+      reminderHasChannel: hasChannel,
+      reminderStatusText: statusText,
+    })
   },
 
   async checkSelection() {

@@ -87,7 +87,13 @@
       <view class="form-hint">超过所设时间仍未确认，记录将转为「未确认」状态（不代表实际未服药）。</view>
     </view>
 
-    <view wx:if="{{reminderConfigured}}" class="card plan-form-group">
+    <view wx:if="{{reminderStatusError}}" class="card plan-form-group">
+      <view class="card-title">微信用药提醒</view>
+      <view class="form-hint">提醒状态暂时无法查询，保存计划不受影响。</view>
+      <button class="btn-ghost plan-form-control" disabled="{{saving || reminderBusy}}" bindtap="refreshReminderStatus">重试查询提醒状态</button>
+    </view>
+
+    <view wx:elif="{{reminderConfigured}}" class="card plan-form-group">
       <view class="card-title">微信用药提醒</view>
       <view class="form-row">
         <text class="f-label">当前状态</text>

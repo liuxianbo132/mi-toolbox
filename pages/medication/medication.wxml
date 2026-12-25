@@ -87,7 +87,7 @@
                 <text>{{d.conflictLabel}}</text>
               </view>
               <view wx:if="{{d.canConfirm || (d.status === 'pending' && d.conflictKind === 'forbidden')}}" class="care-dose-action">
-                <button wx:if="{{d.canConfirm}}" class="btn-primary care-confirm-btn" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" hover-class="button-hover" aria-label="记录 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 已服用">记录已服药</button>
+                <button wx:if="{{d.canConfirm}}" class="btn-primary care-confirm-btn" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" hover-class="button-hover" aria-label="记录 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 已服用">{{d.status === 'missed' ? '补记已服药' : '记录已服药'}}</button>
                 <view wx:elif="{{d.status === 'pending' && d.conflictKind === 'forbidden'}}" class="care-forbid-box">档案匹配禁用关联 · 不可打卡</view>
               </view>
             </view>
@@ -220,7 +220,7 @@
           </view>
           <view class="dose-side">
             <text class="{{d.statusClass}}">{{d.statusLabel}}</text>
-            <button wx:if="{{d.canConfirm}}" class="btn-primary medication-control" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" aria-label="记录 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 已服用">记录已服药</button>
+            <button wx:if="{{d.canConfirm}}" class="btn-primary medication-control" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" aria-label="记录 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 已服用">{{d.status === 'missed' ? '补记' : '记录已服药'}}</button>
             <text wx:elif="{{d.status === 'pending' && d.conflictKind === 'forbidden'}}" class="conflict-forbidden">不可打卡</text>
             <button wx:if="{{d.canCorrect}}" class="btn-ghost medication-control" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="correctDose" aria-label="更正 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 记录">更正</button>
           </view>

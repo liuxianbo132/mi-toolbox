@@ -1,0 +1,457 @@
+{
+  "capturedAt": "2026-12-25T03:33:14.472Z",
+  "source": ".preview/latest (小咪示范家 · 纯内存演示数据 · 无打码真实渲染)",
+  "total": 56,
+  "okCount": 56,
+  "uniqueHashes": 56,
+  "items": [
+    {
+      "page": "home",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__home.png",
+      "bytes": 53996,
+      "sha256": "9c123475ccc19b3e885b54599498d1003ee2df736cc6b5445737f4bbf0da56f8",
+      "ok": true
+    },
+    {
+      "page": "inventory",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__inventory.png",
+      "bytes": 48451,
+      "sha256": "f2bce288f9b9659e85bd1d362227d622ced0d2a67d86aad9b8384d18f7764e2c",
+      "ok": true
+    },
+    {
+      "page": "item",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__item.png",
+      "bytes": 30795,
+      "sha256": "7a451ac50c6e44fd080e4de06ad55c664b15a0ff5862bfa9d790baf098ea685f",
+      "ok": true
+    },
+    {
+      "page": "item-form",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__item-form.png",
+      "bytes": 23703,
+      "sha256": "88c32fe006af6db0cadb613ccf5662a5c5675e0daf5abc3ee16e97d77699dbdd",
+      "ok": true
+    },
+    {
+      "page": "locations",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__locations.png",
+      "bytes": 17324,
+      "sha256": "0316f3202b6651352b4374302d417da8990e4a0f4b1b461b42961d9668477461",
+      "ok": true
+    },
+    {
+      "page": "trash",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__trash.png",
+      "bytes": 11915,
+      "sha256": "168138531247cc2cb2f9af1d37d4858d91fffb09e56664daa5d3c83db85d0395",
+      "ok": true
+    },
+    {
+      "page": "scan",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__scan.png",
+      "bytes": 51998,
+      "sha256": "a036bba098b047faddf68f73def1902f5535bd85d1c232de24213a033029821d",
+      "ok": true
+    },
+    {
+      "page": "photo-recognize",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__photo-recognize.png",
+      "bytes": 45063,
+      "sha256": "000caa39b5f18dce0938e7e8df1eead56e5a6e63d11d07c2f93e3e3a7a9c963e",
+      "ok": true
+    },
+    {
+      "page": "medication",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__medication.png",
+      "bytes": 44585,
+      "sha256": "ba6e06d1f74d6b344bd35122f74d029ae6f0e0cd491fbb6d0f21929fb6be96d1",
+      "ok": true
+    },
+    {
+      "page": "plan-form",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__plan-form.png",
+      "bytes": 29280,
+      "sha256": "b92a929e5643f755923babb6613aecf1069b188197e0879735ddac304c67be2a",
+      "ok": true
+    },
+    {
+      "page": "adherence",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__adherence.png",
+      "bytes": 26137,
+      "sha256": "4c86f1ff36601573aa2a90a0f2e9102239ff7f7856bdb4f621fda232cd078eeb",
+      "ok": true
+    },
+    {
+      "page": "allergy",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__allergy.png",
+      "bytes": 24366,
+      "sha256": "e9ea9fbc5f992415d30ca1134515cf9fbb1c44090b2041bca24aa249821a536d",
+      "ok": true
+    },
+    {
+      "page": "profile",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__profile.png",
+      "bytes": 36664,
+      "sha256": "1eaaa049fd154015592267182a27d87aa9eb55edbd49fe5c3ab250155d40c913",
+      "ok": true
+    },
+    {
+      "page": "records",
+      "mode": "light-standard",
+      "file": "light-standard/light-standard__records.png",
+      "bytes": 10250,
+      "sha256": "6c09ebf63f2bb469cbee3bb9d22299b53cb49e27a559adf9e22312e88a96185e",
+      "ok": true
+    },
+    {
+      "page": "home",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__home.png",
+      "bytes": 48263,
+      "sha256": "444190358affb0f067c39eb7fa1f1334273d53cb7cc5710a960d98feecaf8f8b",
+      "ok": true
+    },
+    {
+      "page": "inventory",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__inventory.png",
+      "bytes": 44787,
+      "sha256": "9a6ae0ca14851644b59972092b90bb2c733df1d2e7cb76e021b1b948ae899d6d",
+      "ok": true
+    },
+    {
+      "page": "item",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__item.png",
+      "bytes": 10178,
+      "sha256": "7083bafbd89badd70fe8efa773362bc2fdb7cc70b5d1e68d0f13f919b7d14711",
+      "ok": true
+    },
+    {
+      "page": "item-form",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__item-form.png",
+      "bytes": 21856,
+      "sha256": "79d92ee6344a57e3e3546ff9e35eb768199a76f1156a9ad13932f46e088ea297",
+      "ok": true
+    },
+    {
+      "page": "locations",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__locations.png",
+      "bytes": 15947,
+      "sha256": "57693c4338a56462609c6a280dac7b3eb4bc60c06763f9b3c60d8c728b0aa468",
+      "ok": true
+    },
+    {
+      "page": "trash",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__trash.png",
+      "bytes": 11792,
+      "sha256": "939391772db75220f8ce3a553eabc7fa9b86968ce71dae825bb2d3cbcbe03a69",
+      "ok": true
+    },
+    {
+      "page": "scan",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__scan.png",
+      "bytes": 50537,
+      "sha256": "7f5978fde0d772ed8d959f49ecb9b647ea9671f126a18cc95460a333d80c3a6f",
+      "ok": true
+    },
+    {
+      "page": "photo-recognize",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__photo-recognize.png",
+      "bytes": 43174,
+      "sha256": "6edd40d59f72ff90d696fa3cf4050aa0d7e056badb08daa2cef5503ad09141cd",
+      "ok": true
+    },
+    {
+      "page": "medication",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__medication.png",
+      "bytes": 41518,
+      "sha256": "aa205f949730240ae047a66a3d9022d4ad8b72b3d6ae539ae2398aad1c411c28",
+      "ok": true
+    },
+    {
+      "page": "plan-form",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__plan-form.png",
+      "bytes": 26540,
+      "sha256": "48e35dd8acd83ec5efe0b526f60b204aa84bd2932cfe0ea41fe4a8d747744b01",
+      "ok": true
+    },
+    {
+      "page": "adherence",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__adherence.png",
+      "bytes": 23065,
+      "sha256": "39eb56feee9a93dd70765487cfdfbeab2d1bd76da8f4bfbd514d66493af4ebde",
+      "ok": true
+    },
+    {
+      "page": "allergy",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__allergy.png",
+      "bytes": 23346,
+      "sha256": "dbe9d529b79088dff3a19ea870a02b8d2a2802d1c19cda23e327a5c575d04820",
+      "ok": true
+    },
+    {
+      "page": "profile",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__profile.png",
+      "bytes": 35065,
+      "sha256": "1479c9d3a84acd75ad719b569c57e04717979a3b84be7726d8ecfbb1ec436620",
+      "ok": true
+    },
+    {
+      "page": "records",
+      "mode": "dark-standard",
+      "file": "dark-standard/dark-standard__records.png",
+      "bytes": 9691,
+      "sha256": "5f2c6988bc72059884ae893dafcb4faa9948bbd0b68d9b22fed10134a7274694",
+      "ok": true
+    },
+    {
+      "page": "home",
+      "mode": "light-care",
+      "file": "light-care/light-care__home.png",
+      "bytes": 40203,
+      "sha256": "7d8bbe8f494748d3caba10c601576652dadb21238c2f0d30091e3b0421ff2cbe",
+      "ok": true
+    },
+    {
+      "page": "inventory",
+      "mode": "light-care",
+      "file": "light-care/light-care__inventory.png",
+      "bytes": 52833,
+      "sha256": "8518e36c6645ae655fe91512507b53d020dc2141f688825e29e4679b41f00a99",
+      "ok": true
+    },
+    {
+      "page": "item",
+      "mode": "light-care",
+      "file": "light-care/light-care__item.png",
+      "bytes": 9995,
+      "sha256": "87f8793ae1a3815aa79480a60cda2a645ff9c12f506404a0dbad14b99416a7e4",
+      "ok": true
+    },
+    {
+      "page": "item-form",
+      "mode": "light-care",
+      "file": "light-care/light-care__item-form.png",
+      "bytes": 20337,
+      "sha256": "e29390e6721a66409c84f1538483da4d58478f4bbade9c12226acf74ca90d38a",
+      "ok": true
+    },
+    {
+      "page": "locations",
+      "mode": "light-care",
+      "file": "light-care/light-care__locations.png",
+      "bytes": 18603,
+      "sha256": "984a55e70d1c4b60e16b3d404d32b7e5e13fca2faf0cc105830a8597ff2ebf18",
+      "ok": true
+    },
+    {
+      "page": "trash",
+      "mode": "light-care",
+      "file": "light-care/light-care__trash.png",
+      "bytes": 13801,
+      "sha256": "02fe234900a723c2e0e047f296463f952fac758f80bae80cdb1f5a3c74ea8ee2",
+      "ok": true
+    },
+    {
+      "page": "scan",
+      "mode": "light-care",
+      "file": "light-care/light-care__scan.png",
+      "bytes": 51228,
+      "sha256": "57f1b94b66f1a2dd75d16b80b9a671583ce0463c5d261c8e6f7ae63eb7315e0f",
+      "ok": true
+    },
+    {
+      "page": "photo-recognize",
+      "mode": "light-care",
+      "file": "light-care/light-care__photo-recognize.png",
+      "bytes": 44009,
+      "sha256": "bd7d12dd3248661f8826fd8fad2b90ebca2f8dca5eb6e239524261a324c83ba8",
+      "ok": true
+    },
+    {
+      "page": "medication",
+      "mode": "light-care",
+      "file": "light-care/light-care__medication.png",
+      "bytes": 36781,
+      "sha256": "395e25476ab145a3f83b5ef3c6309953f240d8ef65aeff4528ec84bd83a121f8",
+      "ok": true
+    },
+    {
+      "page": "plan-form",
+      "mode": "light-care",
+      "file": "light-care/light-care__plan-form.png",
+      "bytes": 28725,
+      "sha256": "d6fd382eaf5a483644230b338305ae93d5d44ffd1ac484eeb95a619b2b8aa2e0",
+      "ok": true
+    },
+    {
+      "page": "adherence",
+      "mode": "light-care",
+      "file": "light-care/light-care__adherence.png",
+      "bytes": 24488,
+      "sha256": "ae023cfe0a0eab9faa88368e227bf07ba5f3d71fd71d962c91c5db23ed865f07",
+      "ok": true
+    },
+    {
+      "page": "allergy",
+      "mode": "light-care",
+      "file": "light-care/light-care__allergy.png",
+      "bytes": 25552,
+      "sha256": "879646a6d35c68e15c38035396ee7bbed73c501c5d3dc7f6a48dd729586ee20f",
+      "ok": true
+    },
+    {
+      "page": "profile",
+      "mode": "light-care",
+      "file": "light-care/light-care__profile.png",
+      "bytes": 36166,
+      "sha256": "d9855049319633aabfa541151e51487d06ffe8dc9923933b3fe7b3b7952a9488",
+      "ok": true
+    },
+    {
+      "page": "records",
+      "mode": "light-care",
+      "file": "light-care/light-care__records.png",
+      "bytes": 10582,
+      "sha256": "72d20486c4f3d86f08cde09cea248c8832c16b1865d9454e52ec189d2f2e6b37",
+      "ok": true
+    },
+    {
+      "page": "home",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__home.png",
+      "bytes": 39468,
+      "sha256": "e0584ee9130c22d362e290e2e7fa30190ffe721a18d24749b6b65c7035ccbd85",
+      "ok": true
+    },
+    {
+      "page": "inventory",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__inventory.png",
+      "bytes": 51918,
+      "sha256": "f979b790c782319af434d136c436801dad608d49c730ec974e7922ae06f3ae97",
+      "ok": true
+    },
+    {
+      "page": "item",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__item.png",
+      "bytes": 10205,
+      "sha256": "846d0ee764f17d735a412e964192c0bf399c1d075f4e6663b22dcc9c6fc9459f",
+      "ok": true
+    },
+    {
+      "page": "item-form",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__item-form.png",
+      "bytes": 20037,
+      "sha256": "a666ca118db81542c2da002ec2f12bfba06d48a315db3a49ff39a9f48c872b00",
+      "ok": true
+    },
+    {
+      "page": "locations",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__locations.png",
+      "bytes": 18461,
+      "sha256": "6febdfba9ac938e626d48e9c33f518163228c8b4c6e76a489ab0f1712f798169",
+      "ok": true
+    },
+    {
+      "page": "trash",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__trash.png",
+      "bytes": 13967,
+      "sha256": "8abec3ce8ff0074cdda16cb52929f95cd6d8bfdb6064be27406f167282296dd9",
+      "ok": true
+    },
+    {
+      "page": "scan",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__scan.png",
+      "bytes": 51366,
+      "sha256": "fa7c3abe0584db3656857b2c3e631c1577503c38268f1fbe6561f266f91c6e83",
+      "ok": true
+    },
+    {
+      "page": "photo-recognize",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__photo-recognize.png",
+      "bytes": 43749,
+      "sha256": "53974ccbfecad81d4bd1b62aa6a901d621959a0dde4bfd8fad16048ca4b0ea06",
+      "ok": true
+    },
+    {
+      "page": "medication",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__medication.png",
+      "bytes": 36067,
+      "sha256": "62163c10a70c3084378864d0da389c19ea74491f60e86700cf827400f199d124",
+      "ok": true
+    },
+    {
+      "page": "plan-form",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__plan-form.png",
+      "bytes": 27699,
+      "sha256": "1db4efbe920f0fc1919b8248ec63e657785df660ca42597e65a7c6c3ec90bdd0",
+      "ok": true
+    },
+    {
+      "page": "adherence",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__adherence.png",
+      "bytes": 25053,
+      "sha256": "51a65163e532b936aa59d6cdb0c9e61f2caa48c09273cd5fb74d326be3efe979",
+      "ok": true
+    },
+    {
+      "page": "allergy",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__allergy.png",
+      "bytes": 25698,
+      "sha256": "23138fa9b9398e6adcee4ca44adc80c1f26b38e540e0bb3d1ff4e199a5a435ac",
+      "ok": true
+    },
+    {
+      "page": "profile",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__profile.png",
+      "bytes": 35924,
+      "sha256": "b8053b07d1cbbe29447e67a811b9a9e6e515d3d1262821a2dd450e177f0f3a89",
+      "ok": true
+    },
+    {
+      "page": "records",
+      "mode": "dark-care",
+      "file": "dark-care/dark-care__records.png",
+      "bytes": 10750,
+      "sha256": "e71082d564e5b17fe7ea35de0abb1fbe75b81d15b02bac5c94e1bf586c8d3dc9",
+      "ok": true
+    }
+  ]
+}
