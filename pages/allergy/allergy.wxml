@@ -1,16 +1,22 @@
-<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
+<view class="page-root {{authState === 'signed-out' || authState === 'no-household' || authState === 'forbidden' || authState === 'error' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在加载成员档案…</view>
 
   <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
     <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onWechatLogin" />
   </view>
 
-  <view wx:elif="{{authState === 'no-household'}}" class="card center-hint">请先在首页创建或加入家庭</view>
-  <view wx:elif="{{authState === 'forbidden'}}" class="card center-hint">仅本人或管理员可管理当前家庭成员的档案</view>
+  <view wx:elif="{{authState === 'no-household'}}" class="viewport-center">
+    <view class="card center-hint">请先在首页创建或加入家庭</view>
+  </view>
+  <view wx:elif="{{authState === 'forbidden'}}" class="viewport-center">
+    <view class="card center-hint">仅本人或管理员可管理当前家庭成员的档案</view>
+  </view>
 
-  <view wx:elif="{{authState === 'error'}}" class="card">
-    <view class="card-title">{{loadError}}</view>
-    <button class="btn-ghost" bindtap="restore">重新加载</button>
+  <view wx:elif="{{authState === 'error'}}" class="viewport-center">
+    <view class="card">
+      <view class="card-title">{{loadError}}</view>
+      <button class="btn-ghost" bindtap="restore">重新加载</button>
+    </view>
   </view>
 
   <view wx:else class="allergy-page {{loadState === 'ready' && !allergens.length ? 'allergy-empty-page' : ''}}">

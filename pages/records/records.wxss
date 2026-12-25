@@ -20,6 +20,9 @@
   padding: 12rpx 0;
   text-align: center;
 }
+.records-empty {
+  padding: 96rpx 0 48rpx;
+}
 
 .rec-row {
   display: flex;

@@ -1,15 +1,19 @@
-<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
+<view class="page-root {{authState === 'signed-out' || authState === 'no-household' || authState === 'error' || authState === 'unavailable' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
   <view wx:if="{{authState === 'checking'}}" class="center">正在加载用药计划…</view>
 
   <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
     <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onWechatLogin" />
   </view>
 
-  <view wx:elif="{{authState === 'no-household'}}" class="card center-hint">请先在首页创建或加入家庭</view>
+  <view wx:elif="{{authState === 'no-household'}}" class="viewport-center">
+    <view class="card center-hint">请先在首页创建或加入家庭</view>
+  </view>
 
-  <view wx:elif="{{authState === 'error' || authState === 'unavailable'}}" class="card">
-    <view class="card-title">{{loadError}}</view>
-    <button wx:if="{{authState === 'error'}}" class="btn-ghost" bindtap="restore">重新加载</button>
+  <view wx:elif="{{authState === 'error' || authState === 'unavailable'}}" class="viewport-center">
+    <view class="card">
+      <view class="card-title">{{loadError}}</view>
+      <button wx:if="{{authState === 'error'}}" class="btn-ghost" bindtap="restore">重新加载</button>
+    </view>
   </view>
 
   <view wx:else class="plan-form">

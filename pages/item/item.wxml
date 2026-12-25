@@ -1,9 +1,15 @@
-<view class="page-root {{largeText ? 'large-text' : ''}} {{themeClass}}">
-<state-view wx:if="{{loadState === 'loading'}}" title="正在加载物品" desc="整理批次与保质期信息，请稍候" compact="{{true}}" />
+<view class="page-root {{loadState !== 'ready' || !item ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
+<view wx:if="{{loadState === 'loading'}}" class="viewport-center">
+  <state-view title="正在加载物品" desc="整理批次与保质期信息，请稍候" compact="{{true}}" />
+</view>
 
-<state-view wx:elif="{{loadState === 'error'}}" icon="/assets/icons/alertCircle-red.svg" title="物品信息暂时无法加载" desc="{{loadError}}" action-text="重新加载" bindaction="retryload" />
+<view wx:elif="{{loadState === 'error'}}" class="viewport-center">
+  <state-view icon="/assets/icons/alertCircle-red.svg" title="物品信息暂时无法加载" desc="{{loadError}}" action-text="重新加载" bindaction="retryload" />
+</view>
 
-<state-view wx:elif="{{loadState === 'not-found' || !item}}" icon="/assets/icons/box.svg" title="物品不存在或已被移入回收站" desc="可以返回库存页查看其他物品" />
+<view wx:elif="{{loadState === 'not-found' || !item}}" class="viewport-center">
+  <state-view icon="/assets/icons/box.svg" title="物品不存在或已被移入回收站" desc="可以返回库存页查看其他物品" />
+</view>
 
 <view wx:else class="page">
   <view class="card detail-card">

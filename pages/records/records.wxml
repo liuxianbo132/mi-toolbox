@@ -1,12 +1,16 @@
-<view class="page-root {{authState === 'signed-out' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
+<view class="page-root {{authState === 'signed-out' || authState === 'error' || authState === 'no-household' ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
 <view wx:if="{{authState === 'checking'}}" class="center">正在读取家庭信息…</view>
 
 <view wx:elif="{{authState === 'signed-out'}}" class="viewport-center">
   <wechat-login-panel busy="{{loginLoading}}" error="{{loginError}}" large-text="{{largeText}}" bind:login="onwechatlogin" />
 </view>
 
-<view wx:elif="{{authState === 'no-household'}}" class="card center-hint">请先在首页创建或加入家庭</view>
-<state-view wx:elif="{{authState === 'error'}}" title="暂时无法读取操作记录" desc="{{pageError}}" action-text="重试" bindaction="retryrecords" />
+<view wx:elif="{{authState === 'no-household'}}" class="viewport-center">
+  <view class="card center-hint">请先在首页创建或加入家庭</view>
+</view>
+<view wx:elif="{{authState === 'error'}}" class="viewport-center">
+  <state-view title="暂时无法读取操作记录" desc="{{pageError}}" action-text="重试" bindaction="retryrecords" />
+</view>
 
 <view wx:else>
   <view class="card rec-filters rec-ranges">
@@ -72,7 +76,9 @@
           </view>
         </view>
       </view>
-      <view wx:if="{{recordGroups.length === 0}}" class="hint-sm">{{filter === 'all' ? '暂无操作记录' : '近期没有这类操作'}}</view>
+      <view wx:if="{{recordGroups.length === 0}}" class="records-empty">
+        <state-view icon="/assets/icons/clock.svg" title="{{filter === 'all' ? '暂无操作记录' : '近期没有这类操作'}}" desc="入库、开封、用完、报废等操作会自动记录在这里" compact="{{true}}" />
+      </view>
     </block>
   </view>
 </view>

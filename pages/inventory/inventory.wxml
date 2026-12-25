@@ -53,6 +53,7 @@
         <button class="inv-control inv-filter {{filterSummary ? 'inv-filter-active' : ''}}" bindtap="toggleFilters" aria-label="高级筛选"><text>筛选</text><image class="inv-filter-icon" src="/assets/icons/inventory-filter.svg" aria-hidden="true" /></button>
       </view>
 
+      <view wx:if="{{authState === 'ready' && !loading}}" class="inv-note">状态筛选按批次计；同一物品含多个到期日批次时会分别计入。</view>
       <view wx:if="{{authState === 'ready' && !loading && filterSummary}}" class="inv-summary">
         <text class="inv-summary-copy">{{filterSummary}} · {{resultCount}} 种</text>
         <button class="inv-control inv-inline" bindtap="clearInventoryFilters">清除条件</button>
