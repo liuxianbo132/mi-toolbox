@@ -149,9 +149,10 @@ Page({
       const sameContext = previous && String(previous.id) === String(hid) && this.sessionUserId === uid
       const intent = app.globalData.pendingInventoryFilter
       const preferred = intent && String(intent.householdId) === String(hid) ? intent.filter : ''
+      this.pendingLocationId = intent && String(intent.householdId) === String(hid) && intent.locationId ? String(intent.locationId) : ''
       if (intent) app.globalData.pendingInventoryFilter = null
       this.sessionUserId = uid
-      this.clearInventoryData(!!preferred || !sameContext, preferred)
+      this.clearInventoryData(!!preferred || !!this.pendingLocationId || !sameContext, preferred)
       this.setData({ authState: 'ready', household: { id: hid, name: member.households && member.households.name }, loading: true })
       await this.loadItems(hid, request, sessionVersion)
     } catch (error) {
@@ -231,11 +232,16 @@ Page({
         stockText: totalQty === null ? '数量待核对' : totalQty === 0 ? '已用完' : String(totalQty) + (unit ? ' ' + unit : ''),
       }
     })
+    const targetLocationId = this.pendingLocationId || ''
+    this.pendingLocationId = ''
     const oldLocation = this.data.locationOptions[this.data.locationIndex]
+    const resolvedLocationIndex = targetLocationId
+      ? Math.max(0, locationOptions.findIndex((l) => l.id === targetLocationId))
+      : Math.max(0, locationOptions.findIndex((l) => oldLocation && l.id === oldLocation.id))
     this.applyFilters({
       totalCount: this.allItems.length,
       locationOptions,
-      locationIndex: Math.max(0, locationOptions.findIndex((l) => oldLocation && l.id === oldLocation.id)),
+      locationIndex: resolvedLocationIndex,
       itemsLimited: items.limited,
       batchDataLimited: batches.limited,
       quantitiesUnknown: this.allItems.some((item) => item.totalQty === null),

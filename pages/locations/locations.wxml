@@ -27,7 +27,7 @@
       <view wx:for="{{locations}}" wx:for-item="l" wx:key="id" class="loc-row">
         <block wx:if="{{renamingId !== l.id}}">
           <image class="location-row-icon" src="/assets/icons/location.svg" mode="aspectFit" aria-hidden="true" />
-          <text class="loc-name">{{l.name}}</text>
+          <text class="loc-name" data-id="{{l.id}}" bindtap="openLocationInventory">{{l.name}}</text>
           <text class="hint-sm" wx:if="{{countsState === 'ready'}}">{{l.itemCount}} 种物品</text>
           <button size="mini" class="btn-ghost location-more" aria-label="管理位置 {{l.name}}" disabled="{{saving || renaming}}" data-id="{{l.id}}" bindtap="showLocationActions">管理</button>
         </block>

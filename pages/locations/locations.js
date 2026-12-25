@@ -29,6 +29,7 @@ Page({
 
   onShow() {
     theme.applyPage(this)
+    this.setData({ largeText: getApp().globalData.largeText })
   },
 
   async restore() {
@@ -104,15 +105,25 @@ Page({
         }
         if (data.length < 500) break
       }
-      this.setData({
-        countsState: 'ready',
-        locations: this.data.locations.map((row) => ({
-          ...row, itemCount: itemsByLocation.get(String(row.id))?.size || 0,
-        })),
-      })
+      const sorted = this.data.locations
+        .map((row) => ({ ...row, itemCount: itemsByLocation.get(String(row.id))?.size || 0 }))
+        .sort((a, b) => b.itemCount - a.itemCount || String(a.name).localeCompare(String(b.name), 'zh-CN'))
+      this.setData({ countsState: 'ready', locations: sorted })
     } catch (error) {
       if (request === this.locationRequest) this.setData({ countsState: 'unavailable' })
     }
+  },
+
+  openLocationInventory(e) {
+    const hid = this.data.householdId
+    const id = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id
+    if (!hid) return
+    getApp().globalData.pendingInventoryFilter = {
+      householdId: String(hid),
+      filter: 'all',
+      locationId: id != null ? String(id) : '',
+    }
+    wx.switchTab({ url: '/pages/inventory/inventory' })
   },
 
   onNewInput(e) {
