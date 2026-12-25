@@ -58,6 +58,7 @@
       <view wx:else class="report-note">范围内没有可计入确认率的记录。</view>
 
       <view class="report-note">这是记录情况，不是实际服药率；未确认不代表实际未服药。记录确认率 = 已记录 ÷（已记录 + 未确认）。</view>
+      <view class="report-note">统计范围：仅当前成员所选时段；首页显示全家今日汇总。</view>
     </view>
 
     <view class="card report-group">
