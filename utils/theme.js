@@ -103,7 +103,20 @@ function applyNativeChrome(theme) {
   }
 }
 
-// 每个页面 onShow 调用：写入根节点 class、原生导航栏颜色、窗口底色与底部 tab。
+const REDUCED_MOTION_KEY = 'mi_reduced_motion'
+
+function isReducedMotion() {
+  const wxApi = api()
+  try {
+    if (!wxApi || typeof wxApi.getStorageSync !== 'function') return false
+    const value = wxApi.getStorageSync(REDUCED_MOTION_KEY)
+    return value === true || value === 'true' || value === 1 || value === '1'
+  } catch (error) {
+    return false
+  }
+}
+
+// 每个页面 onShow 调用：写入根节点 class、原生导航栏颜色、窗口底色、动效偏好与底部 tab。
 function applyPage(page) {
   let app = null
   try {
@@ -112,13 +125,19 @@ function applyPage(page) {
     app = null
   }
   const theme = app && typeof app.getTheme === 'function' ? app.getTheme() : resolveTheme(readMode(), systemTheme())
-  if (page && typeof page.setData === 'function' && page.data && page.data.themeClass !== palette(theme).className) {
-    page.setData({ themeClass: palette(theme).className })
+  const themeClass = palette(theme).className
+  const motionClass = isReducedMotion() ? 'motion-off' : ''
+  if (page && typeof page.setData === 'function' && page.data) {
+    const patch = {}
+    if (page.data.themeClass !== themeClass) patch.themeClass = themeClass
+    if (page.data.motionClass !== motionClass) patch.motionClass = motionClass
+    if (Object.keys(patch).length) page.setData(patch)
   }
   applyNativeChrome(theme)
   if (page && typeof page.getTabBar === 'function') {
     const tabBar = page.getTabBar()
     if (tabBar && typeof tabBar.syncTheme === 'function') tabBar.syncTheme(theme)
+    if (tabBar && typeof tabBar.syncMotion === 'function') tabBar.syncMotion(!!motionClass)
   }
   return theme
 }

@@ -285,6 +285,8 @@
 @media (prefers-reduced-motion: reduce) {
   .scan-laser { animation: none; }
 }
+.motion-off .scan-laser { animation: none; }
+.large-text .scan-laser { animation: none; }
 
 /* 长辈关怀模式（大字适配） */
 .large-text .scan-fallback-btn { font-size: 32rpx; }

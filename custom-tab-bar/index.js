@@ -29,7 +29,7 @@ function cssSupportsBackdrop() {
 
 Component({
   // material 只有 blur | solid 两个值，初始 solid：检测未完成前永远保守降级。
-  data: { tabs, selected: '', largeText: false, overlayHidden: false, theme: 'light', material: 'solid', materialReason: 'pending' },
+  data: { tabs, selected: '', largeText: false, motionOff: false, overlayHidden: false, theme: 'light', material: 'solid', materialReason: 'pending' },
   lifetimes: {
     attached() {
       const pages = getCurrentPages()
@@ -55,6 +55,10 @@ Component({
     syncTheme(theme) {
       const next = theme === 'dark' ? 'dark' : 'light'
       if (next !== this.data.theme) this.setData({ theme: next })
+    },
+    syncMotion(motionOff) {
+      const next = !!motionOff
+      if (next !== this.data.motionOff) this.setData({ motionOff: next })
     },
     setOverlayHidden(overlayHidden) {
       this.setData({ overlayHidden })

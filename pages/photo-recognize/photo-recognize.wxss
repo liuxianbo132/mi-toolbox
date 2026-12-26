@@ -245,8 +245,33 @@
   background: linear-gradient(145deg, #4f9e4a, #2f723c);
 }
 
-.ctrl-pressed { opacity: 0.65; }
+.ctrl-pressed { opacity: 0.65; transform: scale(0.95); }
 .shutter-pressed { transform: scale(0.94); opacity: 0.9; }
+.ctrl-side,
+.shutter-outer {
+  transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) ease;
+}
+.photo-busy-card,
+.photo-gate-card {
+  animation: mi-pop-in var(--motion-base) var(--motion-ease) both;
+}
+.large-text .photo-busy-card,
+.large-text .photo-gate-card {
+  animation: mi-fade-only var(--motion-base) ease-out both;
+}
+.large-text .ctrl-pressed,
+.large-text .shutter-pressed {
+  transform: none;
+  opacity: 0.82;
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-busy-card, .photo-gate-card { animation: none; }
+  .ctrl-side, .shutter-outer { transition: none; }
+  .ctrl-pressed, .shutter-pressed { transform: none; }
+}
+.motion-off .photo-busy-card, .motion-off .photo-gate-card { animation: none; }
+.motion-off .ctrl-side, .motion-off .shutter-outer { transition: none; }
+.motion-off .ctrl-pressed, .motion-off .shutter-pressed { transform: none; }
 
 /* 深色模式 */
 .theme-dark .photo-controls {

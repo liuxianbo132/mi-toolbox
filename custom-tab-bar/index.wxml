@@ -1,4 +1,4 @@
-<view wx:if="{{!overlayHidden}}" class="tabs {{largeText ? 'tabs-large' : ''}} {{theme === 'dark' ? 'theme-dark' : 'theme-light'}} tab-{{material}}">
+<view wx:if="{{!overlayHidden}}" class="tabs {{largeText ? 'tabs-large' : ''}} {{motionOff ? 'tabs-motion-off' : ''}} {{theme === 'dark' ? 'theme-dark' : 'theme-light'}} tab-{{material}}">
   <view class="tab-material" aria-hidden="true" />
   <view class="tab-probe" aria-hidden="true" />
   <block wx:for="{{tabs}}" wx:key="key">

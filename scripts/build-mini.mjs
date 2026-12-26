@@ -13,7 +13,9 @@ const project = JSON.parse(readFileSync(join(root,'project.config.json')))
 const appId = local ? (process.argv.includes('--registered-devtools') ? project.appid : 'wx4703afcc8d89627f') : project.appid
 const config = validateFamilyConfig({ enabled:true, appId, apiBaseUrl:endpoint })
 assert.ok(!config.invalid && (local ? /^http:\/\/127\.0\.0\.1:/.test(config.apiBaseUrl) : config.apiBaseUrl.startsWith('https://')), 'Invalid origin for profile')
-assert.ok(!existsSync(out) && (relative(root,out).startsWith('..' + sep) || isAbsolute(relative(root,out))), 'Output must be new and outside repository')
+const previewRel = relative(join(root,'.preview'),out)
+const inPreview = local && !!previewRel && !previewRel.startsWith('..') && !isAbsolute(previewRel)
+assert.ok(!existsSync(out) && (inPreview || relative(root,out).startsWith('..' + sep) || isAbsolute(relative(root,out))), 'Output must be new and outside repository (or under .preview/ for simulator)')
 const omit = new Set(['utils/cloud.js','utils/workbuddy-cloud-diagnostics.js', ...project.packOptions.ignore.map(i=>i.value)])
 mkdirSync(out,{recursive:true})
 for (const file of ['app.js','app.json','app.wxss','sitemap.json','theme.json','components','custom-tab-bar','pages','assets','utils']) {

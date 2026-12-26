@@ -24,6 +24,17 @@ const RPC_ERRORS = {
 }
 
 const PENDING_DOSE_CHECKS_KEY = 'mi_pending_dose_checks_v1'
+const REDUCED_MOTION_KEY = 'mi_reduced_motion'
+
+function reducedMotion() {
+  try {
+    if (typeof wx !== 'undefined' && typeof wx.getStorageSync === 'function') {
+      const value = wx.getStorageSync(REDUCED_MOTION_KEY)
+      return value === true || value === 'true' || value === 1 || value === '1'
+    }
+  } catch (_) {}
+  return false
+}
 
 function readPendingDoseChecks() {
   try {
@@ -93,6 +104,7 @@ function formatHM(iso) {
 Page({
   data: {
     largeText: false,
+    motionClass: '',
     authState: 'checking',
     loginLoading: false,
     loginError: '',
@@ -130,7 +142,7 @@ Page({
     theme.applyPage(this)
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync('medication')
-    this.setData({ largeText: getApp().globalData.largeText })
+    this.setData({ largeText: getApp().globalData.largeText, motionClass: reducedMotion() ? 'motion-off' : '' })
     this.restore()
   },
 

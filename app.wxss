@@ -39,6 +39,11 @@ page,
   --space-2: 16rpx;
   --space-3: 24rpx;
   --space-4: 32rpx;
+  /* 动效令牌（借鉴 xiaxia-motion-library 交互节奏，对齐 P4 ≤300ms 约束） */
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-enter: 240ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* 字号层级（iOS type scale） */
   --font-xs: 22rpx;
   --font-sm: 26rpx;
@@ -771,4 +776,260 @@ page {
 .large-text .dose-name,
 .large-text .plan-name {
   font-weight: 700;
+}
+
+/* ============================================================
+   全局轻动效系统（借鉴 xiaxia-motion-library 第 03/05/08/26/27/30/37 期交互节奏）
+   严格约束：纯 WXSS、仅合成层 opacity/transform、全部 ≤240ms（骨架屏呼吸除外）。
+   关怀模式（.large-text）仅保留清晰淡入淡出，禁用位移与缩放弹跳。
+   减弱动态效果双保险：@media (prefers-reduced-motion: reduce) + .motion-off。
+   ============================================================ */
+@keyframes mi-card-in {
+  from { opacity: 0; transform: translateY(10rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mi-banner-in {
+  from { opacity: 0; transform: translateY(-8rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mi-sheet-up {
+  from { opacity: 0; transform: translateY(24rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mi-pop-in {
+  from { opacity: 0.72; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mi-fade-only {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mi-skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* 卡片与分组入场（第 03 期《卡片交互》轻量版） */
+.card,
+.home-hero,
+.home-stat,
+.home-med,
+.home-restock,
+.care-med-card,
+.care-alert-card,
+.care-inventory-card,
+.inv-card,
+.settings-group,
+.trash-group,
+.batch-collapsed {
+  animation: mi-card-in var(--motion-enter) var(--motion-ease) both;
+}
+
+/* 通知与提示横幅（第 08 期《边缘回执》轻量版） */
+.home-missed,
+.status-banner,
+.conflict-banner,
+.allergy-alert,
+.trash-note,
+.entry-save-error,
+.plan-save-error,
+.more-body {
+  animation: mi-banner-in var(--motion-base) var(--motion-ease) both;
+}
+
+/* 抽屉、浮层与弹窗（第 03/08 期） */
+.inv-sheet {
+  animation: mi-sheet-up var(--motion-enter) var(--motion-ease) both;
+}
+
+.result-card {
+  animation: mi-pop-in var(--motion-base) var(--motion-ease) both;
+}
+
+.inv-backdrop,
+.result-mask {
+  animation: mi-fade-only var(--motion-fast) ease-out both;
+}
+
+/* 骨架屏柔和呼吸（第 30 期《加载 UI》轻量版） */
+.inv-skeleton {
+  animation: mi-skeleton-pulse 1200ms ease-in-out infinite;
+}
+
+/* 交互按压与开关分段切换（第 05/26 期轻量版） */
+.btn-primary,
+.btn-ghost,
+.btn-warn,
+.btn-danger,
+.theme-option,
+.inv-category,
+.inv-status,
+.rec-chip,
+.setting-button,
+.home-item,
+.home-stat,
+.home-med,
+.home-restock,
+.inv-card-main {
+  transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) ease, background-color var(--motion-fast) ease;
+}
+
+.button-hover,
+.home-pressed,
+.inv-pressed,
+.theme-option-pressed,
+.btn-hover,
+.scan-pressed {
+  transform: scale(0.97);
+}
+
+/* 关怀模式：保留清晰淡入淡出，取消所有位移、缩放弹跳与闪烁 */
+.large-text .card,
+.large-text .home-hero,
+.large-text .home-stat,
+.large-text .home-med,
+.large-text .home-restock,
+.large-text .home-missed,
+.large-text .care-med-card,
+.large-text .care-alert-card,
+.large-text .care-inventory-card,
+.large-text .inv-card,
+.large-text .settings-group,
+.large-text .trash-group,
+.large-text .batch-collapsed,
+.large-text .status-banner,
+.large-text .conflict-banner,
+.large-text .allergy-alert,
+.large-text .trash-note,
+.large-text .entry-save-error,
+.large-text .plan-save-error,
+.large-text .more-body,
+.large-text .inv-sheet,
+.large-text .result-card,
+.large-text .inv-skeleton {
+  animation: mi-fade-only var(--motion-base) ease-out both;
+}
+
+.large-text .button-hover,
+.large-text .home-pressed,
+.large-text .inv-pressed,
+.large-text .theme-option-pressed,
+.large-text .btn-hover,
+.large-text .scan-pressed {
+  transform: none;
+  opacity: 0.84;
+}
+
+/* 减少动效双保险：系统偏好 + mi_reduced_motion 本地开关 */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .home-hero,
+  .home-stat,
+  .home-med,
+  .home-restock,
+  .home-missed,
+  .care-med-card,
+  .care-alert-card,
+  .care-inventory-card,
+  .inv-card,
+  .settings-group,
+  .trash-group,
+  .batch-collapsed,
+  .status-banner,
+  .conflict-banner,
+  .allergy-alert,
+  .trash-note,
+  .entry-save-error,
+  .plan-save-error,
+  .more-body,
+  .inv-sheet,
+  .result-card,
+  .inv-backdrop,
+  .result-mask,
+  .inv-skeleton {
+    animation: none;
+  }
+  .btn-primary,
+  .btn-ghost,
+  .btn-warn,
+  .btn-danger,
+  .theme-option,
+  .inv-category,
+  .inv-status,
+  .rec-chip,
+  .setting-button,
+  .home-item,
+  .home-stat,
+  .home-med,
+  .home-restock,
+  .inv-card-main {
+    transition: none;
+  }
+  .button-hover,
+  .home-pressed,
+  .inv-pressed,
+  .theme-option-pressed,
+  .btn-hover,
+  .scan-pressed {
+    transform: none;
+  }
+}
+
+.motion-off .card,
+.motion-off .home-hero,
+.motion-off .home-stat,
+.motion-off .home-med,
+.motion-off .home-restock,
+.motion-off .home-missed,
+.motion-off .care-med-card,
+.motion-off .care-alert-card,
+.motion-off .care-inventory-card,
+.motion-off .inv-card,
+.motion-off .settings-group,
+.motion-off .trash-group,
+.motion-off .batch-collapsed,
+.motion-off .status-banner,
+.motion-off .conflict-banner,
+.motion-off .allergy-alert,
+.motion-off .trash-note,
+.motion-off .entry-save-error,
+.motion-off .plan-save-error,
+.motion-off .more-body,
+.motion-off .inv-sheet,
+.motion-off .result-card,
+.motion-off .inv-backdrop,
+.motion-off .result-mask,
+.motion-off .inv-skeleton {
+  animation: none;
+}
+
+.motion-off .btn-primary,
+.motion-off .btn-ghost,
+.motion-off .btn-warn,
+.motion-off .btn-danger,
+.motion-off .theme-option,
+.motion-off .inv-category,
+.motion-off .inv-status,
+.motion-off .rec-chip,
+.motion-off .setting-button,
+.motion-off .home-item,
+.motion-off .home-stat,
+.motion-off .home-med,
+.motion-off .home-restock,
+.motion-off .inv-card-main {
+  transition: none;
+}
+
+.motion-off .button-hover,
+.motion-off .home-pressed,
+.motion-off .inv-pressed,
+.motion-off .theme-option-pressed,
+.motion-off .btn-hover,
+.motion-off .scan-pressed {
+  transform: none;
 }

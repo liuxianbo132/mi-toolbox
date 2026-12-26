@@ -4,6 +4,15 @@
   background: var(--color-card, #FFFFFF);
   border-radius: var(--radius-lg, 24rpx);
   box-shadow: var(--shadow-card, 0 2rpx 12rpx rgba(0, 0, 0, 0.04));
+  animation: stateFadeIn var(--motion-enter, 240ms) var(--motion-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+@keyframes stateFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .state-card { animation: none; }
+  .state-action { transition: none; }
 }
 .state-card.is-compact {
   padding: 32rpx 24rpx;

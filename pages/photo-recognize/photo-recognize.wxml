@@ -1,4 +1,4 @@
-<view class="page-root photo-page {{largeText ? 'large-text' : ''}} {{themeClass}}">
+<view class="page-root photo-page {{largeText ? 'large-text' : ''}} {{motionClass}} {{themeClass}}">
   <!-- 上半部：全屏取景框 -->
   <view class="photo-stage">
     <camera wx:if="{{cameraReady}}" class="photo-camera" mode="normal" device-position="{{cameraPos}}" flash="auto" binderror="onCameraError" />

@@ -1,4 +1,4 @@
-<view class="page-root scan-page {{largeText ? 'large-text' : ''}} {{themeClass}}">
+<view class="page-root scan-page {{largeText ? 'large-text' : ''}} {{motionClass}} {{themeClass}}">
   <!-- 底层全屏相机取景（模拟器/无权限时优雅降级为深色取景底） -->
   <camera wx:if="{{cameraReady}}" class="scan-camera" mode="scanCode" device-position="back" flash="{{flash}}" bindscancode="onCameraScanCode" binderror="onCameraError" />
   <view wx:else class="scan-fallback-bg" />

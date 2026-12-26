@@ -1,4 +1,4 @@
-<view class="page-root {{loadState !== 'ready' || !item ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{themeClass}}">
+<view class="page-root {{loadState !== 'ready' || !item ? 'viewport-page' : ''}} {{largeText ? 'large-text' : ''}} {{motionClass}} {{themeClass}}">
 <view wx:if="{{loadState === 'loading'}}" class="viewport-center">
   <state-view title="正在加载物品" desc="整理批次与保质期信息，请稍候" compact="{{true}}" />
 </view>
