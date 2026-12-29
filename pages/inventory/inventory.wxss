@@ -75,7 +75,7 @@
 .inv-control.inv-status-active { background: #e2efd9; }
 .inv-control.inv-status-expired.inv-status-active { background: #fce3e0; }
 .inv-control.inv-status-soon.inv-status-active { background: #ffedcf; }
-.inv-control.inv-filter { gap: 4rpx; flex: none; width: 104rpx; max-width: 104rpx; border-left: 1rpx solid #e8dbcf; }
+.inv-control.inv-filter { gap: 4rpx; flex: none; width: 104rpx; max-width: 104rpx; border-left: 1rpx solid var(--color-border); }
 .inv-control.inv-filter-active { color: var(--warm-success); }
 .inv-filter-icon { width: 25rpx; height: 25rpx; }
 .inv-summary { display: flex; justify-content: space-between; align-items: center; gap: 10rpx; margin-top: 12rpx; font-size: 23rpx; color: var(--warm-muted); }
@@ -147,7 +147,7 @@
 .inv-sheet-head { display: flex; align-items: center; justify-content: space-between; font-size: 34rpx; font-weight: 750; }
 .inv-sheet-head .inv-inline { font-size: 26rpx; }
 .inv-sheet-fields { overflow-y: auto; min-height: 0; }
-.inv-pick { display: flex; justify-content: space-between; align-items: center; gap: 16rpx; padding: 9rpx 14rpx; min-height: 70rpx; box-sizing: border-box; border-bottom: 1rpx solid #eee4d8; font-size: 27rpx; }
+.inv-pick { display: flex; justify-content: space-between; align-items: center; gap: 16rpx; padding: 9rpx 14rpx; min-height: 70rpx; box-sizing: border-box; border-bottom: 1rpx solid var(--color-border); font-size: 27rpx; }
 .inv-pick-value { color: var(--warm-muted); text-align: right; }
 .inv-control.inv-locations { display: grid; place-items: center; min-height: 76rpx; font-size: 26rpx; color: var(--warm-success); }
 .inv-sheet-actions { display: flex; gap: 14rpx; }

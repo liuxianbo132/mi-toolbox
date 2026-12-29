@@ -14,7 +14,7 @@
 
   <block wx:else>
     <view class="inv-hero">
-      <button wx:if="{{authState === 'ready'}}" class="inv-control inv-family" bindtap="gofamily" aria-label="{{household.name || '当前家庭'}}，前往家庭管理">
+      <button wx:if="{{authState === 'ready'}}" class="inv-control inv-family" hover-class="inv-pressed" bindtap="gofamily" aria-label="{{household.name || '当前家庭'}}，前往家庭管理">
         <image class="inv-family-icon" src="/assets/icons/home-sage.svg" aria-hidden="true" />
         <text class="inv-family-name">{{household.name || '家庭管理'}}</text><text aria-hidden="true">⌄</text>
       </button>
@@ -28,14 +28,14 @@
         <view class="inv-search">
           <image class="inv-search-icon" src="/assets/icons/inventory-find.svg" aria-hidden="true" />
           <input class="inv-input" aria-label="搜索物品名称、品牌、规格或条码" placeholder="搜索物品名称、品牌" placeholder-class="inv-placeholder" value="{{searchText}}" bindinput="onSearchInput" bindconfirm="submitSearch" confirm-type="search" />
-          <button wx:if="{{searchText}}" class="inv-control inv-clear-search" aria-label="清空搜索" bindtap="clearSearch">×</button>
+          <button wx:if="{{searchText}}" class="inv-control inv-clear-search" hover-class="inv-pressed" aria-label="清空搜索" bindtap="clearSearch">×</button>
         </view>
-        <button class="inv-control inv-scan" bindtap="gobarcode" aria-label="扫码录入"><image class="inv-scan-icon" src="/assets/icons/scan.svg" aria-hidden="true" /></button>
+        <button class="inv-control inv-scan" hover-class="inv-pressed" bindtap="gobarcode" aria-label="扫码录入"><image class="inv-scan-icon" src="/assets/icons/scan.svg" aria-hidden="true" /></button>
       </view>
 
       <scroll-view scroll-x enhanced show-scrollbar="{{false}}" scroll-into-view="inv-category-{{categoryIndex}}" class="inv-category-scroll">
         <view class="inv-categories">
-          <button wx:for="{{categoryOptions}}" wx:key="value" id="inv-category-{{index}}" class="inv-control inv-category {{categoryIndex === index ? 'inv-category-active' : ''}}" data-index="{{index}}" bindtap="selectCategory" aria-label="{{item.label}}{{categoryIndex === index ? '，已选中' : ''}}">
+          <button wx:for="{{categoryOptions}}" wx:key="value" id="inv-category-{{index}}" class="inv-control inv-category {{categoryIndex === index ? 'inv-category-active' : ''}}" hover-class="inv-pressed" data-index="{{index}}" bindtap="selectCategory" aria-label="{{item.label}}{{categoryIndex === index ? '，已选中' : ''}}">
             <image class="inv-category-icon" src="{{item.illustration}}" mode="aspectFit" aria-hidden="true" /><text>{{item.label}}</text>
           </button>
         </view>
@@ -43,16 +43,16 @@
 
       <view class="inv-status-bar">
         <view class="inv-status-list">
-          <button wx:for="{{statusTabs}}" wx:key="label" class="inv-control inv-status inv-status-{{item.key || 'all'}} {{expiryFilter === item.key || (item.key === '' && expiryFilter === 'urgent') ? 'inv-status-active' : ''}}" data-key="{{item.key}}" bindtap="selectStatus">
+          <button wx:for="{{statusTabs}}" wx:key="label" class="inv-control inv-status inv-status-{{item.key || 'all'}} {{expiryFilter === item.key || (item.key === '' && expiryFilter === 'urgent') ? 'inv-status-active' : ''}}" hover-class="inv-pressed" data-key="{{item.key}}" bindtap="selectStatus">
             <text>{{item.label}}</text><text wx:if="{{authState === 'ready' && !loading}}">({{item.count}}{{itemsLimited || (batchDataLimited && item.key) ? '+' : ''}})</text>
           </button>
         </view>
-        <button class="inv-control inv-filter {{filterSummary ? 'inv-filter-active' : ''}}" bindtap="toggleFilters" aria-label="高级筛选"><text>筛选</text><image class="inv-filter-icon" src="/assets/icons/inventory-filter.svg" aria-hidden="true" /></button>
+        <button class="inv-control inv-filter {{filterSummary ? 'inv-filter-active' : ''}}" hover-class="inv-pressed" bindtap="toggleFilters" aria-label="高级筛选"><text>筛选</text><image class="inv-filter-icon" src="/assets/icons/inventory-filter.svg" aria-hidden="true" /></button>
       </view>
 
       <view wx:if="{{authState === 'ready' && !loading && filterSummary}}" class="inv-summary">
         <text class="inv-summary-copy">{{filterSummary}} · {{resultCount}} 种</text>
-        <button class="inv-control inv-inline" bindtap="clearInventoryFilters">清除条件</button>
+        <button class="inv-control inv-inline" hover-class="inv-pressed" bindtap="clearInventoryFilters">清除条件</button>
       </view>
       <view wx:if="{{itemsLimited || batchDataLimited}}" class="inv-note">当前仅显示部分库存，批次数量和筛选统计可能不完整。</view>
       <view wx:if="{{quantitiesUnknown && !batchDataLimited}}" class="inv-note">部分物品的批次数量或单位需在详情核对。</view>
@@ -76,7 +76,7 @@
               </view>
             </view>
           </button>
-          <button class="inv-control inv-more" data-id="{{item.id}}" catchtap="itemMenu" aria-label="{{item.name}}，更多操作">•••</button>
+          <button class="inv-control inv-more" hover-class="inv-pressed" data-id="{{item.id}}" catchtap="itemMenu" aria-label="{{item.name}}，更多操作">•••</button>
         </view>
       </view>
     </view>
@@ -85,7 +85,7 @@
   <view wx:if="{{filtersOpen}}" class="inv-modal">
     <view class="inv-backdrop" catchtouchmove="keepFilterOpen" bindtap="closeFilters" />
     <view class="inv-sheet" role="dialog" aria-label="库存筛选">
-      <view class="inv-sheet-head"><text>筛选库存</text><button class="inv-control inv-inline" bindtap="closeFilters" aria-label="关闭筛选">关闭</button></view>
+      <view class="inv-sheet-head"><text>筛选库存</text><button class="inv-control inv-inline" hover-class="inv-pressed" bindtap="closeFilters" aria-label="关闭筛选">关闭</button></view>
       <view class="inv-sheet-fields">
         <picker mode="selector" range="{{locationOptions}}" range-key="name" value="{{filterDraft.locationIndex}}" data-field="locationIndex" bindchange="onDraftChange"><view class="inv-pick"><text>存放位置</text><text class="inv-pick-value">{{locationOptions[filterDraft.locationIndex].name}} ›</text></view></picker>
         <picker mode="selector" range="{{stockOptions}}" value="{{filterDraft.stockIndex}}" data-field="stockIndex" bindchange="onDraftChange"><view class="inv-pick"><text>库存数量</text><text class="inv-pick-value">{{stockOptions[filterDraft.stockIndex]}} ›</text></view></picker>
@@ -94,10 +94,10 @@
         <picker mode="selector" range="{{createdOptions}}" value="{{filterDraft.createdIndex}}" data-field="createdIndex" bindchange="onDraftChange"><view class="inv-pick"><text>添加时间</text><text class="inv-pick-value">{{createdOptions[filterDraft.createdIndex]}} ›</text></view></picker>
         <picker mode="selector" range="{{sortOptions}}" value="{{filterDraft.sortIndex}}" data-field="sortIndex" bindchange="onDraftChange"><view class="inv-pick"><text>排序方式</text><text class="inv-pick-value">{{sortOptions[filterDraft.sortIndex]}} ›</text></view></picker>
       </view>
-      <button class="inv-control inv-locations" bindtap="golocations">管理存放位置 ›</button>
+      <button class="inv-control inv-locations" hover-class="inv-pressed" bindtap="golocations">管理存放位置 ›</button>
       <view class="inv-sheet-actions">
-        <button class="inv-control inv-reset" bindtap="resetDraft">重置</button>
-        <button class="inv-control inv-apply" bindtap="applyDraft">确认筛选</button>
+        <button class="inv-control inv-reset" hover-class="inv-pressed" bindtap="resetDraft">重置</button>
+        <button class="inv-control inv-apply" hover-class="inv-pressed" bindtap="applyDraft">确认筛选</button>
       </view>
     </view>
   </view>

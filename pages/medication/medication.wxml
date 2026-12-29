@@ -40,18 +40,18 @@
       <view wx:if="{{pendingCheckCount > 0}}" class="dose-feedback dose-feedback-warn" role="alert">
         <view class="dose-feedback-title">有 {{pendingCheckCount}} 条记录保存结果待核对</view>
         <view class="dose-feedback-desc">请先查询服务器保存结果，避免重复提交。</view>
-        <button class="btn-ghost medication-control dose-feedback-btn" bindtap="retryload">查询保存结果</button>
+        <button class="btn-ghost medication-control dose-feedback-btn" hover-class="button-hover" bindtap="retryload">查询保存结果</button>
       </view>
 
       <view wx:if="{{doseFeedback}}" class="dose-feedback {{doseFeedback.kind === 'confirmed' ? 'dose-feedback-ok' : 'dose-feedback-warn'}}" role="alert">
         <view class="dose-feedback-title">{{doseFeedback.title}}</view>
         <view class="dose-feedback-desc">{{doseFeedback.desc}}</view>
-        <button wx:if="{{doseFeedback.kind === 'unconfirmed'}}" class="btn-ghost medication-control dose-feedback-btn" bindtap="retryload">查询保存结果</button>
+        <button wx:if="{{doseFeedback.kind === 'unconfirmed'}}" class="btn-ghost medication-control dose-feedback-btn" hover-class="button-hover" bindtap="retryload">查询保存结果</button>
       </view>
 
       <view wx:if="{{allergyState === 'error'}}" class="allergy-alert">
         <view>过敏记录暂时无法核对，待确认的打卡已暂停。</view>
-        <button class="btn-ghost medication-control" bindtap="retryload">重试</button>
+        <button class="btn-ghost medication-control" hover-class="button-hover" bindtap="retryload">重试</button>
       </view>
 
       <block wx:if="{{largeText}}">
@@ -79,7 +79,7 @@
                   <view wx:if="{{d.status === 'pending' && d.cannotConfirm}}" class="care-dose-note">{{d.cannotConfirm}}</view>
                   <view wx:elif="{{d.status === 'pending' && d.allergyCheckNote}}" class="care-dose-note">
                     <text>{{d.allergyCheckNote}}</text>
-                    <button size="mini" class="btn-ghost" bindtap="goallergy">查看过敏档案</button>
+                    <button size="mini" class="btn-ghost" hover-class="button-hover" bindtap="goallergy">查看过敏档案</button>
                   </view>
                 </view>
               </view>
@@ -148,7 +148,7 @@
             <view class="medication-section care-family-panel">
               <view class="section-head">
                 <text class="section-title">用药计划</text>
-                <button class="btn-ghost medication-control" bindtap="goNewPlan">新建计划</button>
+                <button class="btn-ghost medication-control" hover-class="button-hover" bindtap="goNewPlan">新建计划</button>
               </view>
               <view class="medication-group">
                 <view wx:if="{{!activePlans.length}}" class="empty-inline">暂无进行中的计划</view>
@@ -159,9 +159,9 @@
                     <view class="plan-meta">{{p.memberName}} · {{p.freqLabel}} {{p.timesText}}</view>
                     <view class="plan-meta">{{p.courseText}}</view>
                   </view>
-                  <button class="btn-ghost medication-control" disabled="{{planBusy}}" data-id="{{p.id}}" bindtap="openPlanActions" aria-label="管理 {{p.memberName}} 的 {{p.itemName}} 计划">管理</button>
+                  <button class="btn-ghost medication-control" disabled="{{planBusy}}" hover-class="button-hover" data-id="{{p.id}}" bindtap="openPlanActions" aria-label="管理 {{p.memberName}} 的 {{p.itemName}} 计划">管理</button>
                 </view>
-                <button wx:if="{{historyPlans.length}}" class="medication-link history-link" bindtap="toggleHistory" aria-expanded="{{showHistory}}">
+                <button wx:if="{{historyPlans.length}}" class="medication-link history-link" hover-class="row-hover" bindtap="toggleHistory" aria-expanded="{{showHistory}}">
                   {{showHistory ? '收起' : '查看'}}历史计划（{{historyPlans.length}}）
                 </button>
                 <block wx:if="{{showHistory}}">
@@ -173,7 +173,7 @@
                     <text class="plan-status" wx:if="{{!p.canManage}}">{{p.statusLabel}}</text>
                     <view wx:else class="dose-side">
                       <text class="plan-status">{{p.statusLabel}}</text>
-                      <button class="btn-ghost medication-control" disabled="{{planBusy}}" data-id="{{p.id}}" bindtap="openPlanActions" aria-label="管理 {{p.memberName}} 的 {{p.itemName}} 历史计划">管理</button>
+                      <button class="btn-ghost medication-control" disabled="{{planBusy}}" hover-class="button-hover" data-id="{{p.id}}" bindtap="openPlanActions" aria-label="管理 {{p.memberName}} 的 {{p.itemName}} 历史计划">管理</button>
                     </view>
                   </view>
                 </block>
@@ -224,7 +224,7 @@
             <text class="{{d.statusClass}}">{{d.statusLabel}}</text>
             <button wx:if="{{d.canConfirm}}" class="btn-primary medication-control" hover-class="med-btn-pressed" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" aria-label="记录 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 已服用">{{d.status === 'missed' ? '补记' : '已服'}}</button>
             <text wx:elif="{{d.status === 'pending' && d.conflictKind === 'forbidden'}}" class="conflict-forbidden">不可打卡</text>
-            <button wx:if="{{d.canCorrect}}" class="btn-ghost medication-control" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="correctDose" aria-label="更正 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 记录">更正</button>
+            <button wx:if="{{d.canCorrect}}" class="btn-ghost medication-control" hover-class="button-hover" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="correctDose" aria-label="更正 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 记录">更正</button>
           </view>
         </view>
       </view>
@@ -237,7 +237,7 @@
       <view class="medication-section">
         <view class="section-head">
           <text class="section-title">用药计划</text>
-          <button class="btn-ghost medication-control" bindtap="goNewPlan">新建计划</button>
+          <button class="btn-ghost medication-control" hover-class="button-hover" bindtap="goNewPlan">新建计划</button>
         </view>
         <view class="medication-group">
           <view wx:if="{{!activePlans.length}}" class="empty-inline">暂无进行中的计划</view>
@@ -248,9 +248,9 @@
               <view class="plan-meta">{{p.memberName}} · {{p.freqLabel}} {{p.timesText}}</view>
               <view class="plan-meta">{{p.courseText}}</view>
             </view>
-            <button class="btn-ghost medication-control" disabled="{{planBusy}}" data-id="{{p.id}}" bindtap="openPlanActions" aria-label="管理 {{p.memberName}} 的 {{p.itemName}} 计划">管理</button>
+            <button class="btn-ghost medication-control" disabled="{{planBusy}}" hover-class="button-hover" data-id="{{p.id}}" bindtap="openPlanActions" aria-label="管理 {{p.memberName}} 的 {{p.itemName}} 计划">管理</button>
           </view>
-          <button wx:if="{{historyPlans.length}}" class="medication-link history-link" bindtap="toggleHistory" aria-expanded="{{showHistory}}">
+          <button wx:if="{{historyPlans.length}}" class="medication-link history-link" hover-class="row-hover" bindtap="toggleHistory" aria-expanded="{{showHistory}}">
             {{showHistory ? '收起' : '查看'}}历史计划（{{historyPlans.length}}）
           </button>
           <block wx:if="{{showHistory}}">
@@ -262,7 +262,7 @@
               <text class="plan-status" wx:if="{{!p.canManage}}">{{p.statusLabel}}</text>
               <view wx:else class="dose-side">
                 <text class="plan-status">{{p.statusLabel}}</text>
-                <button class="btn-ghost medication-control" disabled="{{planBusy}}" data-id="{{p.id}}" bindtap="openPlanActions" aria-label="管理 {{p.memberName}} 的 {{p.itemName}} 历史计划">管理</button>
+                <button class="btn-ghost medication-control" disabled="{{planBusy}}" hover-class="button-hover" data-id="{{p.id}}" bindtap="openPlanActions" aria-label="管理 {{p.memberName}} 的 {{p.itemName}} 历史计划">管理</button>
               </view>
             </view>
           </block>

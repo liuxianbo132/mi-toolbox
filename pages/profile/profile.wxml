@@ -78,7 +78,7 @@
             <view class="setting-title">家庭昵称</view>
             <input class="ipt nickname-input" value="{{nicknameInput}}" aria-label="家庭昵称" bindinput="onnicknameinput" maxlength="12" placeholder="设置家庭内昵称" disabled="{{nicknameBusy}}" />
           </view>
-          <button size="mini" class="btn-ghost nickname-save {{nicknameDirty ? 'is-armed' : 'is-idle'}}" loading="{{nicknameBusy}}" disabled="{{nicknameBusy || !nicknameDirty}}" bindtap="savenickname">保存</button>
+          <button size="mini" class="btn-ghost nickname-save {{nicknameDirty ? 'is-armed' : 'is-idle'}}" hover-class="button-hover" loading="{{nicknameBusy}}" disabled="{{nicknameBusy || !nicknameDirty}}" bindtap="savenickname">保存</button>
         </view>
         <button wx:if="{{household.invite_code}}" class="setting-row setting-button" hover-class="row-hover" bindtap="copyinvitecode">
           <text class="setting-title">复制邀请码</text>
@@ -93,15 +93,15 @@
           <view wx:if="{{membersLoading}}" class="setting-row">正在读取成员信息…</view>
           <view wx:elif="{{membersError}}" class="setting-row">
             <text class="setting-main">成员信息暂时无法加载</text>
-            <button size="mini" class="btn-ghost" bindtap="retrymembers">重试</button>
+            <button size="mini" class="btn-ghost" hover-class="button-hover" bindtap="retrymembers">重试</button>
           </view>
           <view wx:for="{{members}}" wx:for-item="m" wx:key="id" class="setting-row member-row">
             <view class="setting-main">
               <view class="member-name">{{m.nameText}}<text wx:if="{{m.isSelf}}" class="self-tag">我</text></view>
               <view class="member-meta">{{m.roleLabel}}{{m.joinedText ? ' · ' + m.joinedText + ' 加入' : ''}}</view>
             </view>
-            <button wx:if="{{m.canRemove}}" size="mini" class="btn-ghost member-button" disabled="{{memberBusy}}" data-id="{{m.id}}" data-name="{{m.nameText}}" bindtap="onmembermenu">成员操作</button>
-            <button wx:elif="{{m.isSelf || isOwner}}" size="mini" class="btn-ghost member-button" data-id="{{m.id}}" data-name="{{m.nameText}}" bindtap="goallergy">过敏档案</button>
+            <button wx:if="{{m.canRemove}}" size="mini" class="btn-ghost member-button" hover-class="button-hover" disabled="{{memberBusy}}" data-id="{{m.id}}" data-name="{{m.nameText}}" bindtap="onmembermenu">成员操作</button>
+            <button wx:elif="{{m.isSelf || isOwner}}" size="mini" class="btn-ghost member-button" hover-class="button-hover" data-id="{{m.id}}" data-name="{{m.nameText}}" bindtap="goallergy">过敏档案</button>
           </view>
           <view wx:if="{{!membersLoading && !membersError && !members.length}}" class="setting-row">暂无成员数据</view>
         </block>
@@ -125,7 +125,7 @@
       <view class="group-title">数据管理</view>
       <view class="settings-group">
         <button class="setting-row setting-button" loading="{{exportBusy}}" disabled="{{exportBusy}}" hover-class="row-hover" bindtap="chooseexport">
-          <text class="setting-title">导出数据</text><text class="setting-detail">家庭完整备份 / 物品表格</text><text class="entry-arrow">›</text>
+          <text class="setting-title">导出数据</text><text class="setting-detail">{{isOwner ? '家庭完整备份 / 物品表格' : '物品表格 CSV（仅共享库存）'}}</text><text class="entry-arrow">›</text>
         </button>
         <button class="setting-row setting-button" loading="{{exportBusy}}" disabled="{{exportBusy || signOutBusy || memberBusy}}" hover-class="row-hover" bindtap="exportmarkdown">
           <text class="setting-title">导出 Markdown 摘要</text><text class="setting-detail">库存、临期与用药清单</text><text class="entry-arrow">›</text>

@@ -89,7 +89,7 @@
   margin-top: var(--space-2);
   padding: 6rpx;
   border-radius: 999rpx;
-  background: rgba(120, 120, 128, 0.12);
+  background: var(--mode-track-bg, rgba(120, 120, 128, 0.12));
 }
 .theme-option {
   display: flex;

@@ -24,12 +24,12 @@
     <view class="card">
       <view class="card-title">创建家庭</view>
       <input class="ipt" aria-label="家庭名称" placeholder="输入家庭名称" value="{{createName}}" maxlength="40" bindinput="oncreatenameinput" />
-      <button class="home-control btn-primary setup-button" disabled="{{familyBusy}}" bindtap="createhousehold">创建家庭</button>
+      <button class="home-control btn-primary setup-button" disabled="{{familyBusy}}" hover-class="button-hover" bindtap="createhousehold">创建家庭</button>
     </view>
     <view class="card">
       <view class="card-title">加入已有家庭</view>
       <input class="ipt" aria-label="邀请码" placeholder="输入家人分享的邀请码" value="{{joinCode}}" bindinput="onjoincodeinput" />
-      <button class="home-control btn-ghost setup-button" disabled="{{familyBusy}}" bindtap="joinhousehold">加入家庭</button>
+      <button class="home-control btn-ghost setup-button" disabled="{{familyBusy}}" hover-class="button-hover" bindtap="joinhousehold">加入家庭</button>
     </view>
   </view>
 
@@ -37,7 +37,7 @@
     <block wx:if="{{largeText}}">
       <view class="care-home-head">
         <view class="care-home-head-copy">
-          <button class="home-control care-family-btn" bindtap="goprofile" aria-label="{{household.name}}，前往家庭管理">
+          <button class="home-control care-family-btn" bindtap="goprofile" hover-class="home-pressed" aria-label="{{household.name}}，前往家庭管理">
             <text class="home-family-name">{{household.name}}</text>
             <text aria-hidden="true">›</text>
           </button>
@@ -144,7 +144,7 @@
     <block wx:else>
     <view class="home-hero">
       <view class="home-hero-copy">
-        <button class="home-control home-family" bindtap="goprofile" aria-label="{{household.name}}，前往家庭管理"><text class="home-family-name">{{household.name}}</text><text aria-hidden="true">›</text></button>
+        <button class="home-control home-family" bindtap="goprofile" hover-class="home-pressed" aria-label="{{household.name}}，前往家庭管理"><text class="home-family-name">{{household.name}}</text><text aria-hidden="true">›</text></button>
         <view class="home-greeting">{{greeting}}</view>
         <view class="home-welcome">{{medicationSummaryState === 'ready' && missedToday > 0 ? '有用药还没确认' : (urgentState === 'ready' && stats.expired > 0 ? '有 ' + stats.expired + ' 件已过期' : (urgentState === 'ready' && (stats.danger + stats.warn) > 0 ? '有 ' + (stats.danger + stats.warn) + ' 件快到期' : '小咪帮你看家'))}}</view>
       </view>
@@ -176,9 +176,9 @@
         <image class="home-section-icon" src="/assets/icons/calendar-amber.svg" mode="aspectFit" aria-hidden="true" />
         <text>临期物品</text>
       </view>
-      <button class="home-control home-more" data-filter="urgent" bindtap="goinventory" aria-label="查看全部临期及已过期物品"><text>更多</text><text aria-hidden="true">›</text></button>
+      <button class="home-control home-more" data-filter="urgent" bindtap="goinventory" hover-class="home-pressed" aria-label="查看全部临期及已过期物品"><text>更多</text><text aria-hidden="true">›</text></button>
     </view>
-    <button wx:if="{{urgentState === 'error'}}" class="home-control home-state home-surface" bindtap="retryurgent">库存读取失败，点击重试</button>
+    <button wx:if="{{urgentState === 'error'}}" class="home-control home-state home-surface" hover-class="home-pressed" bindtap="retryurgent">库存读取失败，点击重试</button>
     <view wx:elif="{{urgentState === 'loading'}}" class="home-state home-surface">正在读取库存…</view>
     <view wx:elif="{{!urgentRows.length}}" class="home-state home-surface">暂无临期或过期物品</view>
     <scroll-view wx:else class="home-scroll" scroll-x enhanced show-scrollbar="{{false}}" bindscrolltolower="loadmoreurgent" lower-threshold="80">
