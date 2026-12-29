@@ -93,8 +93,12 @@ Page({
   async restore() {
     const request = (this.profileRequest || 0) + 1
     this.profileRequest = request
-    this.profileContext = null
-    this.setData({ authState: 'checking', householdError: '', household: null, members: [], lastExportName: '' })
+    const storedUid = getApp().storedUserId
+    const keepView = this.data.authState === 'signed-in' && !!this.profileContext && this.profileContext.userId === storedUid
+    if (!keepView) {
+      this.profileContext = null
+      this.setData({ authState: 'checking', householdError: '', household: null, members: [], lastExportName: '' })
+    }
     let user
     try {
       const result = await getApp().ensureSession()
@@ -102,6 +106,7 @@ Page({
       user = result.data && result.data.user
     } catch (error) {
       if (request === this.profileRequest) {
+        this.profileContext = null
         this.setData({
           authState: 'error',
           householdErrorTitle: '暂时无法验证登录状态',
@@ -112,8 +117,9 @@ Page({
     }
     if (request !== this.profileRequest) return
     if (!user || !user.id) {
+      this.profileContext = null
       this.lastExport = null
-      this.setData({ authState: 'signed-out', isOwner: false, canLeave: false })
+      this.setData({ authState: 'signed-out', household: null, members: [], isOwner: false, canLeave: false })
       return
     }
     try {
@@ -131,9 +137,10 @@ Page({
       const context = row
         ? { userId: user.id, householdId: row.household_id, memberId: row.id, name, isOwner: row.role === 'owner' }
         : null
+      const sameView = !!(keepView && context && this.profileContext && String(this.profileContext.householdId) === String(context.householdId))
       this.profileContext = context
       if (!context || !this.exportMatches(context, this.lastExport)) this.lastExport = null
-      this.setData({
+      const patch = {
         authState: 'signed-in',
         household: row ? row.households : null,
         isOwner: !!(context && context.isOwner),
@@ -141,10 +148,11 @@ Page({
         displayName: (row && row.nickname) || name,
         nicknameInput: (row && row.nickname) || '',
         nicknameDirty: false,
-        membersLoading: !!context,
         membersError: '',
         lastExportName: this.lastExport ? this.lastExport.name : '',
-      })
+      }
+      if (!sameView) patch.membersLoading = !!context
+      this.setData(patch)
       if (context) this.loadMembers(context)
     } catch (error) {
       if (request === this.profileRequest) {

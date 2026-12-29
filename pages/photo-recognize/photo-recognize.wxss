@@ -242,7 +242,7 @@
   width: 108rpx;
   height: 108rpx;
   border-radius: 50%;
-  background: linear-gradient(145deg, #4f9e4a, #2f723c);
+  background: var(--warm-action);
 }
 
 .ctrl-pressed { opacity: 0.65; transform: scale(0.95); }

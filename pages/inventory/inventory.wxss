@@ -1,4 +1,4 @@
-.inventory-v3 { min-height: 100vh; box-sizing: border-box; color: var(--warm-ink); background: linear-gradient(var(--glow-top, #fbf1e5), var(--warm-bg) 660rpx); }
+.inventory-v3 { min-height: 100vh; box-sizing: border-box; color: var(--warm-ink); background: var(--warm-bg); }
 .inv-control { box-sizing: border-box; padding: 0; margin: 0; width: auto; min-width: 0; color: inherit; background: transparent; line-height: 1.25; }
 .inv-control::after { border: 0; }
 .inv-brand {
@@ -11,7 +11,7 @@
   min-height: 74rpx;
   gap: 13rpx;
   padding-left: 32rpx;
-  background: var(--glow-top, #fbf1e5);
+  background: var(--warm-bg);
 }
 .inv-avatar { flex: none; width: 64rpx; height: 64rpx; }
 .inv-brand-copy { min-width: 0; }
@@ -21,10 +21,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 12rpx 30rpx 19rpx;
-  background: radial-gradient(ellipse at 0 109%, var(--warm-apricot) 0 19%, transparent 20%),
-    radial-gradient(ellipse at 86% 114%, var(--glow-accent, #f9dfc4) 0 28%, transparent 29%),
-    linear-gradient(transparent, var(--glow-card, #fff0df));
+  padding: 16rpx 30rpx 22rpx;
+  background: transparent;
 }
 .inv-control.inv-family {
   position: relative;
@@ -35,11 +33,11 @@
   min-height: 56rpx;
   align-items: center;
   gap: 10rpx;
-  padding: 0 15rpx;
-  border: 1rpx solid var(--card-border, #fff);
-  border-radius: 60rpx;
+  padding: 0 16rpx;
+  border: 1rpx solid var(--color-border);
+  border-radius: 16rpx;
   background: var(--warm-surface);
-  box-shadow: var(--warm-shadow);
+  box-shadow: none;
   font-size: 25rpx;
   font-weight: 700;
 }
@@ -50,27 +48,27 @@
 .inv-intro { position: relative; z-index: 1; max-width: 74%; font-size: 23rpx; margin-top: 7rpx; color: #76553c; line-height: 1.25; }
 .inv-hero-cat { position: absolute; width: 172rpx; height: 147rpx; right: 40rpx; bottom: 0; }
 .inv-heart { position: absolute; right: 34rpx; bottom: 116rpx; font-size: 43rpx; font-weight: 750; line-height: 1; color: #cb6260; transform: rotate(17deg); }
-.inv-body { padding: 12rpx 25rpx 0; border-top: 2rpx solid #fff; border-radius: 36rpx 36rpx 0 0; }
+.inv-body { padding: 18rpx 25rpx 0; border-top: 1rpx solid var(--color-border); border-radius: 26rpx 26rpx 0 0; }
 .inv-search-row { display: flex; align-items: stretch; gap: 12rpx; }
 .inv-search, .inv-control.inv-scan, .inv-status-bar, .inv-card {
-  border: 2rpx solid #fff;
+  border: 1rpx solid var(--color-border);
   background: var(--warm-surface);
-  box-shadow: var(--warm-shadow);
+  box-shadow: none;
 }
-.inv-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12rpx; border-radius: 54rpx; padding-left: 20rpx; }
+.inv-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12rpx; border-radius: 18rpx; padding-left: 20rpx; }
 .inv-input { flex: 1; min-width: 0; height: 78rpx; font-size: 27rpx; }
 .inv-search-icon, .inv-scan-icon { width: 42rpx; height: 42rpx; flex: none; }
 .inv-control.inv-clear-search { width: 75rpx; min-height: 76rpx; flex: none; display: grid; place-items: center; color: var(--warm-muted); font-size: 38rpx; }
-.inv-control.inv-scan { width: 83rpx; min-height: 80rpx; display: grid; place-items: center; border-radius: 38rpx; }
-.inv-category-scroll { margin: 13rpx 0 11rpx; width: 100%; }
+.inv-control.inv-scan { width: 83rpx; min-height: 80rpx; display: grid; place-items: center; border-radius: 18rpx; }
+.inv-category-scroll { margin: 16rpx 0 14rpx; width: 100%; }
 .inv-categories { display: flex; align-items: stretch; gap: 7rpx; }
-.inv-control.inv-category { display: flex; flex: 1 0 18%; flex-direction: column; justify-content: center; align-items: center; gap: 0; min-height: 87rpx; font-size: 23rpx; font-weight: 700; color: var(--warm-muted); border-radius: 24rpx; white-space: nowrap; }
+.inv-control.inv-category { display: flex; flex: 1 0 18%; flex-direction: column; justify-content: center; align-items: center; gap: 0; min-height: 87rpx; font-size: 23rpx; font-weight: 700; color: var(--warm-muted); border-radius: 16rpx; white-space: nowrap; }
 .inv-control.inv-category-active { color: var(--warm-success); background: #e2efd9; }
 .inv-category-icon { width: 58rpx; height: 52rpx; }
-.inv-status-bar { display: flex; align-items: center; gap: 4rpx; border-radius: 30rpx; padding: 3rpx 5rpx; }
+.inv-status-bar { display: flex; align-items: center; gap: 4rpx; border-radius: 18rpx; padding: 3rpx 5rpx; }
 .inv-status-list { display: flex; align-items: stretch; flex: 1; min-width: 0; }
 .inv-control.inv-status, .inv-control.inv-filter { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: center; min-height: 67rpx; font-size: 24rpx; font-weight: 700; line-height: 1.13; }
-.inv-control.inv-status { flex: 1; border-radius: 24rpx; padding: 4rpx 1rpx; }
+.inv-control.inv-status { flex: 1; border-radius: 14rpx; padding: 4rpx 1rpx; }
 .inv-control.inv-status-safe { flex: 1.18; color: var(--warm-success); }
 .inv-control.inv-status-expired { color: var(--warm-danger); }
 .inv-control.inv-status-soon { color: var(--warm-warning); }
@@ -118,7 +116,7 @@
 }
 .inv-card-meta { max-width: 100%; color: var(--warm-muted); font-size: 23rpx; overflow-wrap: anywhere; }
 .inv-badges { display: flex; flex-wrap: wrap; gap: 4rpx 6rpx; margin-top: 2rpx; max-width: 100%; }
-.inv-badge { box-sizing: border-box; max-width: 100%; padding: 4rpx 11rpx; border-radius: 40rpx; font-size: 22rpx; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; }
+.inv-badge { box-sizing: border-box; max-width: 100%; padding: 4rpx 11rpx; border-radius: 10rpx; font-size: 22rpx; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; }
 .inv-badge-expired { background: #fce1de; color: var(--warm-danger); }
 .inv-badge-soon { background: #ffedcf; color: var(--warm-warning); }
 .inv-badge-safe { background: #e3f1de; color: var(--warm-success); }
@@ -143,7 +141,7 @@
   padding: 17rpx 25rpx 17rpx;
   padding-bottom: calc(17rpx + constant(safe-area-inset-bottom));
   padding-bottom: calc(17rpx + env(safe-area-inset-bottom));
-  border-radius: 34rpx 34rpx 0 0;
+  border-radius: 28rpx 28rpx 0 0;
   background: var(--warm-surface);
 }
 .inv-sheet-head { display: flex; align-items: center; justify-content: space-between; font-size: 34rpx; font-weight: 750; }

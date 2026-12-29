@@ -29,29 +29,32 @@ page,
   --color-amber-bg: #FFF2E0;
   --color-green: #1E7B34;
   --color-green-bg: #E6F7EB;
-  /* 圆角 · Apple 体系 */
+  /* 圆角 · 克制微圆（去过度气泡感） */
   --radius-sm: 10rpx;
-  --radius-md: 20rpx;
-  --radius-lg: 28rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 22rpx;
   --touch-target: 88rpx;
   /* 间距体系（4pt 网格） */
   --space-1: 8rpx;
   --space-2: 16rpx;
   --space-3: 24rpx;
   --space-4: 32rpx;
-  /* 动效令牌（借鉴 xiaxia-motion-library 交互节奏，对齐 P4 ≤300ms 约束） */
-  --motion-fast: 140ms;
-  --motion-base: 200ms;
-  --motion-enter: 240ms;
+  /* 动效令牌（从容 Q 弹档：去掉前冲过猛的曲线，让弹性均匀分布在全程；P4 独立约束 adherence 页） */
+  --motion-fast: 240ms;
+  --motion-base: 460ms;
+  --motion-enter: 580ms;
+  --motion-sheet: 600ms;
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-spring: cubic-bezier(0.25, 1.32, 0.35, 1);
+  --motion-spring-soft: cubic-bezier(0.32, 0, 0.2, 1);
   /* 字号层级（iOS type scale） */
   --font-xs: 22rpx;
   --font-sm: 26rpx;
   --font-md: 28rpx;
   --font-lg: 32rpx;
   --font-xl: 44rpx;
-  /* 阴影 · 极轻（iOS 以分层与留白表达高度，不用重阴影） */
-  --shadow-card: 0 4rpx 14rpx rgba(111, 68, 35, 0.08);
+  /* 阴影 · 扁平细边线优先，去掉冗余悬浮阴影 */
+  --shadow-card: none;
 
   background-color: var(--color-bg);
   font-size: var(--font-md);
@@ -63,6 +66,7 @@ page,
 
 .card {
   background: var(--color-card);
+  border: 1rpx solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   margin: var(--space-2) var(--space-4);
@@ -602,7 +606,7 @@ page {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  background: linear-gradient(135deg, var(--warm-apricot), var(--warm-surface));
+  background: var(--warm-apricot);
 }
 .v3-hero-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .v3-hero-art { width: 172rpx; height: 152rpx; flex: none; }
@@ -779,29 +783,37 @@ page {
 }
 
 /* ============================================================
-   全局轻动效系统（借鉴 xiaxia-motion-library 第 03/05/08/26/27/30/37 期交互节奏）
-   严格约束：纯 WXSS、仅合成层 opacity/transform、全部 ≤240ms（骨架屏呼吸除外）。
-   关怀模式（.large-text）仅保留清晰淡入淡出，禁用位移与缩放弹跳。
+   全局轻动效系统（中档微 Q 弹版 · 借鉴 xiaxia-motion-library 交互节奏）
+   严格约束：纯 WXSS、仅合成层 opacity/transform、自然微过冲不眩晕。
+   关怀模式（.large-text）仅保留清晰淡入淡出，禁用位移、缩放弹跳与错落延迟。
    减弱动态效果双保险：@media (prefers-reduced-motion: reduce) + .motion-off。
    ============================================================ */
 @keyframes mi-card-in {
-  from { opacity: 0; transform: translateY(10rpx); }
-  to { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translateY(20rpx) scale(0.975); }
+  55% { opacity: 1; transform: translateY(-4rpx) scale(1.008); }
+  80% { transform: translateY(2rpx) scale(0.998); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes mi-banner-in {
-  from { opacity: 0; transform: translateY(-8rpx); }
-  to { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translateY(-16rpx) scale(0.97); }
+  58% { opacity: 1; transform: translateY(4rpx) scale(1.012); }
+  82% { transform: translateY(-1rpx) scale(0.998); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes mi-sheet-up {
-  from { opacity: 0; transform: translateY(24rpx); }
-  to { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0.72; transform: translateY(110rpx); }
+  58% { opacity: 1; transform: translateY(-10rpx); }
+  82% { transform: translateY(4rpx); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes mi-pop-in {
-  from { opacity: 0.72; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  0% { opacity: 0.5; transform: scale(0.86); }
+  55% { opacity: 1; transform: scale(1.05); }
+  80% { transform: scale(0.985); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes mi-fade-only {
@@ -814,7 +826,7 @@ page {
   50% { opacity: 0.55; }
 }
 
-/* 卡片与分组入场（第 03 期《卡片交互》轻量版） */
+/* 卡片与分组入场（微弹簧 + 前 4 项错落节奏） */
 .card,
 .home-hero,
 .home-stat,
@@ -827,10 +839,34 @@ page {
 .settings-group,
 .trash-group,
 .batch-collapsed {
-  animation: mi-card-in var(--motion-enter) var(--motion-ease) both;
+  animation: mi-card-in var(--motion-enter) var(--motion-spring-soft) both;
 }
 
-/* 通知与提示横幅（第 08 期《边缘回执》轻量版） */
+.card:nth-child(2),
+.home-stat:nth-child(2),
+.inv-card:nth-child(2),
+.settings-group:nth-child(2),
+.trash-group:nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.card:nth-child(3),
+.home-stat:nth-child(3),
+.inv-card:nth-child(3),
+.settings-group:nth-child(3),
+.trash-group:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.card:nth-child(4),
+.home-stat:nth-child(4),
+.inv-card:nth-child(4),
+.settings-group:nth-child(4),
+.trash-group:nth-child(4) {
+  animation-delay: 210ms;
+}
+
+/* 通知与提示横幅 */
 .home-missed,
 .status-banner,
 .conflict-banner,
@@ -839,16 +875,16 @@ page {
 .entry-save-error,
 .plan-save-error,
 .more-body {
-  animation: mi-banner-in var(--motion-base) var(--motion-ease) both;
+  animation: mi-banner-in var(--motion-base) var(--motion-spring-soft) both;
 }
 
-/* 抽屉、浮层与弹窗（第 03/08 期） */
+/* 抽屉、浮层与弹窗 */
 .inv-sheet {
-  animation: mi-sheet-up var(--motion-enter) var(--motion-ease) both;
+  animation: mi-sheet-up var(--motion-sheet) var(--motion-spring-soft) both;
 }
 
 .result-card {
-  animation: mi-pop-in var(--motion-base) var(--motion-ease) both;
+  animation: mi-pop-in var(--motion-base) var(--motion-spring) both;
 }
 
 .inv-backdrop,
@@ -856,12 +892,12 @@ page {
   animation: mi-fade-only var(--motion-fast) ease-out both;
 }
 
-/* 骨架屏柔和呼吸（第 30 期《加载 UI》轻量版） */
+/* 骨架屏柔和呼吸 */
 .inv-skeleton {
   animation: mi-skeleton-pulse 1200ms ease-in-out infinite;
 }
 
-/* 交互按压与开关分段切换（第 05/26 期轻量版） */
+/* 交互按压与开关分段切换（松手带中档弹簧回弹） */
 .btn-primary,
 .btn-ghost,
 .btn-warn,
@@ -876,19 +912,22 @@ page {
 .home-med,
 .home-restock,
 .inv-card-main {
-  transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) ease, background-color var(--motion-fast) ease;
+  transition: transform var(--motion-base) var(--motion-spring), opacity var(--motion-fast) ease, background-color var(--motion-fast) ease;
 }
 
 .button-hover,
-.home-pressed,
-.inv-pressed,
 .theme-option-pressed,
 .btn-hover,
 .scan-pressed {
-  transform: scale(0.97);
+  transform: scale(0.94);
 }
 
-/* 关怀模式：保留清晰淡入淡出，取消所有位移、缩放弹跳与闪烁 */
+.home-pressed,
+.inv-pressed {
+  transform: scale(0.96);
+}
+
+/* 关怀模式：保留清晰淡入淡出，取消所有位移、缩放弹跳、闪烁与错落延迟 */
 .large-text .card,
 .large-text .home-hero,
 .large-text .home-stat,
@@ -913,6 +952,7 @@ page {
 .large-text .result-card,
 .large-text .inv-skeleton {
   animation: mi-fade-only var(--motion-base) ease-out both;
+  animation-delay: 0ms;
 }
 
 .large-text .button-hover,

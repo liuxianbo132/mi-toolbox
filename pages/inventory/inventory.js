@@ -312,6 +312,8 @@ Page({
     this.setData({
       ...patch, stockFilter, resultCount: items.length, visibleItems: items.slice(0, VISIBLE_STEP),
       statusTabs: EXPIRY_TABS.map((tab) => ({ ...tab, count: counts[tab.key] })),
+      expiredCount: counts.expired,
+      soonCount: counts.soon,
       filterSummary: summary.join(' · '),
     })
   },

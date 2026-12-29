@@ -95,14 +95,16 @@
   font-size: 24rpx;
   font-weight: 600;
   border-radius: 26px;
-  transition: background-color 180ms ease, opacity 180ms ease, transform 180ms ease;
+  transition: transform 340ms cubic-bezier(0.25, 1.32, 0.35, 1), opacity 240ms ease;
 }
 .tabs-large .tab-button, .tabs-large .scan-face { font-size: 15px; }
-.tab-icon { width: 23px; height: 23px; transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease; }
+.tab-icon { width: 23px; height: 23px; transform-origin: center center; transition: transform 380ms cubic-bezier(0.25, 1.32, 0.35, 1), opacity 220ms ease; }
 .tab-active { color: var(--tab-active-ink); background: var(--tab-active-bg); }
-.tab-active .tab-icon { animation: mi-tab-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tab-active .tab-icon { animation: mi-tab-pop 500ms ease-in-out both; }
 @keyframes mi-tab-pop {
-  0% { opacity: 0.75; transform: scale(0.88); }
+  0% { opacity: 0.78; transform: scale(0.84); }
+  52% { opacity: 1; transform: scale(1.13); }
+  78% { transform: scale(0.96); }
   100% { opacity: 1; transform: scale(1); }
 }
 /* 图标对比度：玻璃/实底下最差内容（浅色玻璃下纯黑、深色玻璃下纯白）也要 ≥4.5:1，
@@ -154,7 +156,7 @@
 .add-plus-h { width: 24rpx; height: 4rpx; }
 .add-plus-v { width: 4rpx; height: 24rpx; }
 .tab-pressed { opacity: .78; }
-.tab-button.tab-pressed, .scan-button.tab-pressed .scan-face { transform: scale(.96); }
+.tab-button.tab-pressed, .scan-button.tab-pressed .scan-face { transform: scale(.92); }
 @media (max-width: 340px) {
   .tabs { left: 12px; right: 12px; padding-inline: 4px; }
   .tab-icon { width: 21px; height: 21px; }

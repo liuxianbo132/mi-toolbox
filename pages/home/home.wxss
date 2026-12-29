@@ -2,7 +2,7 @@
   min-height: 100vh;
   box-sizing: border-box;
   color: var(--warm-ink);
-  background: linear-gradient(175deg, var(--glow-top, #faf3e9) 4%, var(--glow-mid, #fff0de) 39%, var(--warm-bg) 78%);
+  background: var(--warm-bg);
 }
 .home-v3 .home-control {
   box-sizing: border-box;
@@ -32,14 +32,12 @@
   isolation: isolate;
   display: flex;
   align-items: flex-start;
-  min-height: 274rpx;
+  min-height: 256rpx;
   box-sizing: border-box;
   margin: 0 -26rpx;
-  padding: 8rpx 0 23rpx 42rpx;
+  padding: 16rpx 0 20rpx 42rpx;
   overflow: hidden;
-  background: radial-gradient(ellipse at 5% 112%, var(--warm-apricot) 0 19%, transparent 20%),
-    radial-gradient(ellipse at 74% 120%, var(--glow-accent, #fbdcba) 0 25%, transparent 26%),
-    linear-gradient(180deg, transparent 18%, var(--glow-card, #fff0dc) 100%);
+  background: transparent;
 }
 .home-hero-copy { position: relative; z-index: 1; width: 57%; }
 .home-v3 .home-family {
@@ -61,9 +59,9 @@
 .home-heart { position: absolute; top: 8rpx; right: 292rpx; color: #ee887b; font-size: 37rpx; transform: rotate(-20deg); }
 .home-heart-small { top: 55rpx; right: 334rpx; color: #eeaa56; font-size: 27rpx; transform: rotate(19deg); }
 .home-surface, .home-v3 .home-stat, .home-v3 .home-missed {
-  border: 2rpx solid var(--card-border, #fff);
-  border-radius: 28rpx;
-  box-shadow: var(--warm-shadow);
+  border: 1rpx solid var(--color-border);
+  border-radius: 22rpx;
+  box-shadow: none;
 }
 .home-surface { background: var(--warm-surface); }
 .home-v3 .home-missed, .home-v3 .home-med, .home-v3 .home-restock {
@@ -78,31 +76,31 @@
 .home-v3 .home-missed {
   position: relative;
   padding: 8rpx 22rpx 8rpx 116rpx;
-  background: linear-gradient(115deg, #bf473f, #c54d47);
+  background: #bf473f;
+  border-color: #bf473f;
   color: #fff;
 }
 .home-missed-cat { position: absolute; bottom: 0; left: 18rpx; width: 83rpx; height: 78rpx; }
 .home-main-label { font-size: 31rpx; font-weight: 750; }
 .home-arrow { margin-left: auto; color: var(--warm-muted); font-size: 42rpx; line-height: 1; flex: none; }
 .home-missed .home-arrow { color: #fff; }
-.home-stats { display: flex; gap: 14rpx; margin: 18rpx 0; }
+.home-stats { display: flex; gap: 12rpx; margin: 28rpx 0 20rpx; }
 .home-v3 .home-stat {
   min-width: 0;
-  flex: 1;
+  flex: 1.08;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 150rpx;
+  min-height: 146rpx;
   padding: 12rpx 4rpx;
-  font-size: 27rpx;
-  font-weight: 750;
+  font-size: 26rpx;
+  font-weight: 700;
 }
-.home-stat-number { font-size: 58rpx; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
-.home-v3 .home-stat-expired { background: linear-gradient(#fff8f7, #fbe8e5); color: var(--warm-danger); }
-.home-v3 .home-stat-soon { background: linear-gradient(#fffbf5, #fff0d7); color: var(--warm-warning); }
-.home-v3 .home-stat-safe { background: linear-gradient(#f9fcf6, #e7f4e2); color: var(--warm-success); }
-.home-note { margin: -8rpx 0 10rpx; color: var(--warm-muted); font-size: 22rpx; text-align: right; }
+.home-stat-number { font-size: 56rpx; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.home-v3 .home-stat-expired { background: var(--color-red-bg); color: var(--warm-danger); border-color: rgba(196, 39, 30, 0.22); }
+.home-v3 .home-stat-soon { background: var(--color-amber-bg); color: var(--warm-warning); border-color: rgba(168, 86, 0, 0.2); }
+.home-v3 .home-stat-safe { flex: 0.84; background: var(--warm-surface); color: var(--color-text-2); font-weight: 600; }
 .home-pill {
   flex: none;
   position: relative;
@@ -115,7 +113,7 @@
 }
 .home-pill::after { position: absolute; content: ''; inset: 0 auto 0 50%; width: 3rpx; background: #e26251; }
 .home-progress { color: var(--warm-success); font-size: 31rpx; font-weight: 800; }
-.home-section { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8rpx; margin-top: 17rpx; }
+.home-section { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8rpx; margin-top: 34rpx; }
 .home-section-title { display: flex; align-items: center; gap: 10rpx; font-size: 33rpx; font-weight: 800; }
 .home-section-icon { width: 37rpx; height: 37rpx; flex: none; }
 .home-v3 .home-more {
@@ -153,7 +151,7 @@
   font-weight: 750;
   margin-bottom: 3rpx;
 }
-.home-expiry { margin-top: auto; max-width: 100%; padding: 6rpx 10rpx; border-radius: 80rpx; background: #ffebca; color: var(--warm-warning); font-size: 22rpx; }
+.home-expiry { margin-top: auto; max-width: 100%; padding: 6rpx 12rpx; border-radius: 10rpx; background: #ffebca; color: var(--warm-warning); font-size: 22rpx; }
 .home-expiry-expired { background: #fdddd8; color: var(--warm-danger); }
 .home-state { text-align: center; padding: 23rpx 12rpx; }
 .home-v3 .home-control.home-state { padding: 23rpx 12rpx; width: 100%; }
@@ -165,7 +163,7 @@
 .home-v3 .family-setup .setup-button, .home-v3 .login-btn { width: 100%; margin-top: 16rpx; }
 .home-v3 .family-setup .card, .home-v3 .login-card { background: var(--warm-surface); }
 .home-v3.large-text .home-name { font-size: 36rpx; }
-.home-v3.large-text .home-subtitle, .home-v3.large-text .home-note { font-size: 25rpx; }
+.home-v3.large-text .home-subtitle { font-size: 25rpx; }
 .home-v3.large-text .home-hero { min-height: 294rpx; }
 .home-v3.large-text .home-family, .home-v3.large-text .home-more, .home-v3.large-text .home-expiry, .home-v3.large-text .home-restock { font-size: 29rpx; }
 .home-v3.large-text .home-greeting { font-size: 70rpx; }
@@ -176,9 +174,9 @@
 
 /* 深色主题：统计卡与临期标签沿用主工作区原有的深色底，
    由 @media (prefers-color-scheme: dark) 迁移到 .theme-dark 作用域，随三态模式生效。 */
-.home-v3.theme-dark .home-stat-expired { background: linear-gradient(#33201f, #482724); }
-.home-v3.theme-dark .home-stat-soon { background: linear-gradient(#362b20, #49351f); }
-.home-v3.theme-dark .home-stat-safe { background: linear-gradient(#203023, #243d28); }
+.home-v3.theme-dark .home-stat-expired { background: var(--color-red-bg); border-color: #6b3531; }
+.home-v3.theme-dark .home-stat-soon { background: var(--color-amber-bg); border-color: #684d2a; }
+.home-v3.theme-dark .home-stat-safe { background: var(--warm-surface); border-color: var(--color-border); color: var(--color-text-2); }
 .home-v3.theme-dark .home-expiry { background: #4a3520; }
 .home-v3.theme-dark .home-expiry-expired { background: #4a2422; }
 

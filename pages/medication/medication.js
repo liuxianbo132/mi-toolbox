@@ -148,14 +148,19 @@ Page({
 
   async restore() {
     const requestId = this.loadId = (this.loadId || 0) + 1
-    this.setData({ authState: 'checking', householdId: null, loadError: '' })
+    const storedUid = getApp().storedUserId
+    const keepView = this.data.authState === 'ready' && !!this.data.householdId && !!this.medUserId && this.medUserId === storedUid
+    if (!keepView) {
+      this.setData({ authState: 'checking', householdId: null, loadError: '' })
+    }
     try {
       const { data: session, error } = await getApp().ensureSession()
       if (requestId !== this.loadId) return
       if (error) throw error
       const uid = session && session.user && session.user.id
       if (!uid) {
-        this.setData({ authState: 'signed-out' })
+        this.medUserId = ''
+        this.setData({ authState: 'signed-out', householdId: null })
         return
       }
       const { data: mine, error: householdError } = await cloud.database
@@ -168,13 +173,17 @@ Page({
       if (householdError) throw householdError
       const row = mine && mine[0]
       if (!row) {
-        this.setData({ authState: 'no-household' })
+        this.medUserId = uid
+        this.setData({ authState: 'no-household', householdId: null })
         return
       }
-      this.setData({ authState: 'ready', householdId: row.household_id })
-      await this.loadAll(row.household_id)
+      const sameView = keepView && this.medUserId === uid && String(this.data.householdId) === String(row.household_id)
+      this.medUserId = uid
+      if (!sameView) this.setData({ authState: 'ready', householdId: row.household_id })
+      await this.loadAll(row.household_id, sameView)
     } catch (e) {
       if (requestId !== this.loadId) return
+      this.medUserId = ''
       this.setData({ authState: 'error', loadError: '家庭信息暂时无法加载，请重试' })
     }
   },
@@ -200,17 +209,18 @@ Page({
     this.restore()
   },
 
-  async loadAll(hid) {
+  async loadAll(hid, silent = false) {
     const requestId = this.loadId = (this.loadId || 0) + 1
     const now = new Date()
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString()
     const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toISOString()
-    this.setData({
-      loadState: 'loading',
-      loadError: '',
-      allergyState: 'loading',
-      todayText: now.getMonth() + 1 + '月' + now.getDate() + '日',
-    })
+    const patch = { todayText: now.getMonth() + 1 + '月' + now.getDate() + '日' }
+    if (!silent || this.data.loadState !== 'ready') {
+      patch.loadState = 'loading'
+      patch.loadError = ''
+      patch.allergyState = 'loading'
+    }
+    this.setData(patch)
 
     try {
       const [memberRes, itemRes, doseRes, planRes, allergyRes, linkRes] = await Promise.all([
@@ -361,7 +371,7 @@ Page({
             title: pendingCheck.targetStatus === 'taken'
               ? `已确认 ${pendingCheck.time || ''} 的用药记录已保存`
               : `已确认 ${pendingCheck.time || ''} 的记录已更正为未确认`,
-            desc: '服务器已确认保存。这表示记录已保存，不代表系统能确认实际服药行为。',
+            desc: '服务器已确认保存，仅记录本次勾选；如有误点可随时改回。',
           }
         } else if (matched) {
           nextDoseFeedback = {
@@ -514,7 +524,7 @@ Page({
           doseFeedback: {
             kind: 'confirmed',
             title,
-            desc: '这表示记录已保存，不代表系统能确认实际服药行为。可随时展开查看或更正。',
+            desc: '仅记录本次勾选，误点可随时改回。',
           },
         })
         wx.showToast({ title: targetStatus === 'taken' ? '已记录' : '已更正为未确认', icon: 'success' })

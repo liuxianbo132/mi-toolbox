@@ -31,11 +31,16 @@
 .loading-list {
   overflow: hidden;
   background: var(--color-card);
+  border: 1rpx solid var(--color-border);
   border-radius: var(--radius-lg);
 }
 
-.task-progress { margin-bottom: var(--space-2); padding: var(--space-3); }
-.task-progress.v3-hero { background: linear-gradient(135deg, var(--warm-apricot), var(--warm-surface)); }
+.task-progress { margin-bottom: var(--space-3); padding: var(--space-3); }
+.task-progress.v3-hero { background: var(--warm-apricot); }
+.task-progress.v3-hero.task-progress-missed { background: var(--color-red-bg); border-color: rgba(196, 39, 30, 0.22); }
+.task-progress.v3-hero.task-progress-done { background: var(--color-green-bg); border-color: rgba(30, 123, 52, 0.2); }
+.theme-dark .task-progress.v3-hero.task-progress-missed { border-color: #6b3531; }
+.theme-dark .task-progress.v3-hero.task-progress-done { border-color: #2f5a35; }
 .task-progress .progress-header { flex-wrap: wrap; }
 .progress-fraction { display: block; font-size: 52rpx; font-weight: 700; line-height: 1.1; }
 .large-text .progress-fraction { font-size: 58rpx; }
@@ -53,7 +58,7 @@
   border-radius: 999rpx;
   background: var(--warm-success);
   transform-origin: left center;
-  transition: transform var(--motion-enter) var(--motion-ease);
+  transition: transform 700ms cubic-bezier(0.25, 1.25, 0.35, 1);
 }
 .progress-missed {
   display: block;
@@ -446,25 +451,29 @@
 .large-text .dose-feedback-title { font-size: 36rpx; }
 .large-text .dose-feedback-desc { font-size: 32rpx; }
 
-/* ===== 样板动效（对齐 xiaxia-motion-library 第 03/05/08/27 期节奏，纯合成层 ≤240ms） ===== */
+/* ===== 样板动效（中档微 Q 弹版 · 纯合成层 opacity/transform） ===== */
 .task-progress.v3-hero,
 .medication-group,
 .care-dose-card,
 .care-all-done {
-  animation: med-card-in var(--motion-enter) var(--motion-ease) both;
+  animation: med-card-in var(--motion-enter) var(--motion-spring-soft) both;
 }
+
+.medication-group:nth-child(2) { animation-delay: 70ms; }
+.medication-group:nth-child(3) { animation-delay: 140ms; }
+.medication-group:nth-child(4) { animation-delay: 210ms; }
 
 .dose-feedback,
 .allergy-alert {
-  animation: med-receipt-in var(--motion-base) var(--motion-ease) both;
+  animation: med-receipt-in var(--motion-base) var(--motion-spring) both;
 }
 
 .medication-control {
-  transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) ease;
+  transition: transform var(--motion-base) var(--motion-spring), opacity var(--motion-fast) ease;
 }
 
 .med-btn-pressed {
-  transform: scale(0.96);
+  transform: scale(0.93);
   opacity: 0.86;
 }
 
@@ -474,7 +483,7 @@
   transition: opacity var(--motion-fast) ease;
 }
 
-/* 关怀模式：保留清晰淡入淡出，取消缩放/位移弹跳 */
+/* 关怀模式：保留清晰淡入淡出，取消缩放/位移弹跳与错落延迟 */
 .large-text .task-progress.v3-hero,
 .large-text .medication-group,
 .large-text .care-dose-card,
@@ -482,6 +491,7 @@
 .large-text .dose-feedback,
 .large-text .allergy-alert {
   animation: med-fade-only var(--motion-base) ease-out both;
+  animation-delay: 0ms;
 }
 
 .large-text .med-btn-pressed {
@@ -490,13 +500,17 @@
 }
 
 @keyframes med-card-in {
-  from { opacity: 0; transform: translateY(10rpx); }
-  to { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translateY(20rpx) scale(0.975); }
+  55% { opacity: 1; transform: translateY(-4rpx) scale(1.008); }
+  80% { transform: translateY(2rpx) scale(0.998); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes med-receipt-in {
-  from { opacity: 0; transform: translateY(-8rpx); }
-  to { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translateY(-18rpx) scale(0.93); }
+  56% { opacity: 1; transform: translateY(4rpx) scale(1.03); }
+  80% { transform: translateY(-1rpx) scale(0.995); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes med-fade-only {

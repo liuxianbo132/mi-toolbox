@@ -3,7 +3,6 @@
     <image class="inv-avatar" src="/assets/illustrations/v3/mascot/home-brand-avatar.png" mode="aspectFit" aria-hidden="true" />
     <view class="inv-brand-copy">
       <view class="inv-brand-name">小咪掌家记</view>
-      <view class="inv-brand-sub">家庭管理 · 用药提醒 · 健康整理</view>
     </view>
   </view>
 
@@ -21,9 +20,7 @@
       </button>
       <view wx:else class="inv-family-placeholder" />
       <view class="inv-heading">我的库存</view>
-      <view class="inv-intro">管理家庭物品保质期，避免过期浪费</view>
-      <image class="inv-hero-cat" src="/assets/illustrations/v3/mascot/inventory-peek.png" mode="aspectFit" aria-hidden="true" />
-      <text class="inv-heart" aria-hidden="true">♡</text>
+      <image class="inv-hero-cat" src="{{authState === 'ready' && !loading && (expiredCount > 0 || soonCount > 0) ? '/assets/illustrations/v3/mascot/mascot-expiry-worried.png' : '/assets/illustrations/v3/mascot/inventory-peek.png'}}" mode="aspectFit" aria-hidden="true" />
     </view>
 
     <view class="inv-body">
@@ -53,7 +50,6 @@
         <button class="inv-control inv-filter {{filterSummary ? 'inv-filter-active' : ''}}" bindtap="toggleFilters" aria-label="高级筛选"><text>筛选</text><image class="inv-filter-icon" src="/assets/icons/inventory-filter.svg" aria-hidden="true" /></button>
       </view>
 
-      <view wx:if="{{authState === 'ready' && !loading}}" class="inv-note">状态筛选按批次计；同一物品含多个到期日批次时会分别计入。</view>
       <view wx:if="{{authState === 'ready' && !loading && filterSummary}}" class="inv-summary">
         <text class="inv-summary-copy">{{filterSummary}} · {{resultCount}} 种</text>
         <button class="inv-control inv-inline" bindtap="clearInventoryFilters">清除条件</button>
@@ -73,8 +69,7 @@
             <image class="inv-product" src="{{item.illu}}" mode="aspectFit" lazy-load aria-hidden="true" />
             <view class="inv-card-copy">
               <text class="inv-card-name">{{item.name}}</text>
-              <text wx:if="{{item.totalQty !== 0}}" class="inv-card-meta">{{item.totalQty > 0 ? '数量：' + item.stockText : item.stockText}}</text>
-              <text wx:if="{{item.spec}}" class="inv-card-meta">规格：{{item.spec}}</text>
+              <text wx:if="{{item.totalQty !== 0 || item.spec}}" class="inv-card-meta">{{item.totalQty !== 0 ? item.stockText : ''}}{{item.totalQty !== 0 && item.spec ? ' · ' : ''}}{{item.spec}}</text>
               <view class="inv-badges">
                 <text class="inv-badge inv-badge-{{item.expiryClass}}">{{item.expiryLabel}}</text>
                 <text wx:if="{{item.lowStock}}" class="inv-badge inv-badge-low">待补货</text>

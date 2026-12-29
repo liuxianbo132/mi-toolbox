@@ -85,9 +85,13 @@ Page({
   async restore() {
     const request = (this.restoreRequest || 0) + 1
     this.restoreRequest = request
-    this.boardContext = null
-    this.urgentRisks = []
-    this.setData({ authState: 'checking', household: null, householdLoading: true, householdError: '' })
+    const storedUid = getApp().storedUserId
+    const keepView = this.data.authState === 'signed-in' && !!this.data.household && !!this.boardUserId && this.boardUserId === storedUid
+    if (!keepView) {
+      this.boardContext = null
+      this.urgentRisks = []
+      this.setData({ authState: 'checking', household: null, householdLoading: true, householdError: '' })
+    }
     let session
     try {
       const result = await getApp().ensureSession()
@@ -95,6 +99,8 @@ Page({
       session = result.data
     } catch (error) {
       if (request === this.restoreRequest) {
+        this.boardContext = null
+        this.boardUserId = ''
         this.setData({
           authState: 'error',
           householdLoading: false,
@@ -107,10 +113,13 @@ Page({
     if (request !== this.restoreRequest) return
     const userId = session && session.user && session.user.id
     if (!userId) {
-      this.setData({ authState: 'signed-out', householdLoading: false, createName: '', joinCode: '' })
+      this.boardContext = null
+      this.boardUserId = ''
+      this.urgentRisks = []
+      this.setData({ authState: 'signed-out', household: null, householdLoading: false, createName: '', joinCode: '' })
       return
     }
-    this.setData({ authState: 'signed-in' })
+    if (this.data.authState !== 'signed-in') this.setData({ authState: 'signed-in' })
     try {
       const { data: mine, error } = await cloud.database
         .from('members')
@@ -122,24 +131,32 @@ Page({
       if (request !== this.restoreRequest) return
       const row = mine && mine[0]
       if (!row) {
-        this.setData({ householdLoading: false })
+        this.boardContext = null
+        this.boardUserId = userId
+        this.setData({ household: null, householdLoading: false })
         return
       }
       if (!row.households) throw new Error('家庭记录不可用')
+      const sameBoard = keepView && this.boardUserId === userId && this.data.household && String(this.data.household.id) === String(row.household_id)
       const context = { householdId: row.household_id, memberId: row.id }
       this.boardContext = context
-      this.setData({
-        household: { id: row.household_id, name: row.households.name },
-        householdLoading: false,
-        urgentState: 'loading',
-        urgentLimited: false,
-        urgentRows: [],
-        medicationSummaryState: 'loading',
-        restockCount: 0,
-        restockState: 'loading',
-      })
-      this.loadStock(context)
-      this.loadTodayDoses(context)
+      this.boardUserId = userId
+      if (!sameBoard) {
+        this.setData({
+          household: { id: row.household_id, name: row.households.name },
+          householdLoading: false,
+          urgentState: 'loading',
+          urgentLimited: false,
+          urgentRows: [],
+          medicationSummaryState: 'loading',
+          restockCount: 0,
+          restockState: 'loading',
+        })
+      } else if (this.data.household.name !== row.households.name) {
+        this.setData({ household: { id: row.household_id, name: row.households.name } })
+      }
+      this.loadStock(context, sameBoard)
+      this.loadTodayDoses(context, sameBoard)
       this.askBoardSubscribeOnce()
     } catch (error) {
       if (request === this.restoreRequest) {
@@ -179,8 +196,8 @@ Page({
     }
   },
 
-  async loadStock(context) {
-    this.setData({ urgentState: 'loading', restockCount: 0, restockState: 'loading' })
+  async loadStock(context, silent = false) {
+    if (!silent) this.setData({ urgentState: 'loading', restockCount: 0, restockState: 'loading' })
     const hid = context.householdId
     const itemQuery = this.loadStockItems(hid).catch(() => null)
     try {
@@ -297,8 +314,8 @@ Page({
     this.setData({ urgentRows: merged, urgentHasMore: merged.length < this.urgentRisks.length })
   },
 
-  async loadTodayDoses(context) {
-    this.setData({ medicationSummaryState: 'loading' })
+  async loadTodayDoses(context, silent = false) {
+    if (!silent) this.setData({ medicationSummaryState: 'loading' })
     try {
       const now = new Date()
       const start = new Date(now.getFullYear(), now.getMonth(), now.getDate())

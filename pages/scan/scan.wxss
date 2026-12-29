@@ -211,7 +211,7 @@
   width: 100%;
   max-width: 600rpx;
   background: var(--color-card);
-  border-radius: 32rpx;
+  border-radius: 24rpx;
   padding: 40rpx 32rpx 32rpx;
   box-sizing: border-box;
   text-align: center;

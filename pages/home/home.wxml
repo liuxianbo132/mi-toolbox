@@ -3,7 +3,6 @@
     <image class="home-avatar" src="/assets/illustrations/v3/mascot/home-brand-avatar.png" mode="aspectFit" aria-hidden="true" />
     <view class="home-brand-copy">
       <view class="home-name">小咪掌家记</view>
-      <view class="home-subtitle">家庭库存 · 用药管理 · 健康提醒</view>
     </view>
   </view>
   <view wx:if="{{authState === 'checking'}}" class="center">正在验证登录状态…</view>
@@ -45,7 +44,7 @@
           <view class="care-greeting">{{greeting}}</view>
           <view class="care-welcome">小咪帮你看家 · 长辈关怀版</view>
         </view>
-        <image class="care-head-cat" src="/assets/illustrations/v3/mascot/home-welcome-wave.png" mode="aspectFit" aria-hidden="true" />
+        <image class="care-head-cat" src="{{urgentState === 'ready' && (stats.expired > 0 || stats.danger + stats.warn > 0) ? '/assets/illustrations/v3/mascot/mascot-expiry-worried.png' : (urgentState === 'ready' && !(medicationSummaryState === 'ready' && missedToday > 0) ? '/assets/illustrations/v3/mascot/mascot-adherence-cheer.png' : '/assets/illustrations/v3/mascot/home-welcome-wave.png')}}" mode="aspectFit" aria-hidden="true" />
       </view>
 
       <view wx:if="{{careModeAutoDetected && !careBannerDismissed}}" class="care-alert-card care-alert-safe">
@@ -147,11 +146,9 @@
       <view class="home-hero-copy">
         <button class="home-control home-family" bindtap="goprofile" aria-label="{{household.name}}，前往家庭管理"><text class="home-family-name">{{household.name}}</text><text aria-hidden="true">›</text></button>
         <view class="home-greeting">{{greeting}}</view>
-        <view class="home-welcome">小咪帮你看家～</view>
+        <view class="home-welcome">{{medicationSummaryState === 'ready' && missedToday > 0 ? '有用药还没确认' : (urgentState === 'ready' && stats.expired > 0 ? '有 ' + stats.expired + ' 件已过期' : (urgentState === 'ready' && (stats.danger + stats.warn) > 0 ? '有 ' + (stats.danger + stats.warn) + ' 件快到期' : '小咪帮你看家'))}}</view>
       </view>
-      <text class="home-heart" aria-hidden="true">♥</text>
-      <text class="home-heart home-heart-small" aria-hidden="true">♥</text>
-      <image class="home-cat" src="/assets/illustrations/v3/mascot/home-welcome-wave.png" mode="aspectFit" aria-hidden="true" />
+      <image class="home-cat" src="{{urgentState === 'ready' && (stats.expired > 0 || stats.danger + stats.warn > 0) ? '/assets/illustrations/v3/mascot/mascot-expiry-worried.png' : (urgentState === 'ready' && !(medicationSummaryState === 'ready' && missedToday > 0) ? '/assets/illustrations/v3/mascot/mascot-adherence-cheer.png' : '/assets/illustrations/v3/mascot/home-welcome-wave.png')}}" mode="aspectFit" aria-hidden="true" />
     </view>
 
     <button wx:if="{{medicationSummaryState === 'ready' && missedToday > 0}}" class="home-control home-missed" bindtap="gomedication" hover-class="home-pressed">
@@ -166,7 +163,6 @@
         <text>{{item.label}}</text>
       </button>
     </view>
-    <view wx:if="{{urgentState === 'ready' && undatedCount > 0}}" class="home-note">{{undatedCount}} 个批次未登记到期日</view>
 
     <button class="home-control home-med home-surface" bindtap="gomedication" hover-class="home-pressed">
       <view class="home-pill" aria-hidden="true" />

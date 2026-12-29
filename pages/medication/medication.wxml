@@ -23,7 +23,7 @@
     <state-view wx:elif="{{loadState === 'error'}}" icon="/assets/icons/alertCircle-red.svg" title="用药安排暂时无法加载" desc="{{loadError}}" action-text="重新加载" bindaction="retryload" />
 
     <block wx:else>
-      <view class="task-progress v3-hero">
+      <view class="task-progress v3-hero {{progress.missed > 0 ? 'task-progress-missed' : (timeline.length && progress.pending === 0 ? 'task-progress-done' : '')}}">
         <view class="v3-hero-copy">
         <view class="progress-header">
           <view><text>已确认</text><text class="progress-fraction">{{progress.taken}} / {{timeline.length}}</text></view>
@@ -34,7 +34,7 @@
         </view>
         <text wx:if="{{progress.missed}}" class="progress-missed">{{progress.missed}} 项未确认</text>
         </view>
-        <image class="v3-hero-art" src="/assets/illustrations/v3/mascot/mascot-medication-nurse.png" mode="aspectFit" aria-hidden="true" />
+        <image class="v3-hero-art" src="{{progress.missed > 0 ? '/assets/illustrations/v3/mascot/home-missed-avatar.png' : (timeline.length && progress.pending === 0 ? '/assets/illustrations/v3/mascot/mascot-adherence-cheer.png' : '/assets/illustrations/v3/mascot/mascot-medication-nurse.png')}}" mode="aspectFit" aria-hidden="true" />
       </view>
 
       <view wx:if="{{pendingCheckCount > 0}}" class="dose-feedback dose-feedback-warn" role="alert">
@@ -222,7 +222,7 @@
           </view>
           <view class="dose-side">
             <text class="{{d.statusClass}}">{{d.statusLabel}}</text>
-            <button wx:if="{{d.canConfirm}}" class="btn-primary medication-control" hover-class="med-btn-pressed" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" aria-label="记录 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 已服用">{{d.status === 'missed' ? '补记' : '记录已服药'}}</button>
+            <button wx:if="{{d.canConfirm}}" class="btn-primary medication-control" hover-class="med-btn-pressed" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="confirmDose" aria-label="记录 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 已服用">{{d.status === 'missed' ? '补记' : '已服'}}</button>
             <text wx:elif="{{d.status === 'pending' && d.conflictKind === 'forbidden'}}" class="conflict-forbidden">不可打卡</text>
             <button wx:if="{{d.canCorrect}}" class="btn-ghost medication-control" loading="{{doseBusyId === d.id}}" disabled="{{doseBusyId !== null}}" data-id="{{d.id}}" bindtap="correctDose" aria-label="更正 {{d.memberName}} {{d.time}} 的 {{d.itemName}} 记录">更正</button>
           </view>
