@@ -34,3 +34,6 @@ __pycache__/
 
 # AI PoC local persisted budget ledger
 tools/ai-recognition-poc/.poc-state.json
+
+# MarkItDown isolated prototype virtual environment
+tools/markitdown-prototype/.venv/
