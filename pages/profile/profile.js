@@ -260,6 +260,19 @@ Page({
     })
   },
 
+  exportmarkdown() {
+    const context = this.profileContext
+    if (!context || this.data.exportBusy || this.data.signOutBusy || this.data.memberBusy) return
+    wx.showModal({
+      title: '导出 Markdown 摘要',
+      content: '摘要包含当前家庭在库物品、临期提醒与进行中的用药计划（不含过敏档案与账号信息），请妥善保管并避免转发给无关人员。',
+      confirmText: '确认导出',
+      success: (res) => {
+        if (res.confirm && this.profileContext === context) this.doExport(context, 'markdown')
+      },
+    })
+  },
+
   exportMatches(context, file) {
     return !!file && file.userId === context.userId && String(file.householdId) === String(context.householdId)
   },
@@ -290,13 +303,23 @@ Page({
     wx.showLoading({ title: '导出中…', mask: true })
     try {
       if (!(await this.verifyExportContext(context))) throw new Error('家庭成员资格已变化，请刷新')
-      const result = await buildFamilyExport(context.householdId, kind)
+      const exportOpts = kind === 'markdown' ? { householdName: this.data.household && this.data.household.name } : undefined
+      const result = await buildFamilyExport(context.householdId, kind, exportOpts)
       if (!(await this.verifyExportContext(context))) throw new Error('家庭成员资格已变化，请刷新')
       const now = new Date()
       const isJson = kind === 'json'
+      const isMarkdown = kind === 'markdown'
       const suffix = dateStamp(now) + '-' + now.getTime()
-      const fileName = isJson ? '小咪掌家记备份-' + suffix + '.json' : '小咪掌家记物品-' + suffix + '.csv'
-      const content = isJson ? JSON.stringify(result.json, null, 2) : result.itemsCsv
+      const fileName = isJson
+        ? '小咪掌家记备份-' + suffix + '.json'
+        : isMarkdown
+          ? '小咪掌家记摘要-' + suffix + '.md'
+          : '小咪掌家记物品-' + suffix + '.csv'
+      const content = isJson
+        ? JSON.stringify(result.json, null, 2)
+        : isMarkdown
+          ? result.markdown
+          : result.itemsCsv
       wx.hideLoading()
       const share = await writeAndShare(fileName, content)
       if (share && share.path && this.profileContext === context) {
