@@ -1,0 +1,52 @@
+{
+  "capturedAt": "2026-12-29T11:29:19.319Z",
+  "window": {
+    "width": 375,
+    "height": 812,
+    "pixelRatio": 3
+  },
+  "results": [
+    {
+      "page": "medication-top",
+      "mode": "light-standard",
+      "file": "light-standard__medication-top.png",
+      "bytes": 41402,
+      "sha256": "c29f7ab1a615"
+    },
+    {
+      "page": "medication-bottom",
+      "mode": "light-standard",
+      "file": "light-standard__medication-bottom.png",
+      "bytes": 32522,
+      "sha256": "8cfd5c432268"
+    },
+    {
+      "page": "profile-top",
+      "mode": "light-standard",
+      "file": "light-standard__profile-top.png",
+      "bytes": 30402,
+      "sha256": "89454d476de1"
+    },
+    {
+      "page": "medication-top",
+      "mode": "dark-care",
+      "file": "dark-care__medication-top.png",
+      "bytes": 38654,
+      "sha256": "0f870a9bed06"
+    },
+    {
+      "page": "medication-bottom",
+      "mode": "dark-care",
+      "file": "dark-care__medication-bottom.png",
+      "bytes": 36281,
+      "sha256": "cbc873ad0f98"
+    },
+    {
+      "page": "profile-top",
+      "mode": "dark-care",
+      "file": "dark-care__profile-top.png",
+      "bytes": 38700,
+      "sha256": "865c6271c7c1"
+    }
+  ]
+}

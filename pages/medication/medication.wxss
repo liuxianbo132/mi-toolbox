@@ -101,6 +101,22 @@
   padding: 0 20rpx;
   font-size: var(--font-sm);
 }
+.btn-primary.medication-control {
+  min-width: 112rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-md);
+}
+.allergy-note-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8rpx 12rpx;
+}
+.allergy-link-btn {
+  flex: none;
+  margin: 0 !important;
+  font-size: var(--font-xs);
+}
 
 .empty-inline,
 .medication-empty {
@@ -190,7 +206,7 @@
 }
 .medication-link::after { border: 0; }
 .medication-link-icon { width: 36rpx; height: 36rpx; flex-shrink: 0; }
-.medication-chevron { width: 32rpx; height: 32rpx; flex-shrink: 0; margin-left: auto; }
+.medication-arrow { flex-shrink: 0; margin-left: auto; color: var(--color-text-2); font-size: 36rpx; line-height: 1; }
 .history-link { color: var(--color-primary-ink); }
 .medication-login { display: grid; gap: var(--space-2); margin-top: 140rpx; }
 
@@ -224,6 +240,9 @@
   background: #331f1e;
   box-shadow: inset 4rpx 0 0 var(--color-red);
 }
+.theme-dark .medication-link-icon { filter: brightness(1.9); }
+.theme-dark .care-pill-icon,
+.theme-dark .conflict-ico { filter: brightness(1.35); }
 
 /* ===== 长辈关怀模式（P1 用药极简打卡 + 112rpx 防手抖全宽按钮 + 家人协助折叠区） ===== */
 .large-text .task-progress.v3-hero {

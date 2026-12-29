@@ -66,7 +66,7 @@
               <view class="care-dose-top">
                 <text class="care-dose-time">{{d.time}}</text>
                 <view class="care-status-pill {{d.status === 'missed' ? 'care-pill-red' : 'care-pill-amber'}}">
-                  <image class="care-pill-icon" src="{{d.status === 'missed' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/clock.svg'}}" mode="aspectFit" aria-hidden="true" />
+                  <image class="care-pill-icon" src="{{d.status === 'missed' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/clock-amber.svg'}}" mode="aspectFit" aria-hidden="true" />
                   <text>{{d.status === 'missed' ? '尚未确认' : '待确认'}}</text>
                 </view>
               </view>
@@ -84,7 +84,7 @@
                 </view>
               </view>
               <view wx:if="{{d.status === 'pending' && d.conflictKind}}" class="care-conflict-box {{d.conflictKind === 'forbidden' ? 'care-conflict-red' : 'care-conflict-amber'}}">
-                <image class="conflict-ico" src="{{d.conflictKind === 'forbidden' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/alertCircle.svg'}}" mode="aspectFit" aria-hidden="true" />
+                <image class="conflict-ico" src="{{d.conflictKind === 'forbidden' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/alertCircle-amber.svg'}}" mode="aspectFit" aria-hidden="true" />
                 <text>{{d.conflictLabel}}</text>
               </view>
               <view wx:if="{{d.canConfirm || (d.status === 'pending' && d.conflictKind === 'forbidden')}}" class="care-dose-action">
@@ -96,7 +96,7 @@
 
           <view wx:else class="care-all-done">
             <view class="care-status-pill care-pill-green">
-              <image class="care-pill-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true" />
+              <image class="care-pill-icon" src="/assets/icons/checkCircle-green.svg" mode="aspectFit" aria-hidden="true" />
               <text>全部完成</text>
             </view>
             <view class="care-all-done-title">今天 {{progress.taken}} 次用药均已记录</view>
@@ -115,7 +115,7 @@
                 <view class="care-dose-top">
                   <text class="care-dose-time">{{d.time}}</text>
                   <view class="care-status-pill care-pill-green">
-                    <image class="care-pill-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true" />
+                    <image class="care-pill-icon" src="/assets/icons/checkCircle-green.svg" mode="aspectFit" aria-hidden="true" />
                     <text>已记录</text>
                   </view>
                 </view>
@@ -182,24 +182,24 @@
 
             <view class="medication-group medication-section">
               <button wx:if="{{reminderStatusError}}" class="medication-link" bindtap="retryload" hover-class="row-hover">
-                <image class="medication-link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true" />
+                <image class="medication-link-icon" src="/assets/icons/bell-sage.svg" mode="aspectFit" aria-hidden="true" />
                 <text>提醒状态暂时无法查询 · 点此重试</text>
-                <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+                <text class="medication-arrow" aria-hidden="true">›</text>
               </button>
               <button wx:elif="{{reminderConfigured}}" class="medication-link" disabled="{{reminderBusy}}" bindtap="subscribeMedicationReminder" hover-class="row-hover">
-                <image class="medication-link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true" />
+                <image class="medication-link-icon" src="/assets/icons/bell-sage.svg" mode="aspectFit" aria-hidden="true" />
                 <text>{{reminderStatusLabel}}</text>
-                <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+                <text class="medication-arrow" aria-hidden="true">›</text>
               </button>
               <button class="medication-link" bindtap="goallergy" hover-class="row-hover">
-                <image class="medication-link-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true" />
+                <image class="medication-link-icon" src="/assets/icons/shield-sage.svg" mode="aspectFit" aria-hidden="true" />
                 <text>过敏档案</text>
-                <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+                <text class="medication-arrow" aria-hidden="true">›</text>
               </button>
               <button class="medication-link" bindtap="goadherence" hover-class="row-hover">
-                <image class="medication-link-icon" src="/assets/icons/clock.svg" mode="aspectFit" aria-hidden="true" />
+                <image class="medication-link-icon" src="/assets/icons/clock-sage.svg" mode="aspectFit" aria-hidden="true" />
                 <text>用药记录统计</text>
-                <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+                <text class="medication-arrow" aria-hidden="true">›</text>
               </button>
             </view>
           </block>
@@ -214,9 +214,12 @@
             <view class="medication-name-line"><image class="medication-item-illu" src="{{d.itemIllu}}" mode="aspectFit" aria-hidden="true" /><text class="dose-name">{{d.itemName}}</text></view>
             <view class="dose-meta">{{d.memberName}} · {{d.dosageText}}</view>
             <view wx:if="{{d.status === 'pending' && d.cannotConfirm}}" class="dose-meta">{{d.cannotConfirm}}</view>
-            <view wx:elif="{{d.status === 'pending' && d.allergyCheckNote}}" class="dose-meta">{{d.allergyCheckNote}} <text bindtap="goallergy" style="text-decoration: underline;">查看过敏档案</text></view>
+            <view wx:elif="{{d.status === 'pending' && d.allergyCheckNote}}" class="dose-meta allergy-note-row">
+              <text>{{d.allergyCheckNote}}</text>
+              <button size="mini" class="btn-ghost allergy-link-btn" hover-class="button-hover" bindtap="goallergy">查看过敏档案</button>
+            </view>
             <view wx:if="{{d.status === 'pending' && d.conflictKind}}" class="conflict-line {{d.conflictKind === 'forbidden' ? 'conflict-forbidden' : ''}}">
-              <image class="conflict-ico" src="{{d.conflictKind === 'forbidden' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/alertCircle.svg'}}" mode="aspectFit" aria-hidden="true" />
+              <image class="conflict-ico" src="{{d.conflictKind === 'forbidden' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/alertCircle-amber.svg'}}" mode="aspectFit" aria-hidden="true" />
               <text>{{d.conflictLabel}}</text>
             </view>
           </view>
@@ -271,24 +274,24 @@
 
       <view class="medication-group medication-section">
         <button wx:if="{{reminderStatusError}}" class="medication-link" bindtap="retryload" hover-class="row-hover">
-          <image class="medication-link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true" />
+          <image class="medication-link-icon" src="/assets/icons/bell-sage.svg" mode="aspectFit" aria-hidden="true" />
           <text>提醒状态暂时无法查询 · 点此重试</text>
-          <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+          <text class="medication-arrow" aria-hidden="true">›</text>
         </button>
         <button wx:elif="{{reminderConfigured}}" class="medication-link" disabled="{{reminderBusy}}" bindtap="subscribeMedicationReminder" hover-class="row-hover">
-          <image class="medication-link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true" />
+          <image class="medication-link-icon" src="/assets/icons/bell-sage.svg" mode="aspectFit" aria-hidden="true" />
           <text>{{reminderStatusLabel}}</text>
-          <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+          <text class="medication-arrow" aria-hidden="true">›</text>
         </button>
         <button class="medication-link" bindtap="goallergy" hover-class="row-hover">
-          <image class="medication-link-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true" />
+          <image class="medication-link-icon" src="/assets/icons/shield-sage.svg" mode="aspectFit" aria-hidden="true" />
           <text>过敏档案</text>
-          <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+          <text class="medication-arrow" aria-hidden="true">›</text>
         </button>
         <button class="medication-link" bindtap="goadherence" hover-class="row-hover">
-          <image class="medication-link-icon" src="/assets/icons/clock.svg" mode="aspectFit" aria-hidden="true" />
+          <image class="medication-link-icon" src="/assets/icons/clock-sage.svg" mode="aspectFit" aria-hidden="true" />
           <text>用药记录统计</text>
-          <image class="medication-chevron" src="/assets/icons/chevron.svg" mode="aspectFit" aria-hidden="true" />
+          <text class="medication-arrow" aria-hidden="true">›</text>
         </button>
       </view>
       </block>

@@ -2,7 +2,7 @@
   <view class="setting-row setting-column">
     <view class="setting-main">
       <view class="preference-title">关怀模式（大字、简洁操作）</view>
-      <view class="preference-hint">跟随系统时按微信字号自动启用 · 仅此设备，不影响其他成员</view>
+      <view class="preference-hint">按微信字号自动开启 · 仅本机生效</view>
       <view wx:if="{{largeText}}" class="care-mode-status">{{careMode === 'system' ? '已随系统字号自动开启 · 可切换为始终关闭' : '已开启 · 可随时切回标准模式'}}</view>
     </view>
     <view class="theme-options" aria-role="radiogroup" aria-label="关怀模式">
@@ -60,7 +60,6 @@
         <view class="profile-sub">{{household ? displayName : '尚未加入家庭'}}</view>
         <view wx:if="{{household && !membersLoading && !membersError && members.length}}" class="profile-sub">家庭成员 {{members.length}} 人</view>
       </view>
-      <image wx:if="{{household}}" class="v3-hero-art" src="/assets/illustrations/v3/mascot/mascot-profile-family.png" mode="aspectFit" aria-hidden="true" />
     </view>
 
     <view class="settings-section">

@@ -267,7 +267,7 @@ Page({
         if (allergyState === 'ready' && !kind) {
           const hasProfile = memberAllergySet.has(String(p.member_id))
           const hasLink = itemLinkSet.has(String(p.item_id))
-          if (!hasProfile && !hasLink) allergyCheckNote = '未建立过敏档案且药品未登记关联，无法完成核对'
+          if (!hasProfile && !hasLink) allergyCheckNote = '未登记过敏档案与药品关联，请核对'
           else if (!hasProfile) allergyCheckNote = '该成员尚未建立过敏档案，无法完成核对'
           else if (!hasLink) allergyCheckNote = '该药品尚未登记过敏关联，无法完成核对'
         }

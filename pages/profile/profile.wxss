@@ -59,6 +59,17 @@
 .nickname-row > button { flex-shrink: 0; align-self: flex-end; }
 /* 禁用态仍要可读：深色下统一禁用态的 0.45 透明度会把文字压成灰雾，
    这里给昵称保存按钮保留实底与达标对比度（不改变「不可点」的视觉暗示） */
+.theme-light .nickname-save.is-idle {
+  opacity: 1;
+  filter: none;
+  background: #ede7df;
+  color: #6e6359;
+  border: 1rpx solid var(--color-border);
+}
+.theme-light .nickname-save.is-armed {
+  opacity: 1;
+  filter: none;
+}
 .theme-dark .nickname-save.is-idle {
   opacity: 1;
   filter: none;
