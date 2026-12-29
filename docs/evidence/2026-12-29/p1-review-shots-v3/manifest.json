@@ -1,0 +1,216 @@
+{
+  "capturedAt": "2026-12-29T09:30:35.686Z",
+  "window": {
+    "width": 375,
+    "height": 812,
+    "pixelRatio": 3
+  },
+  "preview": "D:\\Code\\Project\\mi-toolbox\\.preview\\p1-review-20261229",
+  "results": [
+    {
+      "page": "inventory",
+      "mode": "light-standard",
+      "metrics": [
+        {
+          "idx": 0,
+          "cardW": 172.1,
+          "nameW": 65,
+          "nameRight": 141.8,
+          "nameH": 34.7,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 166.3,
+          "dotsW": 10,
+          "visualGapToDots": 24.5
+        },
+        {
+          "idx": 1,
+          "cardW": 172.1,
+          "nameW": 65,
+          "nameRight": 320.9,
+          "nameH": 34.7,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 345.4,
+          "dotsW": 10,
+          "visualGapToDots": 24.5
+        },
+        {
+          "idx": 2,
+          "cardW": 172.1,
+          "nameW": 100.5,
+          "nameRight": 177.3,
+          "nameH": 34.7,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 166.3,
+          "dotsW": 10,
+          "visualGapToDots": -11
+        },
+        {
+          "idx": 3,
+          "cardW": 172.1,
+          "nameW": 93,
+          "nameRight": 348.9,
+          "nameH": 34.7,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 345.4,
+          "dotsW": 10,
+          "visualGapToDots": -3.5
+        },
+        {
+          "idx": 4,
+          "cardW": 172.1,
+          "nameW": 100.5,
+          "nameRight": 177.3,
+          "nameH": 34.7,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 166.3,
+          "dotsW": 10,
+          "visualGapToDots": -11
+        },
+        {
+          "idx": 5,
+          "cardW": 172.1,
+          "nameW": 100.5,
+          "nameRight": 356.4,
+          "nameH": 34.7,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 345.4,
+          "dotsW": 10,
+          "visualGapToDots": -11
+        }
+      ],
+      "file": "light-standard__inventory.png",
+      "bytes": 44418,
+      "sha256": "904539dd509c"
+    },
+    {
+      "page": "profile-owner-top",
+      "mode": "light-standard",
+      "file": "light-standard__profile-owner-top.png",
+      "bytes": 33068,
+      "sha256": "51d706724203"
+    },
+    {
+      "page": "profile-owner-export",
+      "mode": "light-standard",
+      "file": "light-standard__profile-owner-export.png",
+      "bytes": 23763,
+      "sha256": "be54229fbcd0"
+    },
+    {
+      "page": "profile-member-export",
+      "mode": "light-standard",
+      "file": "light-standard__profile-member-export.png",
+      "bytes": 23529,
+      "sha256": "5d4aa6c83a98"
+    },
+    {
+      "page": "inventory",
+      "mode": "dark-care",
+      "metrics": [
+        {
+          "idx": 0,
+          "cardW": 351.2,
+          "nameW": 84,
+          "nameRight": 171.8,
+          "nameH": 22.3,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 345.4,
+          "dotsW": 10,
+          "visualGapToDots": 173.6
+        },
+        {
+          "idx": 1,
+          "cardW": 351.2,
+          "nameW": 84,
+          "nameRight": 171.8,
+          "nameH": 22.3,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 345.4,
+          "dotsW": 10,
+          "visualGapToDots": 173.6
+        },
+        {
+          "idx": 2,
+          "cardW": 351.2,
+          "nameW": 156,
+          "nameRight": 243.8,
+          "nameH": 22.3,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 345.4,
+          "dotsW": 10,
+          "visualGapToDots": 101.6
+        },
+        {
+          "idx": 3,
+          "cardW": 351.2,
+          "nameW": 120,
+          "nameRight": 207.8,
+          "nameH": 22.3,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 345.4,
+          "dotsW": 10,
+          "visualGapToDots": 137.6
+        },
+        {
+          "idx": 4,
+          "cardW": 351.2,
+          "nameW": 156,
+          "nameRight": 243.8,
+          "nameH": 22.3,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 345.4,
+          "dotsW": 10,
+          "visualGapToDots": 101.6
+        },
+        {
+          "idx": 5,
+          "cardW": 351.2,
+          "nameW": 162.1,
+          "nameRight": 249.9,
+          "nameH": 22.3,
+          "moreW": 36,
+          "moreH": 38,
+          "dotsLeft": 345.4,
+          "dotsW": 10,
+          "visualGapToDots": 95.5
+        }
+      ],
+      "file": "dark-care__inventory.png",
+      "bytes": 43731,
+      "sha256": "2689bd7f4bc9"
+    },
+    {
+      "page": "profile-owner-top",
+      "mode": "dark-care",
+      "file": "dark-care__profile-owner-top.png",
+      "bytes": 40077,
+      "sha256": "c40d0d2cf46a"
+    },
+    {
+      "page": "profile-owner-export",
+      "mode": "dark-care",
+      "file": "dark-care__profile-owner-export.png",
+      "bytes": 26775,
+      "sha256": "261151db113e"
+    },
+    {
+      "page": "profile-member-export",
+      "mode": "dark-care",
+      "file": "dark-care__profile-member-export.png",
+      "bytes": 25160,
+      "sha256": "6f51d2eacfe3"
+    }
+  ],
+  "updatedMemberExportAt": "2026-12-29T09:35:27.002Z"
+}

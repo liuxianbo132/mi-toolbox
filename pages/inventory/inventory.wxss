@@ -102,7 +102,7 @@
 .inv-card-name {
   max-width: 100%;
   box-sizing: border-box;
-  padding-right: 40rpx;
+  padding-right: 46rpx;
   font-size: 29rpx;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -122,7 +122,9 @@
 .inv-badge-safe { background: #e3f1de; color: var(--warm-success); }
 .inv-badge-undated { background: #f1ebe4; color: var(--warm-muted); }
 .inv-badge-low { background: #f4e8da; color: #784629; }
-.inv-control.inv-more { position: absolute; right: 0; top: 0; width: 72rpx; min-height: 76rpx; display: grid; place-items: center; color: var(--warm-muted); font-size: 23rpx; letter-spacing: 2rpx; }
+.inv-control.inv-more { position: absolute; right: 0; top: 0; width: 72rpx; min-height: 76rpx; padding-right: 14rpx; display: flex; align-items: center; justify-content: flex-end; color: var(--warm-muted); }
+.inv-more-dots { display: inline-flex; align-items: center; gap: 4rpx; }
+.inv-more-dot { width: 5rpx; height: 5rpx; border-radius: 50%; background: currentColor; }
 .inv-pressed { opacity: .72; }
 .inv-skeleton { align-items: center; gap: 14rpx; min-height: clamp(176rpx, 14.2vh, 245rpx); padding: 14rpx; }
 .inv-skeleton-image, .inv-skeleton-copy { background: #f1e8dd; border-radius: 14rpx; }
@@ -161,7 +163,7 @@
 .inventory-v3.large-text .inv-family, .inventory-v3.large-text .inv-category,
 .inventory-v3.large-text .inv-status, .inventory-v3.large-text .inv-filter { font-size: 29rpx; }
 .inventory-v3.large-text .inv-grid { grid-template-columns: minmax(0, 1fr); }
-.inventory-v3.large-text .inv-card-name { font-size: 36rpx; padding-right: 70rpx; min-height: auto; }
+.inventory-v3.large-text .inv-card-name { font-size: 36rpx; padding-right: 60rpx; min-height: auto; }
 .inventory-v3.large-text .inv-card-meta, .inventory-v3.large-text .inv-badge,
 .inventory-v3.large-text .inv-note, .inventory-v3.large-text .inv-summary { font-size: 28rpx; }
 .inventory-v3.large-text .inv-product { width: 130rpx; height: 120rpx; }
@@ -169,8 +171,8 @@
 
 @media (max-width: 350px) {
   .inv-product { width: 84rpx; height: 90rpx; }
-  .inv-card-name { padding-right: 47rpx; }
-  .inv-control.inv-more { width: 65rpx; }
+  .inv-card-name { padding-right: 44rpx; }
+  .inv-control.inv-more { width: 65rpx; padding-right: 12rpx; }
 }
 
 /* 深色主题：标题墨色、描边、筛选选中态、徽标与骨架屏沿用主工作区原有的深色值，

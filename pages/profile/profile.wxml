@@ -125,10 +125,10 @@
       <view class="group-title">数据管理</view>
       <view class="settings-group">
         <button class="setting-row setting-button" loading="{{exportBusy}}" disabled="{{exportBusy}}" hover-class="row-hover" bindtap="chooseexport">
-          <text class="setting-title">导出数据</text><text class="setting-detail">{{isOwner ? '家庭完整备份 / 物品表格' : '物品表格 CSV（仅共享库存）'}}</text><text class="entry-arrow">›</text>
+          <text class="setting-title">导出数据</text><text class="setting-detail">{{isOwner ? '家庭完整备份 / 物品表格' : (largeText ? '物品表格 CSV' : '物品表格 CSV（仅共享库存）')}}</text><text class="entry-arrow">›</text>
         </button>
         <button class="setting-row setting-button" loading="{{exportBusy}}" disabled="{{exportBusy || signOutBusy || memberBusy}}" hover-class="row-hover" bindtap="exportmarkdown">
-          <text class="setting-title">导出 Markdown 摘要</text><text class="setting-detail">库存、临期与用药清单</text><text class="entry-arrow">›</text>
+          <text class="setting-title">导出 Markdown 摘要</text><text class="setting-detail">{{largeText ? '库存与用药' : '库存、临期与用药清单'}}</text><text class="entry-arrow">›</text>
         </button>
         <button wx:if="{{lastExportName}}" class="setting-row setting-button" disabled="{{exportBusy}}" hover-class="row-hover" bindtap="resharelast">
           <text class="setting-title">重新分享上次文件</text><text class="entry-arrow">›</text>

@@ -76,7 +76,13 @@
               </view>
             </view>
           </button>
-          <button class="inv-control inv-more" hover-class="inv-pressed" data-id="{{item.id}}" catchtap="itemMenu" aria-label="{{item.name}}，更多操作">•••</button>
+          <button class="inv-control inv-more" hover-class="inv-pressed" data-id="{{item.id}}" catchtap="itemMenu" aria-label="{{item.name}}，更多操作">
+            <view class="inv-more-dots" aria-hidden="true">
+              <view class="inv-more-dot" />
+              <view class="inv-more-dot" />
+              <view class="inv-more-dot" />
+            </view>
+          </button>
         </view>
       </view>
     </view>
