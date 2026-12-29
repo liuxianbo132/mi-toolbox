@@ -37,3 +37,6 @@ tools/ai-recognition-poc/.poc-state.json
 
 # MarkItDown isolated prototype virtual environment
 tools/markitdown-prototype/.venv/
+
+# Lossless Excel importer isolated virtual environment
+tools/excel-importer/.venv/
