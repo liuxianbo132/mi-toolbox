@@ -1,0 +1,38 @@
+{
+  "capturedAt": "2026-12-29T10:03:14.474Z",
+  "window": {
+    "width": 375,
+    "height": 812,
+    "pixelRatio": 3
+  },
+  "results": [
+    {
+      "page": "home",
+      "mode": "light-standard",
+      "file": "light-standard__home.png",
+      "bytes": 40596,
+      "sha256": "5858b6d9e0ed"
+    },
+    {
+      "page": "inventory",
+      "mode": "light-standard",
+      "file": "light-standard__inventory.png",
+      "bytes": 44265,
+      "sha256": "341a99e3e53f"
+    },
+    {
+      "page": "home",
+      "mode": "dark-care",
+      "file": "dark-care__home.png",
+      "bytes": 41887,
+      "sha256": "09d755f088b4"
+    },
+    {
+      "page": "inventory",
+      "mode": "dark-care",
+      "file": "dark-care__inventory.png",
+      "bytes": 43453,
+      "sha256": "f5607f0cae4c"
+    }
+  ]
+}

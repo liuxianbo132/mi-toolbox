@@ -30,7 +30,7 @@
   display: inline-flex;
   width: fit-content;
   max-width: 62%;
-  min-height: 56rpx;
+  min-height: 72rpx;
   align-items: center;
   gap: 10rpx;
   padding: 0 16rpx;
@@ -160,8 +160,9 @@
 .inventory-v3.large-text .inv-brand-name { font-size: 38rpx; }
 .inventory-v3.large-text .inv-brand-sub, .inventory-v3.large-text .inv-intro { font-size: 27rpx; }
 .inventory-v3.large-text .inv-intro { max-width: 63%; }
-.inventory-v3.large-text .inv-family, .inventory-v3.large-text .inv-category,
-.inventory-v3.large-text .inv-status, .inventory-v3.large-text .inv-filter { font-size: 29rpx; }
+.inventory-v3.large-text .inv-family, .inventory-v3.large-text .inv-category { font-size: 29rpx; }
+.inventory-v3.large-text .inv-control.inv-status { font-size: 26rpx; padding: 6rpx 2rpx; }
+.inventory-v3.large-text .inv-control.inv-filter { width: 112rpx; max-width: 112rpx; font-size: 26rpx; padding: 6rpx 4rpx; }
 .inventory-v3.large-text .inv-grid { grid-template-columns: minmax(0, 1fr); }
 .inventory-v3.large-text .inv-card-name { font-size: 36rpx; padding-right: 60rpx; min-height: auto; }
 .inventory-v3.large-text .inv-card-meta, .inventory-v3.large-text .inv-badge,
@@ -200,3 +201,7 @@
 .inventory-v3.theme-dark .inv-pick { border-color: #4a423a; }
 /* 搜索框占位符：深色下提亮到可读，浅色保持系统默认观感 */
 .inventory-v3.theme-dark .inv-placeholder { color: var(--warm-muted); }
+/* 深色模式下单色线性图标提亮（与 custom-tab-bar 同方案，零新增素材） */
+.inventory-v3.theme-dark .inv-search-icon,
+.inventory-v3.theme-dark .inv-filter-icon,
+.inventory-v3.theme-dark .inv-family-icon { filter: brightness(1.9); }

@@ -42,7 +42,7 @@
             <text aria-hidden="true">›</text>
           </button>
           <view class="care-greeting">{{greeting}}</view>
-          <view class="care-welcome">小咪帮你看家 · 长辈关怀版</view>
+          <view class="care-welcome">小咪帮你看家</view>
         </view>
         <image class="care-head-cat" src="{{urgentState === 'ready' && (stats.expired > 0 || stats.danger + stats.warn > 0) ? '/assets/illustrations/v3/mascot/mascot-expiry-worried.png' : (urgentState === 'ready' && !(medicationSummaryState === 'ready' && missedToday > 0) ? '/assets/illustrations/v3/mascot/mascot-adherence-cheer.png' : '/assets/illustrations/v3/mascot/home-welcome-wave.png')}}" mode="aspectFit" aria-hidden="true" />
       </view>
@@ -53,33 +53,24 @@
         <button class="home-control btn-ghost care-full-btn" bindtap="dismisscarebanner" hover-class="home-pressed">知道了</button>
       </view>
 
-      <view wx:if="{{medicationSummaryState === 'ready' && missedToday > 0}}" class="care-alert-card care-alert-expired care-missed-banner">
-        <view class="care-card-badge care-badge-red">
-          <image class="care-badge-icon" src="/assets/icons/alertCircle-red.svg" mode="aspectFit" aria-hidden="true" />
-          <text>待核对提醒</text>
-        </view>
-        <view class="care-card-title">今日有 {{missedToday}}{{medicationLimited ? '+' : ''}} 次用药尚未确认</view>
-        <button class="home-control btn-danger care-full-btn" bindtap="gomedication" hover-class="home-pressed">查看未确认记录</button>
-      </view>
-
-      <view class="care-med-card">
-        <view class="care-card-badge care-badge-green">
-          <image class="care-badge-icon" src="/assets/icons/clock.svg" mode="aspectFit" aria-hidden="true" />
-          <text>今日吃药</text>
+      <view class="care-med-card {{medicationSummaryState === 'ready' && missedToday > 0 ? 'care-med-card-missed' : ''}}">
+        <view class="care-card-badge {{medicationSummaryState === 'ready' && missedToday > 0 ? 'care-badge-red' : 'care-badge-green'}}">
+          <image class="care-badge-icon" src="{{medicationSummaryState === 'ready' && missedToday > 0 ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/clock.svg'}}" mode="aspectFit" aria-hidden="true" />
+          <text>{{medicationSummaryState === 'ready' && missedToday > 0 ? '待核对 · 今日用药' : '今日吃药'}}</text>
         </view>
         <view class="care-card-title">
           <text wx:if="{{medicationSummaryState === 'loading'}}">正在读取今日吃药安排…</text>
           <text wx:elif="{{medicationSummaryState !== 'ready'}}">今日吃药安排</text>
           <text wx:elif="{{todayDoseTotal === 0}}">今天暂无已登记的用药安排</text>
-          <text wx:elif="{{pendingToday > 0}}">还有 {{pendingToday}} 次用药待确认</text>
-          <text wx:elif="{{missedToday > 0 || medicationLimited}}">今日已记录 {{takenToday}} / 共 {{todayDoseTotal}}{{medicationLimited ? '+' : ''}} 次</text>
+          <text wx:elif="{{missedToday > 0}}">今日有 {{missedToday}}{{medicationLimited ? '+' : ''}} 次用药未确认</text>
+          <text wx:elif="{{pendingToday > 0}}">还有 {{pendingToday}} 次用药待服</text>
           <text wx:else>今天 {{todayDoseTotal}} 次用药已全部记录</text>
         </view>
         <view wx:if="{{medicationSummaryState === 'ready' && todayDoseTotal > 0}}" class="care-card-sub">
-          已记录 {{takenToday}} 次 · 共 {{todayDoseTotal}}{{medicationLimited ? '+' : ''}} 次
+          共 {{todayDoseTotal}}{{medicationLimited ? '+' : ''}} 次 · 已服 {{takenToday}}{{missedToday > 0 ? ' · 未确认 ' + missedToday : ''}}{{pendingToday > 0 ? ' · 待服 ' + pendingToday : ''}}
         </view>
-        <button class="home-control btn-primary care-full-btn" bindtap="gomedication" hover-class="home-pressed">
-          {{pendingToday > 0 ? '去记录已服药' : '查看今日用药'}}
+        <button class="home-control {{medicationSummaryState === 'ready' && missedToday > 0 ? 'btn-danger' : 'btn-primary'}} care-full-btn" bindtap="gomedication" hover-class="home-pressed">
+          {{medicationSummaryState === 'ready' && missedToday > 0 ? '查看未确认记录' : (pendingToday > 0 ? '去记录已服药' : '查看今日用药')}}
         </button>
       </view>
 
@@ -106,7 +97,7 @@
         <button wx:for="{{urgentRows}}" wx:key="id" class="home-control care-alert-card care-alert-{{item.level}}" data-id="{{item.itemId}}" bindtap="godetail" hover-class="home-pressed" aria-label="{{item.level === 'expired' ? '已过期' : '即将到期'}}，{{item.name}}，{{item.daysLabel}}">
           <view class="care-alert-top">
             <view class="care-card-badge {{item.level === 'expired' ? 'care-badge-red' : 'care-badge-amber'}}">
-              <image class="care-badge-icon" src="{{item.level === 'expired' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/alertCircle.svg'}}" mode="aspectFit" aria-hidden="true" />
+              <image class="care-badge-icon" src="{{item.level === 'expired' ? '/assets/icons/alertCircle-red.svg' : '/assets/icons/alertCircle-amber.svg'}}" mode="aspectFit" aria-hidden="true" />
               <text>{{item.level === 'expired' ? '已过期 · 请勿使用' : '临期提醒 · 尽快用完'}}</text>
             </view>
           </view>
@@ -146,7 +137,7 @@
       <view class="home-hero-copy">
         <button class="home-control home-family" bindtap="goprofile" hover-class="home-pressed" aria-label="{{household.name}}，前往家庭管理"><text class="home-family-name">{{household.name}}</text><text aria-hidden="true">›</text></button>
         <view class="home-greeting">{{greeting}}</view>
-        <view class="home-welcome">{{medicationSummaryState === 'ready' && missedToday > 0 ? '有用药还没确认' : (urgentState === 'ready' && stats.expired > 0 ? '有 ' + stats.expired + ' 件已过期' : (urgentState === 'ready' && (stats.danger + stats.warn) > 0 ? '有 ' + (stats.danger + stats.warn) + ' 件快到期' : '小咪帮你看家'))}}</view>
+        <view class="home-welcome">{{urgentState === 'ready' && stats.expired > 0 ? '有 ' + stats.expired + ' 件已过期' : (urgentState === 'ready' && (stats.danger + stats.warn) > 0 ? '有 ' + (stats.danger + stats.warn) + ' 件快到期' : '小咪帮你看家')}}</view>
       </view>
       <image class="home-cat" src="{{urgentState === 'ready' && (stats.expired > 0 || stats.danger + stats.warn > 0) ? '/assets/illustrations/v3/mascot/mascot-expiry-worried.png' : (urgentState === 'ready' && !(medicationSummaryState === 'ready' && missedToday > 0) ? '/assets/illustrations/v3/mascot/mascot-adherence-cheer.png' : '/assets/illustrations/v3/mascot/home-welcome-wave.png')}}" mode="aspectFit" aria-hidden="true" />
     </view>

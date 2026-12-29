@@ -16,7 +16,7 @@
     <view class="inv-hero">
       <button wx:if="{{authState === 'ready'}}" class="inv-control inv-family" hover-class="inv-pressed" bindtap="gofamily" aria-label="{{household.name || '当前家庭'}}，前往家庭管理">
         <image class="inv-family-icon" src="/assets/icons/home-sage.svg" aria-hidden="true" />
-        <text class="inv-family-name">{{household.name || '家庭管理'}}</text><text aria-hidden="true">⌄</text>
+        <text class="inv-family-name">{{household.name || '家庭管理'}}</text><text aria-hidden="true">›</text>
       </button>
       <view wx:else class="inv-family-placeholder" />
       <view class="inv-heading">我的库存</view>
