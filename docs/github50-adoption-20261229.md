@@ -201,3 +201,128 @@
 - 第三方 Skill / Graphify / Understand Anything / 付费 API：**零安装、零接入**。
 - Git 提交 / 推送：**未执行**（保留工作区待四百五老大审阅）。
 
+---
+
+## 9. 第二批落地：Excel 无损导入 + 纯 JS Markdown 摘要导出（2026-12-29）
+
+> **备份边界**：动工前备份位于 `D:\Code\Project\mi-toolbox-backup-20261229-1602-before-batch2`（只读留存，不修改）。  
+> **执行规范**：严格遵循 [`docs/agent-workflow.md`](agent-workflow.md) 五步工程流与去 AI 味 `D01`–`D18` 自检。
+
+### 9.0 第二批实时状态看板
+
+| 目标 | 内容 | 当前状态 | 产物 / 验证 | 更新时间 |
+| :---: | :--- | :---: | :--- | :--- |
+| **目标 1** | Excel 无损导入工具（`openpyxl(read_only=True)` 直读，绕开 pandas/MarkItDown 条码精度坑） | **已完成** | [`tools/excel-importer/`](../tools/excel-importer/README.md)（35/35 自测全绿，默认关闭，`.venv` 仅 `2.04 MB`） | 2026-12-29 16:08 |
+| **目标 2** | 纯 JS Markdown 摘要导出（`utils/export.js` + `pages/profile` 并列最小入口） | **已完成** | [`utils/export.js`](../utils/export.js)、[`pages/profile/profile.wxml`](../pages/profile/profile.wxml)、[`pages/profile/profile.js`](../pages/profile/profile.js)、[`scripts/verify-markdown-export.js`](../scripts/verify-markdown-export.js)（5/5 全绿，零新依赖） | 2026-12-29 16:12 |
+| **验收** | 全量 `npm run verify` + 专项测试 + 样例输出留档 | **已完成** | 本文 §9.4（全量 8 组验收全部 PASS） | 2026-12-29 16:12 |
+
+### 9.1 产品经理可行性与轻量规格卡（Step 1–2）
+
+1. **目标 1 · Excel 无损导入（可行性：高，隔离落地）**
+   - **选型对比与依赖审计**：
+     - 对比候选：① `openpyxl==3.1.5`（MIT 协议，纯 Python + `et-xmlfile==2.0.0`，无 pandas/onnxruntime/numpy，体积极小且第一批已审源）；② Node 侧 `exceljs`（MIT，~25 MB+，会增大 `server/` 容器依赖面）；③ `xlsx`/SheetJS npm 旧版（存在长期未修复 CVE，不采用）。
+     - **决策**：采用 **`openpyxl==3.1.5`（`read_only=True, data_only=True`）** 独立落地在 [`tools/excel-importer/`](../tools/excel-importer/README.md)（隔离 `.venv/`，**默认关闭 `MI_XLSX_IMPORT_ENABLED=0`**，不进小程序包，不污染 `server/Dockerfile` 512 MB Node 容器）。
+   - **核心规格**：
+     - 直读原始单元格类型与值：文本型 13 位条码（含前导 `0`）与精确整数型条码原样保留；**凡是浮点型（`float`）、科学计数法文本（`6.901235e+12`）或科学计数法格式单元格一律拦截告警并置空，绝不写入脏条码**；
+     - 复用第一批安全护栏（仅 `.xlsx`、单文件 ≤ `5 MiB`、OOXML 解压 ≤ `25 MiB`、条目 ≤ `500`、防路径穿越、坏 ZIP 拒绝）；
+     - 逐行错误隔离（缺品名、非法数量、非法日期、生产日期晚于到期日等仅写入 `errors[]`，不中断整批有效行）；
+     - 输出可预览清单 `previewRows` + 错误行报告 `errors` + 告警 `warnings` + 对齐现有 `sql/20-multi-batch-and-nullable-expiry.sql` 的 **`create_stock_batches_atomic` RPC 载荷预览 `rpcPayloads`**（正式入库走既有 RPC，**不改 schema/RLS/JWT/数据契约**）。
+   - **Out of Scope**：本批不直接连数据库自动写库，不改动 `server/Dockerfile` 或 `compose.family-test.yaml`。
+
+2. **目标 2 · 纯 JS Markdown 摘要导出（可行性：高，零新依赖直落产品）**
+   - **核心规格**：
+     - 在 [`utils/export.js`](../utils/export.js) 增量新增纯函数 `buildFamilyMarkdown(snapshot, options)` 与 `buildFamilyExport(hid, 'markdown')`，零第三方依赖、纯 JS 拼接（直接复用 `utils/date.js`、`utils/constants.js`、`utils/stock-quantity.js`）；
+     - 结构覆盖：① 用户当下处境概览（零编造数字，全按真实统计生成）；② **已过期与临期提醒**（独立成节，对齐既有药品/常规临期阈值与开封有效期口径）；③ **在库物品清单（按分类分组）**；④ **在库物品分布（按存放位置分组）**；⑤ **用药计划表**（含软删除药品历史名称映射，不含过敏档案与账号凭据）；
+     - 完整 Markdown 特殊字符转义（`|`、`\`、`` ` ``、`*`、`_`、`[`、`]`、`<`、`>` 及换行清洗），防止破表与注入；
+     - 在 `pages/profile/profile.wxml` 的「数据管理」分组内新增**并列行「导出 Markdown 摘要」**（保留原「导出数据」CSV/JSON 入口及行为 100% 不变），通过 `D01`–`D18` 自检。
+   - **Out of Scope**：不改变既有 `format='json'` / `format='csv'` 返回结构、权限门禁及 `verify-codex-round2.js` 既有断言。
+
+### 9.2 目标 1 落地记录与样例输出
+- **状态**：**已完成（35/35 自测全通过，零 `pandas`/零 `markitdown`，默认关闭）**
+- **依赖与体积实测**：仅锁死 `openpyxl==3.1.5`（MIT）+ 传递依赖 `et-xmlfile==2.0.0`（共 2 包），独立 `.venv` 磁盘占用 **`2.04 MB`**（相较 MarkItDown `188.3 MB` 缩减约 92 倍）。
+- **核心验证覆盖**：
+  - 文本型 13 位条码（`6901234567890`）、带前导零条码（`0012345678905`）、精确整数型条码（`6921168509256`）全部无损原样保留；
+  - 四类脏条码（科学计数法文本 `6.901235e+12`、浮点单元格 `6901234567890.5`、科学计数法数字格式 `0.00E+00`、疑似截断的末尾 ≥5 个零数值 `6901235000000`）全部拦截置空并输出结构化告警；
+  - 中文表头别名、5 种日期格式、`生产日期 + 保质期`（`+N-1` 口径）、空行与空单元格、3 行错误（缺品名、负数量+非法日历日期 `2026-02-30`、日期倒挂）隔离不中断整批、安全护栏（非 `.xlsx`/损坏 ZIP/超体积/ZIP 炸弹）与默认关闭回环 HTTP Sidecar 全部通过。
+- **样例输出（对齐 SQL 20 `create_stock_batches_atomic` RPC 载荷预览）**：
+  ```json
+  {
+    "rpc": "create_stock_batches_atomic",
+    "p_request_id": null,
+    "p_item": {
+      "household_id": null,
+      "name": "纯牛奶",
+      "category": "food",
+      "unit": "盒",
+      "brand": "示例牧场",
+      "spec": "250ml",
+      "barcode": "6901234567890",
+      "low_stock_threshold": 0,
+      "pao_days": 0
+    },
+    "p_batches": [
+      { "expiry_date": "2027-06-18", "production_date": "2026-12-20", "quantity": 6, "unit": "盒", "location_id": null, "_locationName": "冰箱冷藏", "_source": "日常库存!R2" },
+      { "expiry_date": "2027-06-23", "production_date": "2026-12-25", "quantity": 4, "unit": "盒", "location_id": null, "_locationName": "厨房储物柜", "_source": "日常库存!R3" }
+    ]
+  }
+  ```
+
+### 9.3 目标 2 落地记录、D01–D18 自检与样例输出
+- **状态**：**已完成（5/5 专项自测全通过，零外部依赖，既有 CSV/JSON 行为 100% 未改）**
+- **产物**：
+  - [`utils/export.js`](../utils/export.js)：新增纯函数 `escapeMdCell`、`buildFamilyMarkdown` 与 `buildFamilyExport(hid, 'markdown', options)`；仅读取 `items`/`batches`/`locations`/`medication_plans`/`members` 五张共享表（不读过敏档案与操作流水），复用 `utils/date.js`、`utils/constants.js`、`utils/stock-quantity.js`。
+  - [`pages/profile/profile.wxml`](../pages/profile/profile.wxml) & [`pages/profile/profile.js`](../pages/profile/profile.js)：在「数据管理」分组内与原「导出数据」并列新增 1 行「导出 Markdown 摘要」，带隐私确认弹层与 `.md` 文件分享/重分享，不改原 `chooseexport` 与 `verify-codex-round2.js` 断言。
+  - [`scripts/verify-markdown-export.js`](../scripts/verify-markdown-export.js)：覆盖空库存与空计划、临期/过期（含药品 90 天与开封 `pao_days`）、分类与位置分组、用药计划表、特殊字符转义与表列完整性、以及 `profile.js` 入口接线。
+- **去 AI 味 `D01`–`D18` 自检**：
+  - `D01/D04/D06`：直接复用 `.settings-group` 内既有 `.setting-row.setting-button`，零新建卡片、零框套框、零圆角漂移；
+  - `D07/D09/D10`：零 Emoji、零装饰小 Badge、零冗余副段说明；
+  - `D12/D13/D14`：文案直写用户当下处境与真实统计（零编造数字），保留 `hover-class="row-hover"` 与禁用/加载态；
+  - `D16/D17`：复用 `doExport` 三态分享结果与异常提示，自动继承深浅双色与关怀大字（`min-height: 104rpx`）样式；
+  - `D18`：已过静态、路由矩阵、Codex Round 2 与 56 态对比度检查（真机/模拟器新截图留为未验项）。
+- **Markdown 导出样例片段（2026-12-29 合成家庭实跑输出）**：
+  ```markdown
+  # 小咪掌家记 · 家庭库存与用药摘要（示例小家）
+
+  导出日期：2026-12-29
+
+  当前在库 4 种物品（4 个有效批次）；其中已过期 1 项、即将到期 2 项，进行中的用药计划 1 条。已过期物品请优先核对处理，避免误食或误用。
+
+  ## 一、已过期与临期提醒
+
+  ### 已过期（1 项）
+
+  | 物品 | 分类 | 数量 | 存放位置 | 到期日 | 状态 |
+  | --- | --- | --- | --- | --- | --- |
+  | 全麦吐司 | 食品 | 1 袋 | 冰箱冷藏 | 2026-12-27 | 已过期 2 天 |
+
+  ### 即将到期（2 项）
+
+  | 物品 | 分类 | 数量 | 存放位置 | 到期日 | 剩余 |
+  | --- | --- | --- | --- | --- | --- |
+  | 巴氏鲜牛奶 | 食品 | 1 瓶 | 冰箱冷藏 | 2026-12-30 | 1 天后到期 |
+  | 布洛芬缓释胶囊 | 药品 | 2 盒 | 客厅药箱 | 2027-01-28 | 30 天后到期 |
+
+  ## 四、用药计划
+
+  | 药品名称 | 服药人 | 规格 / 剂量 | 频次 | 服药时间 | 疗程 | 状态 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 布洛芬缓释胶囊 | 妈妈 | 0.3g · 1粒 | 每天 | 08:00 / 20:00 | 2026-12-28 至 2027-01-05 | 进行中 |
+  ```
+
+### 9.4 第二批验收结果（2026-12-29 实跑）
+
+| 验证项 | 命令 | 实测结果 | 耗时 |
+| :--- | :--- | :--- | ---: |
+| **Excel 无损导入专项** | `tools/excel-importer/.venv/Scripts/python.exe tools/excel-importer/test_importer.py` | **PASS 35/35**（13 位条码与前导零原样保留、四类科学计数法/浮点拦截、错误行隔离、SQL 20 RPC 分组、安全护栏、默认关闭 Sidecar） | <2s |
+| **Markdown 摘要导出专项** | `node scripts/verify-markdown-export.js` | **PASS 5/5**（空库存、过期/临期分级、分类/位置分组、用药表、特殊字符转义与表格列数完整性、Profile 入口接线） | <1s |
+| **全量主回归** | `npm run verify` | **PASS**（静态全绿、`server` `tsc` 通过、路由矩阵自动校验 `exportmarkdown` 绑定、50/50 家庭接线、47/47 CSV 自测、6/6 加密往返） | 8.30s |
+| **Codex Round 2 行为回归** | `node scripts/verify-codex-round2.js` | **PASS**（`P0-01..06`、`P1-02/04/05`、`P2-01/02`，既有导出文案断言无回归） | 0.16s |
+| **V3.1 录入与识图专项** | `node scripts/verify-v31-intake.js` | **PASS** | 0.27s |
+| **微信用药提醒专项** | `node scripts/verify-medication-reminder.mjs` | **PASS** | 0.44s |
+| **公开发布门禁（打包边界）** | `node scripts/verify-public-release-gates.mjs` | **PASS 6/6**（`build-mini.mjs release` 不含 `tools/`） | 1.29s |
+| **56 态矩阵与关怀对比度** | `node scripts/verify-56-matrix.js` | **PASS**（56/56 路由模式 + 15/15 关怀对比度 ≥ `7:1`） | 0.13s |
+
+### 第二批红线自查确认
+- 数据契约（`docs/data-contract.md`）、数据库 schema、`sql/`、`server/src/`、RLS、JWT、`.env`、密钥、两份备份目录（`before-github50` 与 `before-batch2`）：**零改动**。
+- 第三方依赖：仅在隔离目录 `tools/excel-importer/.venv/` 锁版本安装 `openpyxl==3.1.5`（MIT，2 包共 `2.04 MB`），小程序侧与 `server/` **零新增依赖**。
+- Git 提交 / 推送：**未执行**。
