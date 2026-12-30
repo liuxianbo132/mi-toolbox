@@ -5,6 +5,7 @@ const { itemIllustration } = require('../../utils/constants')
 const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity')
 const theme = require('../../utils/theme')
 const { triggerCareHaptic } = require('../../utils/care-mode')
+const { enableShareMenu, buildAppShare, buildTimelineShare } = require('../../utils/share')
 
 const BOARD_SUB_ASKED_KEY = 'mi_board_sub_asked_v1'
 const URGENT_PAGE_SIZE = 12
@@ -59,6 +60,7 @@ Page({
   },
 
   onLoad() {
+    enableShareMenu()
     const window = wx.getWindowInfo()
     const capsule = wx.getMenuButtonBoundingClientRect()
     this.setData({
@@ -435,5 +437,13 @@ Page({
     this.setData({ addSheetOpen: false })
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setOverlayHidden(false)
+  },
+
+  onShareAppMessage() {
+    return buildAppShare()
+  },
+
+  onShareTimeline() {
+    return buildTimelineShare()
   },
 })

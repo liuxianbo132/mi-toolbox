@@ -3,6 +3,7 @@ const { CATEGORIES, categoryLabel, categoryIllustration, itemIllustration, petIl
 const { daysUntil, effectiveExpiry, urgencyLevel } = require('../../utils/date')
 const { addStockQuantity, stockQuantity } = require('../../utils/stock-quantity')
 const theme = require('../../utils/theme')
+const { enableShareMenu, buildAppShare, buildTimelineShare } = require('../../utils/share')
 
 const EXPIRY_LABELS = { expired: '过期', soon: '临期', safe: '未临期', urgent: '已过期及临期' }
 const CATEGORY_THUMBNAILS = { medicine: 'medicine-bottle', daily: 'shampoo' }
@@ -79,6 +80,7 @@ Page({
   },
 
   onLoad() {
+    enableShareMenu()
     const window = wx.getWindowInfo()
     const capsule = wx.getMenuButtonBoundingClientRect()
     this.setData({
@@ -111,8 +113,9 @@ Page({
     clearTimeout(this.searchTimer)
     const request = (this.loadRequest || 0) + 1
     this.loadRequest = request
-    this.setData({ authState: 'checking', loadError: '' })
     const app = getApp()
+    const keepView = this.data.authState === 'ready' && !!this.data.household && !!this.sessionUserId && this.sessionUserId === app.storedUserId
+    if (!keepView) this.setData({ authState: 'checking', loadError: '' })
     try {
       const { data: session, error } = await app.ensureSession()
       if (request !== this.loadRequest) return
@@ -126,7 +129,7 @@ Page({
         this.setData({ authState: 'signed-out', household: null })
         return
       }
-      this.setData({ authState: 'household-loading' })
+      if (!keepView) this.setData({ authState: 'household-loading' })
       const { data: mine, error: memberError } = await cloud.database
         .from('members')
         .select('household_id, households(name)')
@@ -151,9 +154,15 @@ Page({
       const preferred = intent && String(intent.householdId) === String(hid) ? intent.filter : ''
       this.pendingLocationId = intent && String(intent.householdId) === String(hid) && intent.locationId ? String(intent.locationId) : ''
       if (intent) app.globalData.pendingInventoryFilter = null
+      const hasIntent = !!preferred || !!this.pendingLocationId
+      const silentRefresh = keepView && sameContext && !hasIntent
       this.sessionUserId = uid
-      this.clearInventoryData(!!preferred || !!this.pendingLocationId || !sameContext, preferred)
-      this.setData({ authState: 'ready', household: { id: hid, name: member.households && member.households.name }, loading: true })
+      if (!silentRefresh) {
+        this.clearInventoryData(hasIntent || !sameContext, preferred)
+        this.setData({ authState: 'ready', household: { id: hid, name: member.households && member.households.name }, loading: true })
+      } else if (member.households && member.households.name !== previous.name) {
+        this.setData({ household: { id: hid, name: member.households.name } })
+      }
       await this.loadItems(hid, request, sessionVersion)
     } catch (error) {
       if (request !== this.loadRequest) return
@@ -424,5 +433,13 @@ Page({
     this.setData({ addSheetOpen: false })
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setOverlayHidden(false)
+  },
+
+  onShareAppMessage() {
+    return buildAppShare()
+  },
+
+  onShareTimeline() {
+    return buildTimelineShare()
   },
 })

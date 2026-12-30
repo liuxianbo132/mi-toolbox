@@ -2,6 +2,7 @@ const { cloud } = require('../../utils/cloud')
 const { buildFamilyExport, writeAndShare } = require('../../utils/export')
 const theme = require('../../utils/theme')
 const { CARE_MODES, CARE_MODE_LABELS, triggerCareHaptic } = require('../../utils/care-mode')
+const { enableShareMenu, buildAppShare, buildTimelineShare } = require('../../utils/share')
 
 function dateStamp(date) {
   const part = (n) => String(n).padStart(2, '0')
@@ -42,6 +43,7 @@ Page({
   },
 
   onShow() {
+    enableShareMenu()
     theme.applyPage(this)
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync('profile')
@@ -515,5 +517,13 @@ Page({
     this.setData({ addSheetOpen: false })
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setOverlayHidden(false)
+  },
+
+  onShareAppMessage() {
+    return buildAppShare()
+  },
+
+  onShareTimeline() {
+    return buildTimelineShare()
   },
 })

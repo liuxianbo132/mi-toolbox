@@ -10,6 +10,7 @@ const {
 } = require('../../utils/subscribe')
 const theme = require('../../utils/theme')
 const { triggerCareHaptic } = require('../../utils/care-mode')
+const { enableShareMenu, buildAppShare, buildTimelineShare } = require('../../utils/share')
 
 const FREQ_LABEL = { daily: '每天', alternate_day: '隔天' }
 const PLAN_STATUS_LABEL = { active: '进行中', finished: '已结束', cancelled: '已取消' }
@@ -139,6 +140,7 @@ Page({
   },
 
   onShow() {
+    enableShareMenu()
     theme.applyPage(this)
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.sync('medication')
@@ -659,5 +661,13 @@ Page({
     this.setData({ addSheetOpen: false })
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setOverlayHidden(false)
+  },
+
+  onShareAppMessage() {
+    return buildAppShare()
+  },
+
+  onShareTimeline() {
+    return buildTimelineShare()
   },
 })

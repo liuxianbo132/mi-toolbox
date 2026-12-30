@@ -147,6 +147,22 @@
         "type": "file"
       },
       {
+        "value": "agent-engine",
+        "type": "folder"
+      },
+      {
+        "value": "assets/illustrations/v3/mascot/mascot-profile-family.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/illustrations/v3/mascot/welcome.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/illustrations/v3/scenes/inventory.png",
+        "type": "file"
+      },
+      {
         "value": "package-lock.json",
         "type": "file"
       },
